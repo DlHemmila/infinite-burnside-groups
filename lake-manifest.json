@@ -111,6 +111,6 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "burnside381",
+ "name": "infinite-burnside-groups",
  "lakeDir": ".lake"
 }

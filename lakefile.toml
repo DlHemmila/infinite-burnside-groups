@@ -1,4 +1,4 @@
-name = "burnside381"
+name = "infinite-burnside-groups"
 version = "1.0.0"
 description = "The free Burnside group B(m, n), m ≥ 2, is infinite for all odd n ≥ 97 and all even n ≥ 382"
 keywords = ["group theory", "Burnside problem"]

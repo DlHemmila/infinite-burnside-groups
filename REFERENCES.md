@@ -22,7 +22,7 @@ The combined bound of 381 uses the quotient $B(m,n)\twoheadrightarrow B(m,d)$ fo
 
 ## Even exponents in the literature
 
-S. V. Ivanov and I. G. Lysenok announced independently in 1992 that $B(m,n)$ is infinite for all sufficiently large $n$, powers of two included. Ivanov's full proof (1994) covers $n\ge2^{48}$. Lysenok's (1996) gives all $n\ge8000$. Both papers are linked above.
+S. V. Ivanov and I. G. Lysenok announced independently in 1992 that $B(m,n)$ is infinite for all sufficiently large $n$, powers of two included. Ivanov's full proof (1994) gives all $n\ge2^{48}$: its construction for even exponents treats multiples of $2^9$, and the others follow from the odd case. Lysenok's (1996) gives all $n\ge8000$. Both papers are linked above.
 
 ## Odd exponents in the literature and in Lean
 
