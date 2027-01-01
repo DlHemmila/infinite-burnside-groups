@@ -11,13 +11,12 @@ translates of the same current line.
 
 Fix an odd exponent $n\ge97$. Put
 
-$$
+```math
 \begin{gathered}
- n=2h+1,\qquad h\ge48,\qquad N=h+1,\\
- \ell=16,\qquad F=\ell+10=26,\qquad L=9,\qquad
+ n=2h+1,\qquad h\ge48,\qquad N=h+1,\\ \ell=16,\qquad F=\ell+10=26,\qquad L=9,\qquad
  f=F+4=30,\qquad J=f-1=29 .
 \end{gathered}
-$$
+```
 
 The three gates, in order of first use, are $F,\ell,\ell+5$, that is,
 $26,16,21$. **Start each clock count at the first whole phased lap on
@@ -121,9 +120,9 @@ $o_T$, let $e_T(t)$ be the letter departure, and
 $D_T(t)=\lceil e_T(t)/r(T)\rceil$ the rounded departure with phase
 origin fixed. Let $p_T(t)$ be the integer price. For $H\ne T$ write
 
-$$
+```math
   D_T(H)=D_T(o_H),\qquad P_T(H)=p_T(H^-)=p_T(H^+).
-$$
+```
 
 Call $D_T(H)$ the **sight** of $H$ on $T$. It uses the deciding
 source of $H$, even though the two ends of $H$ have the same price on
@@ -142,9 +141,7 @@ $T$. We use the following band and projection estimates.
    laps of $T$ on the base. Thus whenever the gap is at least ten,
    or the base already has a mark of $T$, we have
 
-   $$
-   |D_T(a)-D_T(b)|\le \kappa(T)+4 .
-   $$
+   $|D_T(a)-D_T(b)|\le \kappa(T)+4 .$
 
    Here is the signed estimate we use. Orient the base in the deciding
    direction, reversing it if necessary. If its marked run goes from
@@ -171,9 +168,9 @@ We will also use the ray form of the width estimate. From the deciding
 source of an observer $H$ the path to $t$ follows the appropriate direction
 on $T$ for at least $j$ counted laps if
 
-$$
+```math
  |D_T(t)-D_T(H)|\ge j+4,\qquad j\ge6 .
-$$
+```
 
 Here is the count. Put $w=D_T(H)$. If $D_T(t)\ge w+j+4$,
 the route from $o_H$ up $T$ has entered $T$ by phase $w+3$.
@@ -191,9 +188,9 @@ another line. Following either through $F$ counted laps gives that price. Prices
 are raw or raised by the gate rule. We state the precise first-step
 alternatives in E1. The gate estimates use
 
-$$
+```math
                  6+10=\ell,\qquad \ell+10=F
-$$
+```
 
 with **no slack in either**. We take existence and consistency of these
 readings from the groundwork.
@@ -227,7 +224,7 @@ For a raw reading, a letter exit $e\ge(B+6)r$ would put the
 six laps from $B$ to $B+6$ on both paths to $t$ from the $T$ ends.
 Reverse the path from the opposite end and splice through the mark
 onto the path from the deciding source. This would put the mark on
-the path from $t$ to itself. Thus $e<(B+6)r$, sufficient after rounding.
+the path from $t$ to itself. Thus $e \lt (B+6)r$, sufficient after rounding.
 
 If the price is raised, $t$ follows a root $R$ toward its front end for
 at least $\ell$ laps. The letter exit from the deciding source
@@ -257,20 +254,19 @@ Consider consecutive visible turns on $T$ and $H$, with any number of
 hidden turns between them. Write $s\to t$ for the turn on $H$. Then
 $s$ has the finish price on $T$. Thus
 
-$$
+```math
  |p_T(s)-p_T(a)|\ge N,\qquad p_T(s)\ne p_T(b).
-$$
+```
 
 The lines are distinct. On $T$ the finish price is within $h$ of
 $p_T(b)$, while a start would be at least $N$ away. We claim
 
-$$
+```math
  \begin{gathered}
- |p_H(t)-p_H(b)|\ge10,\\
- D_H(t)\text{ lies at least }10\text{ beyond both base departures on }H .
+ |p_H(t)-p_H(b)|\ge10,\\ D_H(t)\text{ lies at least }10\text{ beyond both base departures on }H .
  \end{gathered}
  \tag{A1}
-$$
+```
 
 Suppose one of the two assertions fails. Then $|D_H(t)-D_H(b)|\le18$.
 Failure of the price bound costs one reading error. If the departure
@@ -282,9 +278,9 @@ order allows at most eight in the other direction.
 The sight $D_H(T)$ is within nine of the base interval, whose length
 is at most $h+9$. Since $|D_H(s)-D_H(t)|=n$,
 
-$$
+```math
  |D_H(s)-D_H(T)|\ge n-18-(h+9)-9=N-36\ge13 .
-$$
+```
 
 At distance ten, G3.3 gives $|p_T(s)-P_T(H)|\le9$. Hence
 $|p_T(a)-P_T(H)|\ge N-9\ge40\ge f+9$, so $P_H(T)=p_H(a)$.
@@ -304,10 +300,10 @@ $|p_T(a)-P_T(H)|\ge N-9\ge40\ge f+9$, so $P_H(T)=p_H(a)$.
 This proves (A1). Apply it also to the reversed row. Thus with at least
 two visible turns, $X$ the first and $Z$ the last, we have the two fences
 
-$$
+```math
        |p_X(u)-p_X(a)|\ge10,\qquad |p_Z(z)-p_Z(b)|\ge10 .
        \tag{A2}
-$$
+```
 
 Hidden turns preserve precisely the prices used here. With one visible
 turn the outer price arms sum to $n-|p_X(a)-p_X(b)|\ge N$.
@@ -363,9 +359,9 @@ for the price and spin calculations.
 The conflict lemma applied at $c$ to $X,Y$ and
 at $c'$ to $Y,Z$ shows that the outer raw arms are small. In detail,
 
-$$
+```math
  |D_X(c)-D_X(b)|\le9,\qquad |D_Z(c')-D_Z(a)|\le9 ,
-$$
+```
 
 by the raw failure argument of A1. On each outer line the raw base
 gap is therefore at least $N-9-9\ge31$. By G3.2 both outside runs
@@ -374,9 +370,9 @@ $|p_X(c)-p_X(b)|$ and $|p_Z(c')-p_Z(a)|$ are at most 18.
 
 In this two-point case
 
-$$
+```math
  |D_Y(c)-D_Y(X)|\le J,\qquad |D_Y(c')-D_Y(Z)|\le J. \tag{A3}
-$$
+```
 
 For if the first distance is at least $f$, $p_X(c)=P_X(Y)$. Since
 $p_X(c')\ne p_X(c)$, $D_Y(c')$ is within $J$ of $D_Y(X)$.
@@ -391,15 +387,13 @@ With $j$ exact sights, the distance between the two sights is at most
 $|D_Y(a)-D_Y(b)|+(2-j)L$. By the raw spin and (A3),
 $|D_Y(a)-D_Y(b)|\ge n-2J-(2-j)L\ge21$. Hence G3.2 gives
 
-$$
+```math
  \kappa(Y)\ge n-2J-(2-j)L-4
  \ge \begin{cases}
- 17 & j=0,\\
- 26 & j=1,\\
- 35 & j=2 .
+ 17 & j=0,\\ 26 & j=1,\\ 35 & j=2 .
  \end{cases}
     \tag{A4}
-$$
+```
 
 We use these bounds with the original points. Substitution by a point
 of equal price would lose the raw spin.
@@ -411,15 +405,15 @@ and `Step/ReduceReal.lean`, `Spent.run`.
 
 For any point $c$ with the $X$ finish price we have
 
-$$
+```math
  p_X(c)\ne p_X(b),\qquad |D_X(c)-D_X(a)|\ge N-9.
-$$
+```
 
 In particular if $D_X(c)=D_X(b)$, then
 
-$$
+```math
               \kappa(X)\ge N-9-4=h-12=:H\ge36. \tag{A5}
-$$
+```
 
 The right-hand version uses a point with the $Z$ start price. For a
 single visible $X$ use $c=z$ after orienting the fence to the left.
@@ -456,13 +450,13 @@ for the line of a marked translate.
 Measure the start of $S_i$ by its signed offset $s$ from the start of
 copy $i$. Choose the representative of $s$ modulo $v$ so that
 
-$$
-                kr\le v,\qquad -r < s,\qquad s+kr < v+r. \tag{B1}
-$$
+```math
+                kr\le v,\qquad -r \lt s,\qquad s+kr \lt v+r. \tag{B1}
+```
 
-First $r < v$. For $r>v$, $U$ would have the border from period $v$,
-and for $r=v$ a current line would contain $W$. If $kr>v$,
-write $v=qr+t$, $0\le t < r$. For $t>0$, comparing positions
+First $r \lt v$. For $r \gt v$, $U$ would have the border from period $v$,
+and for $r=v$ a current line would contain $W$. If $kr \gt v$,
+write $v=qr+t$, $0\le t \lt r$. For $t \gt 0$, comparing positions
 $v$ apart over the initial $r-t$ letters gives a border of $U$ of
 length $r-t$, since $kr-v\ge r-t$. For $t=0$, the full
 circle of $W$ is $r$-periodic and $W$ has a border. This proves the length
@@ -499,13 +493,12 @@ on $a\to t$, and $q$ the final laps retained on $t\to b$. Take the
 largest such counts, zero if absent. The same convention applies to any base
 and to remote points. Then
 
-$$
+```math
  \begin{array}{ll}
    p=0\ \Longrightarrow\ q\ge k-5,&
-   q=0\ \Longrightarrow\ p\ge k-5,\\
-   p,q>0\ \Longrightarrow\ p+q\ge k-4 .
+   q=0\ \Longrightarrow\ p\ge k-5,\\ p,q\gt 0\ \Longrightarrow\ p+q\ge k-4 .
  \end{array} \tag{B2}
-$$
+```
 
 The first line follows by applying (6) to the initial or final six
 laps when $k\ge6$. For $k\le5$ it is immediate. For the second,
@@ -517,7 +510,7 @@ and $p=0$ is stronger. All bounds carry the entire outer tail.
 
 Marked runs on distinct lines have their starts and finishes in the
 same strict order. Indeed, if one contained the other, it would contain
-a mark of the other line. Write $U < V$ when $U$ precedes $V$ in this order.
+a mark of the other line. Write $U \lt V$ when $U$ precedes $V$ in this order.
 Runs can overlap, so we use the following precise consequences.
 
 * Suppose $U$ precedes $V$, $U$ has at least eleven laps and $V$ at least
@@ -525,7 +518,7 @@ Runs can overlap, so we use the following precise consequences.
   suffix test on $U$ can show at most five whole laps. Indeed the path
   from that end to $b$ runs on $V$ up to the end of the $V$ mark and the
   tested laps of $U$ finish before that cut. The prefix count on $U$
-  cannot be zero, since $11-5=6>5$. This is the exact threshold
+  cannot be zero, since $11-5=6 \gt 5$. This is the exact threshold
   for this argument. If the suffix count is positive (B2) loses at
   most $5+4=9$ from $a$. If zero it loses at most five, in particular
   whenever $r(V)\le r(U)$. The same holds with sides reversed.
@@ -535,7 +528,7 @@ Runs can overlap, so we use the following precise consequences.
   Those six cannot end within $U$. This explains why order alone on
   two overlapping runs would not justify taking the whole earlier one.
 * A prefix retaining $i$ laps of $U$ from $a$ and a suffix retaining
-  $k-j$ toward $b$ have $i-j$ common laps when $i>j$. Six of these permit
+  $k-j$ toward $b$ have $i-j$ common laps when $i \gt j$. Six of these permit
   exchange. For example, if $a\to c$ gives the prefix and
   $o_X\to b$ the suffix, $X\ne U$, the splice $o_X\to c$
   agrees with $o_X\to b$ through the mark. The $X$ exit occurred
@@ -584,16 +577,15 @@ toward $b$ by the equal-period comparison in B2.
 **Second screen.** Compare the deciding source of $X$ to $c$ by B2. We
 obtain
 
-$$
+```math
  \begin{array}{c|c|c}
  & p_2(c)\text{ at most}&
  \text{extra test}\\ \hline
  X\ne S_1&F-1=25&
- p_1(c)\ge20\ \Longrightarrow\ \kappa(X)\ge H\\
- X=S_1&F+4=30&
+ p_1(c)\ge20\ \Longrightarrow\ \kappa(X)\ge H\\ X=S_1&F+4=30&
  p_2(c)\ge11\ \Longrightarrow\ k\ge H .
  \end{array} \tag{B3}
-$$
+```
 
 Indeed $p_X(c)\ne p_X(b)$, so $F$ common laps on $S_2$ are
 impossible. For the extra tests the overlaps $20-14=6$ on $S_1$
@@ -614,12 +606,12 @@ There are two inner placements, $S_2$ and $S_3$. Write $c'=c$ for
 a one-point comparison. In the two-point case we will use the following
 order test on the middle line $Y$.
 
-Suppose $q_3(c') < k$ and $Y\ne S_2$. Every marked interval of $Y$
+Suppose $q_3(c') \lt k$ and $Y\ne S_2$. Every marked interval of $Y$
 on the base follows $S_2$ in the order of starts and finishes. For if
 one preceded $S_2$, either end of $Y$ would retain at least $k-9$
 laps of $S_2$ toward $b$ by B2. Even one retained lap includes all of
 $S_3$ in the suffix. This contradicts the cut of $c'$ by A3.
-Reflecting, $p_2(c) < k$ and $Y\ne S_3$ put every such interval before
+Reflecting, $p_2(c) \lt k$ and $Y\ne S_3$ put every such interval before
 $S_3$. We can apply the test first to a short mark and later to a
 longer interval on the same line.
 
@@ -635,12 +627,12 @@ Choose $S$ of largest **period in letters** among such runs, maximal at
 its location. Each occupied word fits in a circle of length $v$, so
 the choice is finite. We claim
 
-$$
+```math
                 p_2(c)\le k-6,\qquad q_3(c')\le k-6. \tag{C1}
-$$
+```
 
-At $k\ge F+10$ use $F+4\le k-6$. At $F+5\le k < F+10$, use $F-1\le k-6$
-if $X\ne S_1$, and the cap ten otherwise, since $k < H$.
+At $k\ge F+10$ use $F+4\le k-6$. At $F+5\le k \lt F+10$, use $F-1\le k-6$
+if $X\ne S_1$, and the cap ten otherwise, since $k \lt H$.
 Reflect for the other bound. The two numerical cap comparisons have
 **no slack at $k=36$ and $k=31$** respectively.
 
@@ -655,7 +647,7 @@ Reflection excludes $Y=S_3$. The order test puts every marked
 interval of $Y$ strictly between $S_2$ and $S_3$ in the order of
 starts and finishes.
 
-We claim $r(Y)>r$. If $r(Y)\le r$, B2 gives both ends of $Y$ at
+We claim $r(Y) \gt r$. If $r(Y)\le r$, B2 gives both ends of $Y$ at
 least $k-5$ laps on $S_2$ from $a$, again contradicting (C1).
 Without the period restriction B2 still gives both ends at least
 $k-9$ laps of $S_2$ from $a$ and $k-9$ of $S_3$ from $b$.
@@ -680,19 +672,18 @@ combines the cases and `Long/LongField97.lean` supplies `long_field97`.
 
 Choose any maximal $S$ with $k\ge F$. We first prove
 
-$$
-    p_2(c)\ge11\ \Longrightarrow\
-              X=S_0\text{ with deciding source toward b}. \tag{C2}
-$$
+```math
+    p_2(c)\ge11\ \Longrightarrow\ X=S_0\text{ with deciding source toward b}. \tag{C2}
+```
 
 The notation $S_0$ refers to the line determined by its available
 part. There may be additional laps outside the strip.
 
-Indeed $X=S_1$ is excluded by (B3) since $k < H$.
+Indeed $X=S_1$ is excluded by (B3) since $k \lt H$.
 The cut shows all of $S_1$, so the first row of (B3) gives
 $\kappa(X)\ge H$. The $X$ run is earlier than $S_1$ because a
 later line has an end that sees all of $S_1$ from $a$, against
-the first screen. It ends before the end of $S_1$. Since $H>30$,
+the first screen. It ends before the end of $S_1$. Since $H \gt 30$,
 its first whole lap must start before the strip, or its whole marked
 interval would give a forbidden long run in the periodic word. This
 is a test on whole laps even if the line starts with a partial lap.
@@ -713,7 +704,7 @@ $S_1$, again freezing the price. This proves (C2).
 The right-hand test at eleven would force $Z=S_5$ with deciding
 source toward $a$. The two conclusions cannot coexist by coherence
 under translation. After reflection assume $p_2(c)\le10$.
-Also $q_3(c') < k$, by the right cap $F-1$ or the test at eleven
+Also $q_3(c') \lt k$, by the right cap $F-1$ or the test at eleven
 if $Z=S_4$. A single $c$ is impossible since (B2) on $S_2$
 leaves at least $k-14$ on the right and then all of $S_3$.
 
@@ -743,7 +734,7 @@ $S_2$ has only $k\le30$. This proves (6) in the long-run case.
 Set the **fixed** cutoff $K=F+10=36$. If there is any run of at least
 $K$ laps in the periodic word, choose one of largest period in letters
 and extend it maximally at its location. Otherwise extend any run of
-at least $F$ laps maximally. Thus $F\le k < K$ implies that the periodic
+at least $F$ laps maximally. Thus $F\le k \lt K$ implies that the periodic
 word has no run of $K$ laps. We use $H=h-12\ge K$, with equality at
 $h=48$.
 
@@ -783,28 +774,27 @@ claim. The last turn has the reflected proof using the last kept copy.
 
 Consequently, for $X\ne S_1$ we have
 
-$$
+```math
  \begin{array}{ll}
- k < K:& p_1(c)\le19,\\
- k\ge K:&p_1(c) < k-5 .
+ k \lt K:& p_1(c)\le19,\\ k\ge K:&p_1(c) \lt k-5 .
  \end{array} \tag{D1}
-$$
+```
 
 The first assertion follows from $H\ge K$ and the choice of $S$.
 For the second, seeing $k-5$ would in particular show twenty and put $X$ inside with
 $r(X)\le r(S)$ by the period choice. B2 would give the deciding
 source of $X$ at least $k-5$ on $S_1$ toward $b$. The overlap is
 
-$$
+```math
                   k-10\ge K-10=F .
-$$
+```
 
 There is **no slack at 36**. The high gate gives $p_X(c)=p_X(b)$,
 contrary to A4. The reverse assertion holds for $Z\ne S_3$.
 
 It follows that in the lower range $p_2(c),q_2(c')\le10$.
 For $X\ne S_1$ one cannot reach past the incomplete $S_1$.
-For $X=S_1$ use (B3) and $k < H$. Reflect at the other side.
+For $X=S_1$ use (B3) and $k \lt H$. Reflect at the other side.
 In the upper range both counts are at most $F+4=30$ by (B3),
 leaving at least six missing at each respective end. **At 36
 exactly six may remain.**
@@ -814,7 +804,7 @@ exactly six may remain.**
 *Lean.* `ThreeLaps/D97First.lean`, `DRow97.one`, with the one-point
 alternative of `ChainOf.ends` in `Step/EndArms.lean`.
 
-For $k < K$, two positive counts would give $k\le10+10+4=24 < F$
+For $k \lt K$, two positive counts would give $k\le10+10+4=24 \lt F$
 by (B2), and a zero would give $k\le10+5$. For $k\ge K$ split
 the last six of $S_2$ at $c$. Its right test keeps the last lap and
 therefore all of $S_3$. Splitting the first six forces the left
@@ -840,15 +830,15 @@ Equality with $S_1$ would give $q_2(c')\ge k-5$, exceeding ten
 in the lower range and 30 in the upper range. Equality with $S_3$
 is excluded by the left test.
 
-**If $S_1 < Y < S_2$**, B2 gives $q_2(c')\ge k-9$. This exceeds ten
-even in the lower range, forcing $k\ge36$. Now $q_2(c')\ge27>F-1$,
+**If $S_1 \lt Y \lt S_2$**, B2 gives $q_2(c')\ge k-9$. This exceeds ten
+even in the lower range, forcing $k\ge36$. Now $q_2(c')\ge27 \gt F-1$,
 so the reflected first row of (B3) forces $Z=S_3$. Its deciding source
 is $Z^+$. Since $a\to Z^+$ retains $S_3$, it already contains all of
-$S_2$. The overlap with $c'\to b$ on $S_2$ has at least $27>F$ laps.
+$S_2$. The overlap with $c'\to b$ on $S_2$ has at least $27 \gt F$ laps.
 Exchange and the high gate give $p_Z(c')=p_Z(a)$, impossible for the
 start of the turn on $Z$.
 
-**If $S_2 < Y < S_3$**, the left count satisfies $p_2(c)\ge k-9$.
+**If $S_2 \lt Y \lt S_3$**, the left count satisfies $p_2(c)\ge k-9$.
 The same numerical tests give $k\ge36$ and $X=S_1$. This time
 $a\to X^+$ reaches the first placement. We need information on
 $X^+\to b$ instead, so we use the periodic word. Translate the 17-lap interval of $Y$
@@ -874,12 +864,12 @@ In T the only lower bound on $k$ so far is $F$.
 
 Recall that the deciding sources are on the $b$ side. Their coordinates
 increase toward $a$. On every one of the three copies
-$D(a)>D(b)$ and $p(a)>p(b)$ by G3 and $k\ge26$. In particular
+$D(a) \gt D(b)$ and $p(a) \gt p(b)$ by G3 and $k\ge26$. In particular
 
-$$
-       p_X(c) < p_X(b) < p_X(a),\qquad
-       p_Z(c')>p_Z(a)>p_Z(b).                         \tag{E0}
-$$
+```math
+       p_X(c) \lt p_X(b) \lt p_X(a),\qquad
+       p_Z(c')\gt p_Z(a)\gt p_Z(b).                         \tag{E0}
+```
 
 Here $c'=c$ in U. A path from the deciding source on one line can
 follow either direction of another line.
@@ -903,13 +893,13 @@ $R[i]$ with the path to its indicated end. It includes the prefix
 before the first phase. We need the following elementary tests.
 
 * **Separation.** If the two different directions $R,B$ agree through
-  $R[i+6]$, $i\ge0$, then $\sigma_B>R[i]$. Otherwise $B$
+  $R[i+6]$, $i\ge0$, then $\sigma_B \gt R[i]$. Otherwise $B$
   contains a mark of $R$. For reverse directions of the same line the
   conclusion comes from incompatibility of opposite directed runs.
   We use this test on distinct lines unless specified.
 * **Interior test.** Suppose $i\ge1$, $\beta_B\le R[i]$
   and the paths agree through $R[i+5]$. Then
-  $\sigma_B < R[i+4]$. Apply (6) on $R$ laps $i$ through $i+5$
+  $\sigma_B \lt R[i+4]$. Apply (6) on $R$ laps $i$ through $i+5$
   on the path toward $B$, with the other $B$ end as third point.
   Its prefix cannot keep the first lap and one more letter. The
   path between $B$ ends therefore gives the last lap **and the
@@ -918,7 +908,7 @@ before the first phase. We need the following elementary tests.
   equality in the split hypothesis.
 * A direction $B$ leaves the observing line before $B[6]$, and
   before $B[1]$ for equal periods, by the exclusions in G2.
-  Its end split satisfies $\beta_B < B[6]$, since an agreement of
+  Its end split satisfies $\beta_B \lt B[6]$, since an agreement of
   both ends to that cut would carry the mark in both directions
   on the way to the other end. For a direction $R$ to be a
   root, its split must be on the observing line. Thus $\beta_R$ is
@@ -934,34 +924,30 @@ the first step.
 * **Direct.** $t$ follows $R$ through $F$.
 * **Successor.** A new direction $M$ leaves $R$ with $t$.
 
-  $$
-  \begin{gathered}
-  R[\ell]\le\beta_M < R[F],\\
-  \text{the back of }M\text{ follows }R\text{ through }F,\qquad
-  t\text{ follows }M\text{ through }\ell .
-  \end{gathered}
-  \tag{E1a}
-  $$
+```math
+\begin{gathered}
+R[\ell]\le\beta_M \lt R[F],\\ \text{the back of }M\text{ follows }R\text{ through }F,\qquad
+t\text{ follows }M\text{ through }\ell .
+\end{gathered}
+\tag{E1a}
+```
 
-  Also $t$ agrees with $R$ to $\beta_M$. Indeed stopping short of $F$
-  with no successor would give the raw value. To continue past the
-  first line while short of $F$, the back of $M$ must follow $R$
-  through $F$. The two $M$ directions part
-  where $t$ leaves this $R$ prefix, which is at or beyond $R[\ell]$
-  and before $R[F]$. $M$ has a different underlying line from $R$,
-  since $\beta_M\ge R[\ell]$ excludes the reverse of $R$.
+Also $t$ agrees with $R$ to $\beta_M$. Indeed stopping short of $F$
+with no successor would give the raw value. To continue past the
+first line while short of $F$, the back of $M$ must follow $R$
+through $F$. The two $M$ directions part
+where $t$ leaves this $R$ prefix, which is at or beyond $R[\ell]$
+and before $R[F]$. $M$ has a different underlying line from $R$,
+since $\beta_M\ge R[\ell]$ excludes the reverse of $R$.
 
 **Claim.** Suppose $V$ has the period of the observer, $t$ follows $V$
 through eleven, and the raising root $R$ is on a different line. Then
 
-$$
+```math
  \begin{split}
- R[\ell]&\le V[11],\\
- \sigma_V&>R[\ell-6]=R[10],\\
- \text{any cut shared by }t,R,V& < V[6],\\
- \beta_V&>R[11].
+ R[\ell]&\le V[11],\\ \sigma_V&\gt R[\ell-6]=R[10],\\ \text{any cut shared by }t,R,V& \lt V[6],\\ \beta_V&\gt R[11].
  \end{split}                                                   \tag{E1b}
-$$
+```
 
 The start estimate leaves **only $R[10]$**. Getting eleven laps on
 the other direction requires a separate estimate for the split.
@@ -969,8 +955,8 @@ the other direction requires a separate estimate for the split.
 1. In fact a different root cannot agree with $V$ through $V[11]$.
    Its split would be on the observer before $V[1]$, since $V$
    has the period of the observer. The interior test at $i=1$ gives
-   $\sigma_R < V[5]$, whereas separation on the last six gives
-   $\sigma_R>V[5]$. This is **exactly eleven**. It proves the
+   $\sigma_R \lt V[5]$, whereas separation on the last six gives
+   $\sigma_R \gt V[5]$. This is **exactly eleven**. It proves the
    first assertion since $t$ follows both specified prefixes.
 2. Apply separation to the last six of $R[\ell]$, proving the
    second assertion. $R$ has already begun before $V$ begins. Thus an
@@ -979,29 +965,27 @@ the other direction requires a separate estimate for the split.
 3. Suppose $\beta_V\le R[11]$. Apply the interior test with
    $i=11$ on $R$. It requires agreement through $R[16]$, available
    because $6+2\cdot5=16=\ell$, **no slack**. It gives
-   $\sigma_V < R[15]$. In particular the whole lap from $R[15]$
-   to $R[16]$ is on $V$, so $r(R) < r(V)$. Now the common prefix
+   $\sigma_V \lt R[15]$. In particular the whole lap from $R[15]$
+   to $R[16]$ is on $V$, so $r(R) \lt r(V)$. Now the common prefix
    cannot even reach $V[1]$, since $R$, already running, cannot
    contain a whole lap of the longer period.
 4. In the direct alternative, if $V[11]\le R[F]$, $R$ agrees through
    $V[11]$, impossible by step 1. Otherwise separation at $R[F]$
-   gives $\sigma_V>R[F-6]=R[20]$, contrary to step 3.
-5. In the successor alternative $\beta_M < V[1]$, since $t$ still
+   gives $\sigma_V \gt R[F-6]=R[20]$, contrary to step 3.
+5. In the successor alternative $\beta_M \lt V[1]$, since $t$ still
    follows $R$ to $\beta_M$ and step 3 forbids their reaching
-   $V[1]$ together. Also $\beta_M\ge R[16]>R[11]\ge\beta_V$,
+   $V[1]$ together. Also $\beta_M\ge R[16] \gt R[11]\ge\beta_V$,
    so $M$ cannot be either direction of $V$. If $V[11]\le M[\ell]$,
    the interior test at $V[1]$ and separation at $V[5]$
    again contradict one another. In the other order separation gives
 
-   $$
-     \sigma_V>M[\ell-6]=M[10]>\beta_M\ge R[16],
-   $$
+   $\sigma_V\gt M[\ell-6]=M[10]\gt \beta_M\ge R[16],$
 
-   using $\beta_M < M[6]$. This contradicts $\sigma_V < R[15]$.
+   using $\beta_M \lt M[6]$. This contradicts $\sigma_V \lt R[15]$.
 
 This proves (E1b). In particular an exit on one direction of $V$ can
 be used to infer a common **eleven** laps of $R$ on the other. No
-lower bound $\sigma_V>R[11]$ was used.
+lower bound $\sigma_V \gt R[11]$ was used.
 
 ### E2. No third line can put eleven laps between adjacent copies
 
@@ -1020,9 +1004,9 @@ shows all of $Y$ and $F$ laps from the right would give
 $p_Z(c)=p_Z(a)$. Neither count is zero. Otherwise (B2) makes the
 other at least $k-5\ge31$. Consequently
 
-$$
+```math
  p\ge k-4-q\ge36-4-25=7,\qquad q\ge1 .
-$$
+```
 
 In particular, **both outer price arms in U are at most nine**.
 
@@ -1046,13 +1030,12 @@ $\delta=18$ in T. The outer price spins survive suppression of hidden
 turns. Subtract the base gap and the finish arm from the spin on $X$,
 and then allow the one-sided reading error. This gives
 
-$$
+```math
 \begin{aligned}
- |p_X(u)-p_X(a)|&\ge n-h-\delta=N-\delta,\\
- |D_X(u)-D_X(a)|&\ge N-\delta-9\ge
+ |p_X(u)-p_X(a)|&\ge n-h-\delta=N-\delta,\\ |D_X(u)-D_X(a)|&\ge N-\delta-9\ge
  \begin{cases}31 &\text{in U},\\22 &\text{in T}.\end{cases}
 \end{aligned}
-$$
+```
 
 The same bounds hold on $Z$ for $z$ and $b$. By the price order,
 $u$ lies beyond $a$ on the $a$ side of $X$, and $z$ beyond $b$
@@ -1062,17 +1045,17 @@ $X^-$ and $Z^+$, respectively.
 **Exclusion on the whole strip.** Take any interval of eleven phased
 laps of a current line in the periodic word. Let $s'$ be its offset
 given by (B1) with its own period $r'$. Put a copy of it at the
-first missed $W$ if $s' < s$, and at the third missed $W$ if $s'\ge s$.
+first missed $W$ if $s' \lt s$, and at the third missed $W$ if $s'\ge s$.
 
 * In the first case, if on a line different from $X$ it precedes $X$.
   The path from $a$ to $X^-$ retains at least $11-9=2$ laps
   by B2. Even the **first** retained lap would end strictly past the
-  forbidden left edge, since $s'>-r'$. This contradicts the cut of $u$.
+  forbidden left edge, since $s' \gt -r'$. This contradicts the cut of $u$.
 * In the second case, if on a line different from $Z$ it follows $Z$
   (equal starts of distinct marked intervals are impossible).
   The path from $Z^+$ to $b$ retains at least two laps. Even the
   **last** would start strictly before the forbidden right edge,
-  since $s'+11r' < v+r'$. This contradicts the cut of $z$.
+  since $s'+11r' \lt v+r'$. This contradicts the cut of $z$.
 
 If the line is the same as the corresponding copy, continuity, phase
 and maximality put all eleven laps within that copy of $S$. This proves
@@ -1102,9 +1085,9 @@ observer. In the case $V=V_-$, the path to $a$ follows $R$ to
 $R[\ell]\le V_-[11]$ by E1. In the case $V=V_+$, both ends of $A$
 follow $R$ through $R[11]$ because
 
-$$
- R[11]<\beta_{V_+}=\beta_{V_-} < V_-[6].
-$$
+```math
+ R[11]\lt \beta_{V_+}=\beta_{V_-} \lt V_-[6].
+```
 
 The path to $a$ follows them that far. Thus in either case $a$ shows
 at least the first eleven laps of $R$ ending by $V_-[m]$.
@@ -1123,14 +1106,13 @@ order. This contradicts the exclusion above.
 
 The local clock conclusion is
 
-$$
+```math
 \begin{gathered}
   t\text{ follows either direction of A through eleven from }B^+
-  \quad\Longrightarrow\\
-  p_B(t)=D_B(t)\quad\text{or}\quad
+  \quad\Longrightarrow\\ p_B(t)=D_B(t)\quad\text{or}\quad
   p_B(t)=P_B(A)=\max\{D_B(A^-),D_B(A^+)\}.
 \end{gathered}                                                   \tag{E2}
-$$
+```
 
 The second alternative describes a raising root on $A$. The equality
 to the maximum is asserted there only in that event. We have not
@@ -1145,16 +1127,16 @@ arm estimates use `Tile.price_near` in `Long/LongB2.lean` and
 
 Recall that $k\ge36$ and $c'=c$. The first estimate in E2 gives
 
-$$
+```math
  |p_X(c)-p_X(b)|\le9,\qquad |p_Z(c)-p_Z(a)|\le9 .
-$$
+```
 
 Keep $p=p_2(c)$ and $q=q_2(c)$. From $Z^+$ the path to $a$ follows
 the direction toward $Y^-$ for at least $k$ laps, so $p_Z(a)=P_Z(Y)$.
 If $c$ followed **either** direction of $Y$ through eleven, its raw
 departure on $Z$ would equal the exit to that end, at most $P_Z(Y)$.
 By (E2) its price would also be at most $P_Z(Y)$. This contradicts
-$p_Z(c)>p_Z(a)$ in (E0).
+$p_Z(c) \gt p_Z(a)$ in (E0).
 
 Normalize the $Y$ coordinate in laps, with zero at the $b$-side marked
 boundary of $Y$, $k$ at its a-side boundary. The first counted phase
@@ -1164,10 +1146,10 @@ would follow through eleven. Indeed the entrance toward $Y^-$
 and the exit to $c$ would overlap in a mark, and exchange gives the
 route from $Z^+$ to $c$. Consequently
 
-$$
-             e_Y(c)<11r,\qquad D_Y(c)\le11,\qquad q\le10 .
+```math
+             e_Y(c)\lt 11r,\qquad D_Y(c)\le11,\qquad q\le10 .
              \tag{E3a}
-$$
+```
 
 The rounded bound is **eleven**, since a partial lap counts upwards.
 For the last inequality, eleven whole laps from $b$ on the base would
@@ -1175,9 +1157,9 @@ by exchange from $Y^+$ force the letter departure to reach phase 11.
 
 Both counts are positive, so (B2) gives
 
-$$
+```math
  p\ge k-14\ge22,\qquad k\le (F+4)+10+4=44 .
-$$
+```
 
 On $S_2=Y$ the $X$ source keeps at least $k-5$ from the right.
 Hence $p-5\ge17$ common laps give $D_X(c)=D_X(b)$. Moreover,
@@ -1185,25 +1167,25 @@ the suffix from $X^+$ contains at least $k-5\ge31$ laps of $Y$.
 Splicing to $Y^+$ there and using the high gate gives
 $p_X(b)=P_X(Y)$. Since $c$ has the finish price on $X$,
 
-$$
+```math
  p_X(a)\ge p_X(c)+N\ge D_X(b)+N,\qquad
  p_X(c)\ne P_X(Y).
  \tag{E3b}
-$$
+```
 
 By the contrapositive of G3.3, the latter inequality gives
 $|D_Y(X)-D_Y(c)|\le f-1=J$. Thus
 
-$$
+```math
                  D_Y(X)\le D_Y(c)+J\le11+29=40 .       \tag{E3c}
-$$
+```
 
 Normalize $X$ in the same way as $Y$. If $a$ is read raw on $X$, (E3b)
 and G3 give
 
-$$
+```math
                          N\le k+4\le48.
-$$
+```
 
 This falls short of $N\ge49$ by **one** at $h=48$.
 
@@ -1215,9 +1197,9 @@ $S_0^+$. Translate the two addressed copies $S_0,X$ one $W$ to
 $X,Y$. The $b$-side phase origins correspond and the deciding source
 of $S_0$ is $S_0^+$. Equivariance of departures therefore gives
 
-$$
+```math
                p_X(a)=D_X(S_0^+)=D_Y(X)\le40.
-$$
+```
 
 Both origins are phase cuts, so the translation shifts coordinates
 by an integral number of laps before rounding.
@@ -1239,15 +1221,15 @@ in `ThreeLaps/CopyShift.lean`.
 Write $d(t)=D_Y(t)$, measured from $b$ toward $a$. By the
 orientation and spin of the $Y$ turn,
 
-$$
+```math
  d(c)-d(c')=n .
-$$
+```
 
 At this stage we use only $k\ge F$ to obtain
 
-$$
+```math
  d(Z)=d(b),\qquad P_Y(X)=p_Y(a),\qquad P_Z(Y)=p_Z(a).    \tag{E4a}
-$$
+```
 
 For the first, $Y^+\to b$ keeps at least $k-5$ laps of $Z$,
 while $a\to Z^+$ keeps all of them. The common mark gives the
@@ -1259,23 +1241,22 @@ there is **no spare lap** in this application of the high gate.
 If $y\ge15$, the ray estimate G3 from $Z^+$ puts $c'$
 on the direction toward $Y^+$ for $15-4=11$ counted laps,
 **no slack at 15**. Its $Z$ departure is that toward $Y^+$,
-so is at most $P_Z(Y)=p_Z(a)$. Yet $p_Z(c')>p_Z(a)$. This
+so is at most $P_Z(Y)=p_Z(a)$. Yet $p_Z(c') \gt p_Z(a)$. This
 violates (E2). Thus
 
-$$
+```math
                             y\le14 .                       \tag{E4b}
-$$
+```
 
 **2. Obtaining the other comparison without assuming the reading of $b$.**
 By (A3), $d(c)\le d(X)+J$, and $d(X)\le P_Y(X)=p_Y(a)$.
 Consequently
 
-$$
+```math
  \begin{aligned}
- n&=d(c)-d(X)+d(X)-d(b)+y\\
-  &\le J+9+(k+4)+14 .
+ n&=d(c)-d(X)+d(X)-d(b)+y\\ &\le J+9+(k+4)+14 .
  \end{aligned}
-$$
+```
 
 It follows that $k\ge97-29-9-4-14=41$. In particular $k-5\ge F$,
 so $X^+\to b$ follows the direction toward $Y^+$ through $F$
@@ -1284,17 +1265,17 @@ Indeed each suffix contains at least $k-5$ laps, with the first
 counted phase no later than the beginning of that suffix on the line.
 Thus
 
-$$
+```math
  p_X(b)=P_X(Y),\qquad D_X(b)=D_X(Y),\qquad p_Y(b)=P_Y(Z). \tag{E4c}
-$$
+```
 
 We still have to determine whether the reading of $b$ is raw.
 
 Moreover $d(X)\le p_Y(a)\le p_Y(b)+h\le d(b)+9+h$, so
 
-$$
+```math
               d(c)-d(X)\ge n-14-9-h=h-22\ge26.            \tag{E4d}
-$$
+```
 
 By G3, $c$ follows the direction toward $Y^-$ from $X^+$ through
 at least eleven. The distance in (E4d) is measured from the sight
@@ -1321,12 +1302,11 @@ keeps at most five counted $R$ laps. For a positive count $i$ use (B2),
 which loses at most $i+4\le9$, and for zero it loses at most five.
 Therefore
 
-$$
+```math
  \begin{gathered}
- a\to b\text{ contains }R\text{ from lap 10 of this count onward,}\\
- \text{with the entire suffix to }b.
+ a\to b\text{ contains }R\text{ from lap 10 of this count onward,}\\ \text{with the entire suffix to }b.
  \end{gathered} \tag{E4e}
-$$
+```
 
 In cut coordinates the common part starts by $R[9]$, inclusively.
 At $\ell=16$ it already includes seven counted laps. A direct
@@ -1335,9 +1315,9 @@ root followed to $F$ thus keeps $F-9=17$ laps.
 For a successor $M$ as in (E1a), $M$ and $R$ agree through $R[\ell]$.
 Separation gives
 
-$$
-             \sigma_M> R[\ell-6]=R[10].
-$$
+```math
+             \sigma_M\gt R[\ell-6]=R[10].
+```
 
 The comparison $\ell-6\ge10$ has **no slack**. Thus even the
 letter start of $M$ is strictly inside the common suffix from (E4e).
@@ -1358,24 +1338,24 @@ $Y$. Both retained lengths, 17 and 16, exceed the ten allowed by E2.
 first line cannot be $Y$. Indeed by (E4c) one rounded exit to $Y$
 is $D_X(b)$. The other is $D_X(c)$ by (E4d) and agreement
 through a mark in the opposite direction. Both would be strictly
-below $p_X(b)$, the second because $D_X(c)\le p_X(c) < p_X(b)$
+below $p_X(b)$, the second because $D_X(c)\le p_X(c) \lt p_X(b)$
 by (E0). A raising root on $Y$ would take their maximum.
 
 Write $R$ for the different raising root. Apply E1 to $t$ equal to $b$
-and to $V$. In particular $\sigma_V>R[10]$, and a prefix shared
+and to $V$. In particular $\sigma_V \gt R[10]$, and a prefix shared
 by $b$, $R$ and $V$ ends before $V[6]$. Separate the direct case and
 the successor case (E1a).
 
-* In the direct case $R[F] < V[6]$. Otherwise there would be an
+* In the direct case $R[F] \lt V[6]$. Otherwise there would be an
   agreement through $V[6]$. Thus step 3 puts $F-9=17$ whole
   laps of $R$ between $X$ and $Y$, impossible.
 * In the successor case let $M$ be as in (E1a). Its split is before
   $V[6]$, since $b$ agrees with $R$ through the split and follows $V$
   well beyond $V[6]$. If the line of $M$ differs from $Y$, then
-  $M[\ell] < V[16]$. Otherwise $M$ and $V$ agree through $V[16]$.
-  The interior test at $V[6]$ gives $\sigma_M < V[10]$, and
+  $M[\ell] \lt V[16]$. Otherwise $M$ and $V$ agree through $V[16]$.
+  The interior test at $V[6]$ gives $\sigma_M \lt V[10]$, and
   separation on the six ending at $V[16]$ gives
-  $\sigma_M>V[10]$. Hence the $M$ interval ends by $V[F]$.
+  $\sigma_M \gt V[10]$. Hence the $M$ interval ends by $V[F]$.
   $M$ is distinct from $X$ by its being a direction in the observer
   tree. Step 3 places all $\ell=16$ laps of $M$ between $X$ and $Y$,
   impossible.
@@ -1399,13 +1379,11 @@ Both sides of the equality change by the same integral change of
 phase. Thus $P_Y(Z)=D_Y(Z)$, and (E4a) and (E4c) give $p_Y(b)=d(b)$.
 The last comparison now incurs no reading error at $b$ and gives
 
-$$
+```math
  \begin{aligned}
- 2h+1 &= d(c)-d(X)+d(X)-d(b)+y\\
-      &\le J+p_Y(a)-p_Y(b)+14\\
-      &\le 29+h+14 .
+ 2h+1 &= d(c)-d(X)+d(X)-d(b)+y\\ &\le J+p_Y(a)-p_Y(b)+14\\ &\le 29+h+14 .
  \end{aligned}
-$$
+```
 
 It would follow that $h\le42$, contradicting $h\ge48$. This
 excludes T. Together with E3, D and B3 it proves (3) for $W$. C and
@@ -1429,7 +1407,7 @@ theorem is `inside97`.
 | C1 | $31-25=36-30=6$ | Six missed at the two cutoffs |
 | C2 | $26-19=7$ | Minimum overlap for the left sight |
 | D | $H=K=36,\ K-10=26$ | Interior period choice and price lock at equality |
-| D | $10+10+4=24<26$ | Single point below $K$ |
+| D | $10+10+4=24 \lt 26$ | Single point below $K$ |
 | E1 | $16-6=10,\ 11+5=16$ | Start beyond cut ten, split beyond eleven |
 | E2 | $11-9=2$ | At least one whole lap crosses the forbidden edge |
 | E3 | $9,9$ | The two price arms in U |
