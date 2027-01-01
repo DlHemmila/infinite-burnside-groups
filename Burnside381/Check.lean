@@ -25,14 +25,14 @@ theorem from_305 : From305 := fun m n hm hn h => by
   have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
   exact EB.all_mod (α := Fin m) hn (by by_cases e : n % 8 = 4 <;> [exact .inr (h e); exact .inl e])
 
-/-- The group really has exponent `n`: the `n`-th power of every element is trivial. -/
+/-- Every element of the free Burnside group satisfies `x ^ n = 1`. -/
 theorem power_trivial {α : Type} {n : ℕ} (x : FreeBurnside α n) : x ^ n = 1 := by
   obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective _ x
   rw [← map_pow]
   exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.subset_normalClosure ⟨w, rfl⟩)
 
-/-- The bounded Burnside problem for odd exponents from 665 on (Novikov and Adian), in the form in which it is posed at
-<https://lean-lang.org/eval/problems/novikov_adian_burnside_odd/>. It follows from `odd_from_97`. -/
+/-- The bounded Burnside problem for odd exponents from 665 on (Novikov and Adian, with Adian's bound), in the form in which
+it is posed at <https://lean-lang.org/eval/problems/novikov_adian_burnside_odd/>. The statement is taken from there (Apache 2.0). It follows from `odd_from_97`. -/
 theorem novikov_adian_burnside_odd {m n : ℕ} (hm : 2 ≤ m) (hodd : Odd n) (hn : 665 ≤ n) :
     ∃ (G : Type) (_ : Group G), Infinite G ∧ (∃ g : Fin m → G, Subgroup.closure (Set.range g) = ⊤) ∧ ∀ x : G, x ^ n = 1 := by
   refine ⟨FreeBurnside (Fin m) n, inferInstance, odd_from_97 m n hm (by omega) hodd,
@@ -50,4 +50,5 @@ end Burnside381
 #print axioms Burnside381.all_from_381
 #print axioms Burnside381.eight_from_312
 #print axioms Burnside381.from_305
+#print axioms Burnside381.power_trivial
 #print axioms Burnside381.novikov_adian_burnside_odd

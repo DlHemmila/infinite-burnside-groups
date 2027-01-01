@@ -4,7 +4,7 @@ This page explains the ideas. Precise statements and complete arguments are in [
 
 ## Killing powers step by step
 
-In $B(m,n)$ infinitely many relations $w^n=1$ hold at once. We impose them in stages, rank by rank, and the words get longer from rank to rank. This gives a sequence of groups, beginning with the free group. In each of them every element has a *preferred word*, and the step to the next group replaces a preferred word only if it contains a long power.
+In $B(m,n)$ infinitely many relations $w^n=1$ hold at once. We impose them in stages, rank by rank, and the smallest possible length of a word grows with its rank. This gives a sequence of groups, beginning with the free group. In each of them every element has a *preferred word*, and the step to the next group replaces a preferred word only if it contains a long power.
 
 If this works at every step, the group is infinite. The prefixes of the Thue–Morse sequence 0110 1001 … contain no cube. So none of them is ever changed, and they represent infinitely many different elements of $B(2,n)$. More generators are no problem, since $B(m,n)$ maps onto $B(2,n)$.
 
@@ -12,12 +12,12 @@ So the whole difficulty is to keep control over preferred words from one step to
 
 ## Laps, lines and two rules
 
-A word $V$ whose powers are about to be killed is called a *lap*. In the picture of the group as a graph, the powers of $V$ run along a *line*. Killing $V^n$ closes the line to a circle of $n$ laps. A path that follows a circle for more than half of it is replaced by the shorter way around.
+A word $V$ whose powers are about to be killed is called a *lap*. In the picture of the group as a graph, the powers of $V$ run along a *line*. Killing $V^n$ closes the line to a circle of $n$ laps. On one circle, a way around more than half of it has a shorter way on the other side. To choose well on all circles at the same time, the proof compares positions on the lines, see below.
 
 Now compare the preferred words from a point $a$ to $b$, from $a$ to $c$ and from $c$ to $b$. In the free group they form a tripod: everything on the way from $a$ to $b$ is also on one of the other two ways. In the later groups this is no longer exact. The proof for odd exponents shows that it stays true up to a bounded loss, measured in laps:
 
-* **Six laps.** If $a\to b$ contains $V^6$, then $a\to c$ shows the first of these laps, or $c\to b$ shows the last one.
-* **Three laps.** Suppose $a\to b$ contains a power of $V$, $a\to c$ shows its first lap and $c\to b$ its last one. Then there are no three whole laps in a row of which neither way contains even one letter.
+* **Six laps.** If $a\to b$ contains $V^6$, then $a\to c$ agrees with $a\to b$ up to the end of the first of these laps and one letter more, or $c\to b$ agrees with it from one letter before the last lap on.
+* **Three laps.** Suppose $V^6$ occurs in some preferred word. Let $a\to b$ contain a power of $V$, and suppose that $a\to c$ shows its first lap and $c\to b$ its last one. Then there are no three whole laps in a row of which neither way contains even one letter.
 
 The point is that the **same** numbers 6 and 3 come out at every step. A loss that grew from step to step would be fatal.
 
@@ -25,7 +25,7 @@ The point is that the **same** numbers 6 and 3 come out at every step. A loss th
 
 Many circles are filled at the same time, and a path may have a choice at each of them. The choices have to fit together. For this every line *reads* every point: it assigns to it an integer, its *price*, roughly the lap at which a path to this point leaves the line. A turn around the circle is decided by prices.
 
-Both ends of a second line must get the same price, although paths to them may leave the first line at different places. A rule with three thresholds, the *gates* 26, 16 and 21, achieves this. They are used in an order without repetitions, built from a square-free word. The result is a price that differs from the true exit by at most 9 laps, moves along with the group, and is the same for both ends of every line ([`Odd/Gates`](Burnside381/Odd/Gates)).
+Both ends of a second line must get the same price, although paths to them may leave the first line at different places. A rule with three thresholds, the *gates* 26, 16 and 21, achieves this. Which gate a line gets depends on its period and on the lines before it. Along lines with the same largest period the gates follow a square-free word, so no block of them is repeated directly. The result is a price that differs from the true exit by at most 9 laps, moves along with the group, and is the same for both ends of every line ([`Odd/Gates`](Burnside381/Odd/Gates)).
 
 A third fact makes the proof much shorter. **No whole lap lies in the overlap:** two preferred words from $a$ to $b$ and from $o$ to $a$ never contain the same lap at the same place and in the same direction ([`Odd/Frame/Crossless.lean`](Burnside381/Odd/Frame/Crossless.lean)).
 
@@ -36,16 +36,16 @@ The frame is an induction ([`Odd/Frame/TowerD.lean`](Burnside381/Odd/Frame/Tower
 Suppose the six-lap rule fails for a later lap $W$. Then a path contains a strip $W^6$, and neither of the other two paths reaches the four copies in its middle. This can only happen because some line misread a point. So there is a line $X$ that misleads the path from the left and a line $Z$ that misleads the one from the right, and often they misread the same point $c$. Inside $W$ there are runs of laps of the lines that are filled now. The proof depends on the longest one.
 
 * **Short runs,** fewer than 16 laps ([`Odd/Short`](Burnside381/Odd/Short)). The point $c$ leaves the strip along a line that is not a line of the strip, once seen from the left and once from the right. Comparing how much of the path is left behind each of the two lines shows that they are equal, and then a path would return to its own beginning.
-* **Medium runs,** 16 to 25 laps ([`Odd/Medium`](Burnside381/Odd/Medium)). The runs repeat in every copy of $W$. A line that is misled would have to use its gates in an order with a repetition. The order of the gates contains none.
+* **Medium runs,** 16 to 25 laps ([`Odd/Medium`](Burnside381/Odd/Medium)). The runs repeat in every copy of $W$. A line that is misled would have to go through the same block of gates twice in a row. The square-free word behind the gates excludes this.
 * **Long runs,** 26 laps or more ([`Odd/Long`](Burnside381/Odd/Long)). Here a line sees enough laps to read the point correctly, unless it is itself a copy of the long run. A careful count excludes this, too.
 
 The three-lap rule is proved in the same way ([`Odd/ThreeLaps`](Burnside381/Odd/ThreeLaps)). Its hardest case has three neighboring copies of a long run that are all turned.
 
-**Where 97 comes from.** Write $n=2h+1$. The argument needs $h\ge 48$ in several places at once. In this frame the gates cannot be lowered: with six laps the lowest possible ones are 16, 21 and 26. With these gates the frame works exactly from $n=97$ on, and in one of the last cases the contradiction is $49\le 48$.
+**Where 97 comes from.** Write $n=2h+1$. The argument needs $h\ge 48$ in several places at once. Within the inequalities of this method the gates cannot be lowered: with six laps the lowest possible ones are 16, 21 and 26. With these gates the frame works exactly from $n=97$ on, and in one of the last cases the contradiction is $49\le 48$.
 
 ## Multiples of 8
 
-For even exponents a new difficulty appears. An element can turn a line around, so the symmetry group of a circle can be a dihedral group, and finite subgroups can become more complicated. The proof controls them with a theorem about six conjugates of a subgroup, following Lysenok. The version proved here needs the exponent to be divisible by 8. The comparison of paths works with blocks of 15 laps, and a simpler reading rule without a chain of gates is enough. This gives all multiples of 8 from 312 on ([`Even/Result.lean`](Burnside381/Even/Result.lean)).
+For even exponents a new difficulty appears. An element can turn a line around, so the symmetry group of a circle can be a dihedral group, and finite subgroups can become more complicated. The proof controls them with a recurrence for six consecutive conjugates of one element that lie in a common finite subgroup. Lysenok proved it for exponents divisible by 16. Following his argument, the version proved here needs the exponent to be divisible by 8. The comparison of paths works with blocks of 15 laps, and a simpler reading rule without a chain of gates is enough. This gives all multiples of 8 from 312 on ([`Even/Result.lean`](Burnside381/Even/Result.lean)).
 
 ## All exponents
 
@@ -56,4 +56,4 @@ If $d$ divides $n$, then $B(m,n)$ maps onto $B(m,d)$. So it is enough that $n$ h
 * If 8 divides $n$, $n\ge 312$ is enough.
 * If $n=4d$ with $d$ odd, we need $d\ge 97$, so $n\ge 388$.
 
-The largest number that none of these cases reaches is $4\cdot 95=380$. So every odd $n\ge 97$ and every even $n\ge 382$ is covered. From 306 on, only the ten even numbers $308, 316,\dots,380$ remain.
+The largest number that none of these cases reaches is $4\cdot 95=380$. So every odd $n\ge 97$ and every even $n\ge 382$ is covered. From 306 on, only the ten even numbers $308, 316,\dots,380$ are not covered by these theorems.

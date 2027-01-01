@@ -141,8 +141,8 @@ theorem Stt.fixM {ψ : B → B} (h : Stt P a M μ ψ) (hM : M ≤ P.St a) (hμ :
     rw [h.hom _ (hM hm) _ (hM hf), one f hf hfa] at h3; exact mul_right_cancel h3
   · exact one m hm h1
 
-variable (h16 : 8 ∣ n) (h0 : 0 < n)
-include h16 h0
+variable (h8 : 8 ∣ n) (h0 : 0 < n)
+include h8 h0
 
 /-- The case in which the map on the kernel reaches the full rank. -/
 theorem stair3 {ψ : B → B} (h : Stt P a M μ ψ) {f g : B} (hf : f ∈ P.C) (hfa : P.θ f = .sr a) (hg : g ∈ P.C) (hga : P.θ g = .sr (a + 1))
@@ -236,7 +236,7 @@ theorem stair_loop (hM : M ≤ P.St a) (hμ : ∀ m ∈ M, b.rk m ≤ μ) (hμ' 
     have h2 := c1 x hx
     exact ih Q'.r (by omega) Q' ψ rfl (by omega) h (fun x hx => q1 ⟨x, hx, rfl⟩) hg1
   by_cases c2 : ∃ k ∈ P.K, b.rk (ψ k) = Q.r
-  · exact stair3 h16 h0 h hfC hfa hg hga hr1 hψ hg1 c2
+  · exact stair3 h8 h0 h hfC hfa hg hga hr1 hψ hg1 c2
   push_neg at c2
   obtain ⟨g₀, g01, g02⟩ := c1
   have hg0a : P.θ g₀ = .sr a := g01.2.resolve_left (fun h1 => c2 g₀ ⟨g01.1, h1⟩ g02)
@@ -292,7 +292,7 @@ theorem stair_loop (hM : M ≤ P.St a) (hμ : ∀ m ∈ M, b.rk m ≤ μ) (hμ' 
   have KS : ∀ k ∈ P.K, Q.θ (ψ k) = 1 ∨ Q.θ (ψ k) = .sr b₁ := fun k hk =>
     (Q.low_grp (F := homK.im) (by rintro _ ⟨k, hk, rfl⟩; exact hψ k (hK hk)) (by rintro _ ⟨k, hk, rfl⟩; exact c2 k hk) ⟨k₀, k0K, rfl⟩ hkb ⟨k, hk, rfl⟩).2
   have hd : b₁ - a₁ = ((n / 2 : ℕ) : ZMod n) := by
-    refine half_of_two h16 h0 ?_ hab
+    refine half_of_two h8 h0 ?_ hab
     have h1 := KS _ (P.K_nor hfC k0K)
     rw [h.hom.cj hfS (hK k0K), hψf, Q.hom.cj (hMQ hf) k0C, hfa1, hkb, Di.inv_sr', sr_mul_sr, r_mul_sr] at h1
     rcases h1 with h1 | h1
@@ -455,7 +455,7 @@ theorem stair (hμ : ∀ m ∈ M, b.rk m ≤ μ) (hμ' : ∃ m ∈ M, b.rk m = �
   have h1 : Q.r < P.r := by
     have := b.cp_le P.cp x hx.1
     have := P.ne_r hx.1 (hx.2.imp id (fun h => ⟨a, h⟩)); omega
-  refine stair_loop h16 h0 hM hμ hμ' hf hfa (g := f⁻¹ * P.c) (P.C.mul_mem (P.C.inv_mem hfC) P.c_mem) ?_
+  refine stair_loop h8 h0 hM hμ hμ' hf hfa (g := f⁻¹ * P.c) (P.C.mul_mem (P.C.inv_mem hfC) P.c_mem) ?_
     (fun Q hQ a' h2 h3 h4 => IH Q.r hQ Q rfl a' h2 h3 h4) Q.r Q (fun x => x) rfl h1 ?_ (fun x hx => q1 hx) ⟨_, rfl, fun _ _ => rfl⟩
   · rw [P.hom _ (P.C.inv_mem hfC) _ P.c_mem, P.hom.inv hfC, hfa, P.c_θ, Di.inv_sr', sr_mul_r]
   · exact ⟨HomOn.id _, fun _ _ _ => Or.inl rfl, fun _ _ => rfl, fun H _ _ e _ _ => ⟨e, rfl, fun _ _ => rfl⟩⟩

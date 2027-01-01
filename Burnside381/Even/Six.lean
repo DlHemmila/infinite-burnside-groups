@@ -2,9 +2,10 @@ import Burnside381.Even.Eight
 import Burnside381.Even.Inh3
 import Mathlib.Tactic
 
-/-! Six conjugates: the theorem of Lysenok. -/
+/-! Six consecutive conjugates of an element in a finite subgroup, following Lysenok. -/
 namespace EB
-/-- Lysenok's theorem on six conjugates, for groups with the structure `Brn`. -/
+/-- The recurrence for six consecutive conjugates, for groups with the structure `Brn`. Lysenok proved it for his Burnside
+structures when 16 divides `n`. -/
 def SixConj (n : ℕ) : Prop := ∀ (B : Type) [Group B], Brn B n → ∀ x w : B,
   (∃ F : Subgroup B, Finite F ∧ ∀ j : ℕ, j < 6 → (x ^ j)⁻¹ * w * x ^ j ∈ F) →
   (x ^ 3)⁻¹ * w * x ^ 3 = x⁻¹ * w * x * w⁻¹ * ((x ^ 2)⁻¹ * w * x ^ 2)
@@ -170,7 +171,7 @@ theorem Ccj.reg_rev {w : ℕ → B} {x : B} {M : Subgroup B} (h : Ccj w x M) (hr
   rw [cj_rel (x := x), ← e4, ← e2, ← e1, ← e3]; exact h1
 
 section main
-variable (h16 : 8 ∣ n) (h0 : 0 < n)
+variable (h8 : 8 ∣ n) (h0 : 0 < n)
 
 /-- A minimal normal part has the rank of the four inner elements. -/
 theorem inner_top {w : ℕ → B} {x : B} {M : Subgroup B} (h : Ccj w x M) (H : Cg b) (hMH : M ≤ H.C) (ht : ∃ m ∈ M, b.rk m = H.r)
@@ -291,7 +292,7 @@ theorem le_two {M : Subgroup B} {u : B} {h1 : ∀ f ∈ M, u⁻¹ * f * u ∈ M}
 theorem two_mono {M M' : Subgroup B} {u : B} {h1 : ∀ f ∈ M, u⁻¹ * f * u ∈ M} {h2 : u ^ 2 ∈ M} {h1' : ∀ f ∈ M', u⁻¹ * f * u ∈ M'} {h2' : u ^ 2 ∈ M'} (h : M' ≤ M) :
     two M' u h1' h2' ≤ two M u h1 h2 := fun _ hx => hx.imp (fun a => h a) (fun a => h a)
 
-include h16 h0
+include h8 h0
 
 /-- One step: a chain that is not regular gives one of smaller rank. -/
 theorem chain_reduce {w : ℕ → B} {x : B} {M : Subgroup B} (h : Ccj w x M) (hr : ¬ Reg w) (hmin : ∀ M' ≤ M, Ccj w x M' → M' = M)
@@ -378,7 +379,7 @@ theorem chain_reduce {w : ℕ → B} {x : B} {M : Subgroup B} (h : Ccj w x M) (h
   obtain ⟨a', ha'⟩ := w0low.resolve_left (fun h1 => noSt a MSt ⟨w0C, Or.inl h1⟩)
   have haa : a' - a ≠ 0 := fun e => noSt a MSt ⟨w0C, Or.inr (by rw [ha', sub_eq_zero.mp e])⟩
   have hd : a' - a = ((n / 2 : ℕ) : ZMod n) := by
-    refine half_of_two h16 h0 ?_ haa
+    refine half_of_two h8 h0 ?_ haa
     have h1 := (MSt (h.n0 f hf)).2
     rw [P.hom.cj w0C (MP hf), ha', hfa, Di.inv_sr', sr_mul_sr, r_mul_sr] at h1
     rcases h1 with h1 | h1
@@ -440,13 +441,13 @@ theorem chain_reduce {w : ℕ → B} {x : B} {M : Subgroup B} (h : Ccj w x M) (h
   have bad : P.θ (w 4) = 1 → ∀ Q : Cg b, Obs P a M Q → μ ≤ Q.r → Q.θ (w 4) = 1 → v0 * (q⁻¹ * w 4 * q) ∈ Q.C → b.rk (v0 * (q⁻¹ * w 4 * q)) = Q.r → False := by
     intro c4 Q o1 o2 o5 o4 o3
     obtain ⟨v, v1, v2, v3⟩ := partner c4
-    have v4 : q⁻¹ * w 4 * q ∈ Q.K := eighth h16 h0 (fun g hg => o1.2 g hg) (k := w 4) ⟨MP w4M, c4⟩ (MP v1) v2 v3 ⟨o1.1 w4M, o5⟩
+    have v4 : q⁻¹ * w 4 * q ∈ Q.K := eighth h8 h0 (fun g hg => o1.2 g hg) (k := w 4) ⟨MP w4M, c4⟩ (MP v1) v2 v3 ⟨o1.1 w4M, o5⟩
     have v0Q : v0 ∈ Q.C := by have := Q.C.mul_mem o4 (Q.C.inv_mem v4.1); rwa [mul_inv_cancel_right] at this
     obtain ⟨i, hi, h1⟩ := Q.ex_top o4 o3
     rw [Q.hom _ v0Q _ v4.1, v4.2, mul_one] at h1
     have := Q.top v0Q hi h1; omega
   -- the staircase
-  rcases stair (b := b) h16 h0 hM htH P.r P rfl a MSt ⟨f, hf, hfa⟩ hμP with ⟨φ, p1, ⟨r', p2, p3⟩, p4⟩ | ⟨Q, q1, q3, q4⟩
+  rcases stair (b := b) h8 h0 hM htH P.r P rfl a MSt ⟨f, hf, hfa⟩ hμP with ⟨φ, p1, ⟨r', p2, p3⟩, p4⟩ | ⟨Q, q1, q3, q4⟩
   swap
   · -- the first type is impossible
     exfalso
@@ -474,10 +475,10 @@ theorem chain_reduce {w : ℕ → B} {x : B} {M : Subgroup B} (h : Ccj w x M) (h
     have mv : ∀ j, j ≤ 3 → (x⁻¹ * q)⁻¹ * w (j + 1) * (x⁻¹ * q) = q⁻¹ * w j * q := fun j hj => by rw [h.cj j (by omega)]; group
     obtain ⟨y, hy, hy2⟩ := b.ext Q.cp _ NQ (by rw [q3]; exact inn) (x⁻¹ * q) (cl_cj (by rintro _ ⟨j, hj, rfl⟩; have hj : j ≤ 3 := hj; simp only; rw [mv j hj]; exact vQ j hj))
     have y4 : y⁻¹ * w 4 * y = q⁻¹ * w 3 * q := by rw [← mv 3 le_rfl]; exact (hy2 _ (Subgroup.subset_closure ⟨3, by simp, rfl⟩)).symm
-    obtain ⟨z1, z2⟩ := quarter_cen P h16 w3K.1
+    obtain ⟨z1, z2⟩ := quarter_cen P h8 w3K.1
     have hc : com (w 3) (w 4) ^ (n / 4) = 1 := com_near' b h4n (b.cp_fin Q.cp) (q1.1 w3M) (q1.1 w4M) hy (by rw [y4]; exact z1)
       (by rw [y4]; exact z2 _ w3K.1) (by rw [y4]; exact z2 _ (MP w4M))
-    have v3 : q⁻¹ * w 3 * q ∈ Q.K := eighth h16 h0 (fun g hg => q1.2 g hg) w3K (MP w4M) c4 hc ⟨q1.1 w3M, (shH Q q1.1 q3).2⟩
+    have v3 : q⁻¹ * w 3 * q ∈ Q.K := eighth h8 h0 (fun g hg => q1.2 g hg) w3K (MP w4M) c4 hc ⟨q1.1 w3M, (shH Q q1.1 q3).2⟩
     have h1 : b.rk (v0 * (q⁻¹ * w 3 * q)) = μ := by
       rw [← rk14, h.rk_sh (i := 0) (j := 3) (by omega) (by omega), ← rk_cj b q (w 0 * w 3)]; congr 1; rw [hv0]; group
     have h2 := Q.low v0Q (by omega)
@@ -656,9 +657,9 @@ theorem all_reg : ∀ (N k : ℕ) (w : ℕ → B) (x : B) (M : Subgroup B) (h : 
     · exact hr (ihN _ h1 _ w x M' h' rfl rfl)
     · exact hr (ihk _ (by omega) w x M' h' (by omega) rfl)
   rcases le_total (mr b (two M (w 5) h.n5 h.s5)) (mr b (two M (w 0) h.n0 h.s0)) with hle | hle
-  · obtain ⟨w', x', h', b1, b2, b3⟩ := chain_reduce h16 h0 h hr hmin hle
+  · obtain ⟨w', x', h', b1, b2, b3⟩ := chain_reduce h8 h0 h hr hmin hle
     exact hr (b1 (ihN _ (by omega) _ w' x' M h' rfl rfl))
-  · obtain ⟨w', x', h', b1, b2, b3⟩ := chain_reduce (b := b) h16 h0 h.rev (fun hc => hr (h.reg_rev hc)) (fun M' hM' hc => hmin M' hM' (by
+  · obtain ⟨w', x', h', b1, b2, b3⟩ := chain_reduce (b := b) h8 h0 h.rev (fun hc => hr (h.reg_rev hc)) (fun M' hM' hc => hmin M' hM' (by
       have := hc.rev
       rw [inv_inv] at this
       exact { fin := this.fin, cj := h.cj, mem := fun j h1 h2 => by have := this.mem j h1 h2; simp only at this; rwa [show 5 - (5 - j) = j by omega] at this
@@ -667,12 +668,12 @@ theorem all_reg : ∀ (N k : ℕ) (w : ℕ → B) (x : B) (M : Subgroup B) (h : 
 
 end main
 
-/-- Lysenok's theorem. -/
-theorem sixConj {n : ℕ} (h16 : 8 ∣ n) (h0 : 0 < n) : SixConj n := by
+/-- The recurrence holds when 8 divides `n`. -/
+theorem sixConj {n : ℕ} (h8 : 8 ∣ n) (h0 : 0 < n) : SixConj n := by
   intro B _ b x w ⟨F, hF, h⟩
   let v : ℕ → B := fun j => (x ^ j)⁻¹ * w * x ^ j
   have hv : ∀ j, j < 6 → v j ∈ F := h
-  have := all_reg (b := b) h16 h0 _ _ v x F
+  have := all_reg (b := b) h8 h0 _ _ v x F
     { fin := hF
       cj := fun j _ => by show (x ^ (j + 1))⁻¹ * w * x ^ (j + 1) = _; rw [pow_succ]; show _ = x⁻¹ * ((x ^ j)⁻¹ * w * x ^ j) * x; group
       mem := fun j _ h2 => hv j (by omega)

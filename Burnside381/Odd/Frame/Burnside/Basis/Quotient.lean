@@ -44,7 +44,3 @@ theorem equality {a b : Word} (e : classOf n a = classOf n b) : BurnRel n a b :=
 
 end Burnside
 end Odd
-
-/- A separate check of the target, independent of the geometric induction.
-   The two positive letters generate, and their images may be chosen freely
-   in any group satisfying the nth-power law. -/
