@@ -50,6 +50,8 @@ The [proof guide](PROOF.md) explains the ideas on a few pages. The details are i
 * [docs/long-runs.md](docs/long-runs.md): one long case of that proof,
 * [docs/even.md](docs/even.md): a guide to the Lean proof for multiples of 8 from 312, and the step to all even exponents from 382.
 
+All of these texts are also in one file, [docs/infinite-burnside-groups.pdf](docs/infinite-burnside-groups.pdf) (62 pages).
+
 | Folder | Content |
 | --- | --- |
 | `Burnside381/Odd` | odd exponents from 97, 291 files, no Mathlib |
