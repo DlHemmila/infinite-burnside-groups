@@ -1,9 +1,9 @@
 name = "infinite-burnside-groups"
-version = "1.0.0"
-description = "The free Burnside group B(m, n), m ≥ 2, is infinite for all odd n ≥ 97 and all even n ≥ 382"
+version = "1.1.0"
+description = "The free Burnside group B(m, n), m ≥ 2, is infinite for all odd n ≥ 93 and all even n ≥ 366"
 keywords = ["group theory", "Burnside problem"]
 license = "Apache-2.0"
-defaultTargets = ["Burnside381"]
+defaultTargets = ["InfiniteBurnside"]
 
 [[require]]
 name = "mathlib"
@@ -11,7 +11,7 @@ scope = "leanprover-community"
 rev = "v4.28.0"
 
 [[lean_lib]]
-name = "Burnside381"
-globs = ["Burnside381", "Burnside381.+"]
+name = "InfiniteBurnside"
+globs = ["InfiniteBurnside", "InfiniteBurnside.+"]
 leanOptions = { maxHeartbeats = 600000 }
 moreLeanArgs = ["-s32768"]

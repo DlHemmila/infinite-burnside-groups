@@ -1,8 +1,8 @@
 # The even half: multiples of 8 from 312
 
-This page is a guide to the Lean proof in `Burnside381/Even`. It explains the steps and names the main files in which each of them is proved. It is not a complete written proof: many estimates are only stated here, and their proofs are in the files. The last part shows how this half gives, together with the odd half, every even exponent from 382 on.
+This page is a guide to the Lean proof in `InfiniteBurnside/Even`. It explains the steps and names the main files in which each of them is proved. It is not a complete written proof: many estimates are only stated here, and their proofs are in the files. The last part shows how this half gives, together with the odd half, every even exponent from 366 on.
 
-File names without a folder, such as `Runs.lean`, refer to `Burnside381/Even`.
+File names without a folder, such as `Runs.lean`, refer to `InfiniteBurnside/Even`.
 
 ## What is proved
 
@@ -78,7 +78,7 @@ By the fork rule, paths to points far out on a line settle down, so there are al
 
 *`ThueMorse.lean`, `Signal.lean`, `Sigs.lean`, `Both.lean`, `Long.lean`*
 
-So positions are corrected to **readings**. Here z is not an end of X itself. A **signal** of z is a run of at least 34 laps along a current line different from X. It lies on the common final part of the two paths to z and starts at a place where it cannot be extended backwards. A signal offers two possible values, and it has a **gate** of 34 or 46 laps. If z follows the line at least up to the gate, it takes one value, otherwise the other. The values are arranged so that the two ends of the next line cannot end up with different readings.
+So positions are corrected to **readings**. Here z is a group element or an end of a current line other than X. A **signal** of z is a run of at least 34 laps along a current line different from X. It lies on the common final part of the two paths to z and starts at a place where it cannot be extended backwards. A signal offers two possible values, and it has a **gate** of 34 or 46 laps. If z follows the line at least up to the gate, it takes one value, otherwise the other. The values are arranged so that the two ends of the next line cannot end up with different readings.
 
 *The exact rule* (`Sigs.lean`). The signals of z are taken in the order in which they occur, and some of them form the **chain** of z. If V is a signal of z, the end of V towards which z follows V is its *front end*, the other one its *back end*.
 
@@ -117,7 +117,7 @@ The reason in short: a current line that stays on the later line for 53 laps fix
 
 If N laps of Z lie on Y, then (N − 7)r < R by step 3. So r is less than R/46, R/27 and R/8 in the three cases. Therefore each of these lengths is at most 55/8 laps of Y.
 
-In the second case, look at the pieces of Y with at least 34 laps of a line whose lap length is the maximal r. Let p be their number in one lap of Y. If the chains of both targets end before the window does, they are the same, and so are the readings. Otherwise one chain runs through the whole window, and the pieces inside the window, together with the signals that follow them, belong to it. At each of these pieces the next signal has a lap of length at most r, and then the link test says: the gate is 46 if the path to the back end of the next signal follows the piece for 34 laps, and it is 34 if not (`gate_iff` in `Gate.lean`). One lap of Y later the back end of the next signal sees the same (`bk_per`), so the gate there is the same too (`gate_per`). From each of these pieces to the next one the number c goes up by one. So p + 1 consecutive terms of the Thue–Morse sequence would agree with the terms p places later. By a classical theorem of Thue, proved in `ThueMorse.lean`, this never happens.
+In the second case, look at the places on Y where a run of at least 34 laps of a line with the maximal lap length r starts, that is, where it cannot be extended backwards. Let p be the number of these starts in one lap of Y (`Str`, `Big` and `Kn` in `Strong.lean`). If the chains of both targets end before the window does, they are the same, and so are the readings. Otherwise one chain runs through the whole window, and the runs that start far enough inside the window, together with the signals that follow them, belong to it. At each of these runs the next signal has a lap of length at most r, and then the link test says: the gate is 46 if the path to the back end of the next signal follows the run for 34 laps, and it is 34 if not (`gate_iff` in `Gate.lean`). One lap of Y later the back end of the next signal sees the same (`bk_per`), so the gate there is the same too (`gate_per`). From each of these runs to the next one the number c goes up by one. So p + 1 consecutive terms of the Thue–Morse sequence would agree with the terms p places later. By a classical theorem of Thue, proved in `ThueMorse.lean`, this never happens.
 
 Since 55/8 < 7, the window is shorter than the 7 laps in the exchange rule. This is why the exchange rule can reproduce itself.
 
@@ -154,7 +154,7 @@ In detail, let u and v be the two objects, elements of G or current lines.
 
 * If u = v, the new path is empty.
 * If the pair has a tie X, its new path is the path of (u, X), then a **crossing edge** for X, then the path of (X, v). The two parts are cut in the same way, until no ties are left. The crossing edge records the line X and the positions on its two sides only up to full turns. So it does not tell in which direction the half-turn was made.
-* If u ≠ v and the pair has no tie, take the old paths from u to v, and if u or v is a line, those for both of its ends. If they have a common piece that contains seven laps of a line, the longest such piece is used. One more edge is added where it leaves the line u, and one where it enters the line v (`Mx` in `Joint.lean`, `jt` in `Graph.lean`).
+* If u ≠ v and the pair has no tie, take the old paths from u to v, and if u or v is a line, those for both of its ends. If they have a common piece that contains seven laps of a line, the longest such piece is used. If u is a line, one more edge is added where the piece leaves it, and if v is a line, one where the piece enters it (`Mx` in `Joint.lean`, `jt` in `Graph.lean`).
 * If u ≠ v, the pair has no tie, and there is no such common piece, the new path is a single **corner edge**.
 
 Finally everything is taken modulo D. By step 8 the result does not depend on the lift. Note that a path can change even if there is no tie: a nonempty path between two elements of G that contains no seven laps of any line becomes one corner edge.
@@ -165,7 +165,7 @@ A line of the new stage either contains a crossing edge in every lap, or comes f
 
 *`Reads.lean`, `Splice.lean`, `Exch.lean`*
 
-Let two new paths share 7 laps of a line. If the shared piece contains a tie, the paths can be recombined there, because the two sides of a tie do not influence each other. If not, the piece comes from 7 laps of a later line, and we recombine the old paths there. Take a current line on which the new pair has a distance of half a turn or more. Then, seen from one of the two sides, there is a long run along this line that ends at least two laps of the later line before the end of the shared piece (`early_or` in `Reads.lean`). By the window lemma the two targets in question have the same reading on it (`early_same`). So the new pair is tight again and has the expected ties.
+Let two new paths share 7 laps of a line. If the shared piece contains a tie, the paths can be recombined there, because the two sides of a tie do not influence each other. If not, the piece comes from 7 laps of a later line, and we recombine the old paths there. Take a current line on which the new pair has a distance of half a turn or more. Then, seen from one of the two sides, there is a long run along this line that ends at least two laps of the later line before the end of the shared piece (`early_or` in `Reads.lean`). The two targets in question have the same reading on it (`early_same`). There are two cases. If the run begins before the shared piece or at its start, this is the window lemma. If it begins inside the piece, the next lap of the later line contains a translate of the run, and 61 laps of this translate are enough to give both targets the same reading (`same_long`). So the new pair is tight again and has the expected ties.
 
 ### 11. The fork rule survives
 
@@ -216,14 +216,14 @@ Suppose the formula fails for w₀, …, w₅. By the second number we may assum
 
 > **Lemma** (`eighth`). Let 8 | n. Let E be a subgroup that contains the squares of all elements of S. Let k be an element of E ∩ C that acts trivially on the circle. Suppose there is a *partner*: an element v of C that acts as the fixed reflection and satisfies (k⁻¹v⁻¹kv)^(n/4) = 1. Then q⁻¹kq also lies in E.
 
-If 16 divides n, then q is a fourth power, the partner is not needed, and a short calculation with one square is enough. If n/8 is odd, q is only the square of s = c^(n/8). Then k⁻¹(q⁻¹kq) is an odd power of a product of two commutators, each of an element that acts trivially and an element of S. Such a commutator is a product of squares of elements of S, because x⁻¹y⁻¹xy = x⁻² (xy⁻¹)² y². So it lies in E. The condition on the partner is used for the formula with the odd power. In `chain_reduce` the lemma is applied to w₃ or w₄, and the partner comes from the minimality of M or from the extension property in step 12.
+If 16 divides n, then q is a fourth power, the partner is not needed, and a short calculation with one square is enough. If n/8 is odd, q is only the square of s = c^(n/8). Then k⁻¹(q⁻¹kq) is an odd power of a product of the inverse of one commutator and a second commutator, each of an element that acts trivially and an element of S. Such a commutator is a product of squares of elements of S, because x⁻¹y⁻¹xy = x⁻² (xy⁻¹)² y². So it lies in E, and its inverse too. The condition on the partner is used for the formula with the odd power. In `chain_reduce` the lemma is applied to w₃ or w₄, and the partner comes from the minimality of M or from the extension property in step 12.
 
-The lemma is not true for arbitrary elements k. For example, let C be the dihedral group of order 2n itself, v the fixed reflection, E = S = {1, v} and k = v, with v as its own partner. All other conditions hold. But conjugation by the quarter-turn takes v to another reflection, v times the half-turn, which is not in E.
+The condition that k acts trivially is needed. This can be seen in the dihedral group alone, where the corresponding statement for arbitrary k is false: let C be the dihedral group of order 2n itself, v the fixed reflection, E = S = {1, v} and k = v, with v as its own partner. All other conditions hold. But conjugation by the quarter-turn takes v to another reflection, v times the half-turn, which is not in E.
 
 *How the powers rule survives* (`Normalizer.lean`, `Fusion.lean`, `Realize.lean`, `Torsion.lean`, `Stabilizer.lean`). The theorem gives the rule of six laps in G/D, but not yet the powers rule. Let t be the j-th power of the element that shifts a line of G/D by one lap, and let K be the group of all elements that fix this line edge by edge. It is finite, and t normalizes it. Every other element with the same shift has the form kt with k in K, so we need (kt)ⁿ = tⁿ.
 
 * There is an element c of finite order with ckc⁻¹ = tkt⁻¹ for all k in K. If t has finite order, take c = t. If not, then K lifts to G, because an element of infinite order cannot normalize a finite subgroup that does not lift. By the conjugacy of lifts, which uses the small orbits, some element of G acts on the lift as t acts on K. The same property in G, which is carried along, gives an element of finite order there, and c is its image.
-* In G/D every element of finite order has trivial n-th power. Otherwise it would have an axis by step 14, which uses the rules and the existence of axes in G, but not the new powers rule. A power of it that is 1 would then shift this line by a nonzero distance. Since c normalizes K, all elements kc have finite order too. So cⁿ = (kc)ⁿ = 1.
+* In G/D every element of finite order has trivial n-th power. Otherwise it would have an axis by step 14, which uses the rules and the existence of axes in G, but not the new powers rule. A positive power of it that is 1 would then make the edges along this axis repeat. So a chosen path would contain two equal long pieces, and exchanging them would make it shorter, which is impossible (`Torsion.lean`). Since c normalizes K, all elements kc have finite order too. So cⁿ = (kc)ⁿ = 1.
 * Written out, (kt)ⁿt⁻ⁿ is a product of conjugates of k by powers of t. With c in place of t we get the same product. So (kt)ⁿt⁻ⁿ = (kc)ⁿc⁻ⁿ = 1.
 
 In the first passage G is the free group, where only 1 has finite order. This case is simpler and is treated separately in `First.lean`.
@@ -250,20 +250,20 @@ Steps 7 to 14 turn a stage into a next stage with the same rules. Starting from 
 
 ## From the two halves to all exponents
 
-*`Burnside381/Join.lean`, `Burnside381/Main.lean`*
+*`InfiniteBurnside/Join.lean`, `InfiniteBurnside/Main.lean`*
 
 If d divides n, then B(2, n) maps onto B(2, d), because in B(2, d) the n-th powers are trivial too. And B(m, n) maps onto B(2, n) for m ≥ 2. So if B(2, d) is infinite, B(m, n) is infinite for every multiple n of d and every m ≥ 2 (`inf_of`).
 
-Suppose B(2, k) is infinite for all odd k ≥ q, where q is odd. Then B(m, n) is infinite for all n with n ≥ 305 and n ≥ 4q − 7. (The Lean theorem `burnside_of_odd` starts from the slightly stronger statement `OddFrom q`, that certain words stay different, and first derives that these B(2, k) are infinite.)
+Suppose B(2, k) is infinite for all odd k ≥ q, where q is odd. Then B(m, n) is infinite for all m ≥ 2 and all n with n ≥ 305 and n ≥ 4q − 7. (The Lean theorem `burnside_of_odd` starts from the slightly stronger statement `OddFrom q`, that certain words stay different, and first derives that these B(2, k) are infinite.)
 
 * **n odd:** use n itself.
 * **n = 2 · odd:** use n/2.
 * **n a multiple of 8:** then n ≥ 312, and we use the theorem above.
 * **n = 4 · odd:** use n/4. From n ≥ 4q − 7 we get n/4 > q − 2. As n/4 and q are odd, n/4 ≥ q.
 
-The odd half of this project proves q = 97. For q = 97 the last case decides: 4 · 95 = 380 is not covered, and every n ≥ 4 · 97 − 7 = 381 is (`all381` in `Burnside381/Main.lean`).
+The odd half of this project proves q = 93. For q = 93 the last case decides: 4 · 91 = 364 is not covered, and every n ≥ 4 · 93 − 7 = 365 is (`all365` in `InfiniteBurnside/Main.lean`).
 
-**What is not covered by these theorems.** From 305 on, these are exactly ten exponents: 308, 316, 324, 332, 340, 348, 356, 364, 372 and 380. They are 4 · 77, 4 · 79, …, 4 · 95. None of them is a multiple of 8, and their largest odd divisors are between 77 and 95, below the odd bound 97. The theorems here say nothing about them. All other n ≥ 305 are covered (`all_mod`). Each new odd bound below 97 would remove some of the ten.
+**What is not covered by these theorems.** From 305 on, these are exactly eight exponents: 308, 316, 324, 332, 340, 348, 356 and 364. They are 4 · 77, 4 · 79, …, 4 · 91. None of them is a multiple of 8, and their largest odd divisors are between 77 and 91, below the odd bound 93. The theorems here say nothing about them. All other n ≥ 305 are covered (`all_mod`). Each new odd bound below 93 would remove some of the eight.
 
 ## What comes from the literature
 
