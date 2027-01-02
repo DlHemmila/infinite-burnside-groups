@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Splice
 
 /-! The exchange rule for the new paths. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 /-- A tie edge on the path of a tight pair cuts the chain. -/
 theorem crs_split {u v : OO S} (ht : (rot R hn).Tight u v) {A B : List (NE S)} {x : NE S} (hx : kd x = 4)
@@ -105,7 +105,7 @@ theorem tie_exchange {a b a' b' : G} (ht : (rot R hn).Tight (.inl a) (.inl b)) (
   rw [e5] at t2
   have t3 := t2.smul (rot R hn) r
   rw [(rot R hn).H_fix hL hrH] at t3
-  have hd : (rot R hn).d (.inr Y) (.inl a) (.inl (r * (δ * b'))) = n := by
+  have hd : (rot R hn).d (.inr Y) (.inl a) (.inl (r * (δ * b'))) = 2 * n := by
     have := hX.2.2.2; unfold Rot.d at *; rw [p1]; exact this
   have tt : (rot R hn).Tight (.inl a) (.inl (r * (δ * b'))) :=
     ((rot R hn).glue_tight hL (by simp) (by simp) (by rw [hd]; omega) (le_of_eq hd)).mpr ⟨t1.1, t3⟩

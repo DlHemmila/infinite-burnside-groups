@@ -4,7 +4,7 @@ with no induction assumptions. -/
 namespace EB
 open EvenBurnside.Limit EOdd
 variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
-variable (R : Rules S n) (hn : 311 < n)
+variable (R : Rules S n) (hn : 239 < n)
 
 theorem current_mem {f : ℤ → S.E} (hf : Cur S f) :
     sh f ^ n ∈ KD R hn := by

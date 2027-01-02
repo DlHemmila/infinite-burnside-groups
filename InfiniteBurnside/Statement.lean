@@ -27,13 +27,13 @@ def EvenFrom366 : Prop :=
 def AllFrom365 : Prop :=
   ∀ m n : ℕ, 2 ≤ m → 365 ≤ n → Infinite (FreeBurnside (Fin m) n)
 
-/-- **Multiples of 8 from 312 on.** -/
-def EightFrom312 : Prop :=
-  ∀ m n : ℕ, 2 ≤ m → 312 ≤ n → 8 ∣ n → Infinite (FreeBurnside (Fin m) n)
+/-- **Multiples of 8 from 240 on.** -/
+def EightFrom240 : Prop :=
+  ∀ m n : ℕ, 2 ≤ m → 240 ≤ n → 8 ∣ n → Infinite (FreeBurnside (Fin m) n)
 
-/-- **All exponents from 305 on with at most eight exceptions.** The statement is silent about
-308, 316, 324, 332, 340, 348, 356 and 364, the numbers that leave the remainder 4 modulo 8. -/
-def From305 : Prop :=
-  ∀ m n : ℕ, 2 ≤ m → 305 ≤ n → (n % 8 = 4 → 365 ≤ n) → Infinite (FreeBurnside (Fin m) n)
+/-- **All exponents from 233 on with at most seventeen exceptions.** The statement is silent about
+236, 244, 252, ..., 356 and 364, the numbers that leave the remainder 4 modulo 8. -/
+def From233 : Prop :=
+  ∀ m n : ℕ, 2 ≤ m → 233 ≤ n → (n % 8 = 4 → 365 ≤ n) → Infinite (FreeBurnside (Fin m) n)
 
 end InfiniteBurnside

@@ -3,20 +3,21 @@ import InfiniteBurnside.Even.OrbitCost
 /-! A finite comparison of orbit energies. No limits, axes, or infinite
 order assumptions enter. The minimum chooses the origin of a six-step bridge. -/
 namespace EB.Rot
-variable {G O : Type} [Group G] [MulAction G O] {n : ℕ}
-  (R : Rot G O n) {g : G} {X Z : O}
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap) {g : G} {X Z : O}
 
-theorem enter (hX : R.L X) (p : 311 < R.turn g X) (h : ¬ R.Ahead g⁻¹ X Z) :
+theorem enter (hX : R.L X) (p : cut < R.turn g X) (h : ¬ R.Ahead g⁻¹ X Z) :
     R.Ahead g X (g • (g • Z)) := by
+  have := cfg.fork
   have ne := R.forward_ne (g := g) (X := X) (by omega)
   by_cases same : Z = X
   · subst Z
-    exact (R.grow hX (by omega : 154 < R.turn g X) ⟨ne,rfl⟩).1
+    exact (R.grow hX (by omega : τ < R.turn g X) ⟨ne,rfl⟩).1
   have off : g • Z ≠ X := by
     intro eq
     have b : Z = g⁻¹ • X := by rw [← eq,inv_smul_smul]
     exact h ⟨same,by rw [b]⟩
-  have left : R.d X (g • X) (g • Z) ≤ 154 := by
+  have left : R.d X (g • X) (g • Z) ≤ τ := by
     by_contra! bad
     have back := R.forward_ne (g := g⁻¹) (X := X) (by rw [turn_inv];omega)
     have h1 := R.ahead_of_far hX back off (by rw [inv_inv]; exact bad)
@@ -27,12 +28,14 @@ theorem enter (hX : R.L X) (p : 311 < R.turn g X) (h : ¬ R.Ahead g⁻¹ X Z) :
   unfold turn at p
   exact R.ahead_of_far hX ne off (by omega)
 
-theorem third (hX : R.L X) (p : 311 < R.turn g X) (least : R.E X Z ≤ R.E X (g • Z)) :
+theorem third (hX : R.L X) (p : cut < R.turn g X) (least : R.E X Z ≤ R.E X (g • Z)) :
     R.Ahead g X (g • (g • (g • Z))) := by
+  have := cfg.fork
+  have := cfg.separation
   apply R.enter hX p
   intro bad
-  have far : 311 < R.turn g⁻¹ X := by rw [turn_inv]; exact p
-  have e := (R.grow hX (by omega : 154 < R.turn g⁻¹ X) bad).2
+  have far : cut < R.turn g⁻¹ X := by rw [turn_inv]; exact p
+  have e := (R.grow hX (by omega : τ < R.turn g⁻¹ X) bad).2
   rw [inv_smul_smul] at e
   unfold rate at e
   omega
@@ -51,9 +54,10 @@ theorem same_cost (g t : G) (ht : Commute g t) (hZ : R.L Z) (ne : g • Z ≠ Z)
 
 /-- At a high turn the rate is intrinsic. Any orbit gives an explicit
 upper bound, including orbits that turn back at one step. -/
-theorem compare (hX : R.L X) (p : 311 < R.turn g X) (hZ : R.L Z) (ne : g • Z ≠ Z) :
+theorem compare (hX : R.L X) (p : cut < R.turn g X) (hZ : R.L Z) (ne : g • Z ≠ Z) :
     R.rate g X ≤ R.ceiling g Z := by
   classical
+  have := cfg.fork
   let P := fun v => R.L v ∧ g • v ≠ v ∧ R.ceiling g v = R.ceiling g Z
   let D := fun i : ℕ => ∃ v, P v ∧ R.E X v = i
   have ex : ∃ i, D i := ⟨_,Z,⟨hZ,ne,rfl⟩,rfl⟩
@@ -80,7 +84,7 @@ theorem compare (hX : R.L X) (p : 311 < R.turn g X) (hZ : R.L Z) (ne : g • Z �
     | zero => exact ⟨start,by simp⟩
     | succ k ih =>
       rw [Nat.succ_add,pow_succ',mul_smul,Nat.succ_mul]
-      have gr := R.grow hX (by omega : 154 < R.turn g X) ih.1
+      have gr := R.grow hX (by omega : τ < R.turn g X) ih.1
       rw [gr.2]
       exact ⟨gr.1,Nat.add_le_add_right ih.2 _⟩
   let k := 6 * R.ceiling g Z + 1

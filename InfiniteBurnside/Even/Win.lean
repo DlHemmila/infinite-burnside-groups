@@ -4,7 +4,7 @@ import InfiniteBurnside.Even.Move
 namespace EB
 open Classical
 variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
-variable {X Y Z V : ℤ → S.E} {b b' : Obj S} {s : St S}
+variable {X Y Z V : ℤ → S.E} {b b' : Obj S}
 
 /-- A marker that cannot be continued to the left. -/
 def Sta (Y : ℤ → S.E) (N : ℕ) (Z : ℤ → S.E) (e : ℤ) : Prop := Mk Y N Z e ∧ Y (e - 1) ≠ Z (e - 1)
@@ -98,29 +98,108 @@ theorem Wi.rs (R : Rules S n) {N : ℕ} {w σ E : ℤ} (h : Wi X b Y Z N w σ E)
   have := (h.st.1.mono h.hN).bound R h.hY; push_cast at this
   exact ⟨by omega, h.st.1.1.1.pos⟩
 
-/-- If every line of both chains is left before `E`, the readings agree. -/
-theorem rd_same (R : Rules S n) {E : ℤ} (ht : ∀ q < E, Pi X b' q = Pi X b q) (hb : bt X b' = bt X b)
-    (c : ∀ s, Ch X b s → ¬ On (Pi X b) s.f s.a E) (c' : ∀ s, Ch X b' s → ¬ On (Pi X b') s.f s.a E) {v : ℤ} (h : Rd X b v) : Rd X b' v := by
-  have sm : ∀ {b}, (∀ s, Ch X b s → ¬ On (Pi X b) s.f s.a E) → ∀ s, Ch X b s → s.a + 34 * per s.f ≤ E := fun c s hs => by
-    by_contra hc; exact c s hs (hs.sg.2.2.1.mono le_rfl (by omega))
-  rcases h with ⟨s, h1, h2, rfl⟩ | ⟨h1, rfl⟩
-  · have h3 := h1.tr R ht (sm c s h1)
-    have ep : ps (Pi X b') s ↔ ps (Pi X b) s := by
-      have key : ∀ {b b' : Obj S}, (∀ q < E, Pi X b' q = Pi X b q) → ¬ On (Pi X b) s.f s.a E → ps (Pi X b) s → ps (Pi X b') s := by
-        intro b b' ht hc hp q h3 h4
-        have : s.a + s.g * per s.f ≤ E := by by_contra h5; exact hc (On.mono hp le_rfl (by omega))
-        rw [ht q (by omega)]; exact hp q h3 h4
-      exact ⟨key (fun q hq => (ht q hq).symm) (c' s h3), key ht (c s h1)⟩
-    refine Or.inl ⟨s, h3, fun a f h4 h5 => ?_, by unfold St.v; simp only [ep]⟩
-    have h6 := sm c' _ (Ch.nxt s a f h3 h4 h5)
-    refine h2 a f (h4.tr R (fun q hq => (ht q hq).symm) h6) ?_
-    unfold Lk at h5 ⊢; rwa [ep] at h5
-  · refine Or.inr ⟨fun s hs => ?_, by rw [hb]⟩
-    obtain ⟨s', h2⟩ := ch_go R hs
-    have h3 := go_ini h2
-    exact h1 _ (Ch.ini _ _ (h2.2.tr R (fun q hq => (ht q hq).symm) (sm c' _ h2.1)) h3.1)
+variable {U : ℤ → S.E} {a x k E v : ℤ}
 
-/-- A line without 34 laps on it, and a line `V` that is followed beyond `E`: both ends of `V` agree with `b` for a while. -/
+/-- The prefix before k supplies every trace that returns from beyond k. -/
+structure Fall (X : ℤ → S.E) (b : Obj S) (k : ℤ) : Prop where
+  skip : ∀ U, ¬ Ps X (Pi X b) U k
+  later : ∀ V x, Sg X (Pi X b) V x → k < x →
+    bt X (.nd (rvl V)) = bt X b ∧ ∀ U a, a ≤ k →
+      (Pb X V U a ↔ a < k ∧ Ps X (Pi X b) U a)
+
+def Prior (X : ℤ → S.E) (b : Obj S) (k v : ℤ) : Prop :=
+  (∃ U a, a < k ∧ Ps X (Pi X b) U a ∧ (∀ W c, c < k → Ps X (Pi X b) W c → c ≤ a) ∧ Vl X U v) ∨
+    ((∀ U a, a < k → ¬ Ps X (Pi X b) U a) ∧ v = 2 * bt X b)
+
+theorem prior_exists (R : Rules S n) (hX : Cur S X) (b : Obj S) (k : ℤ) : ∃ v, Prior X b k v := by
+  rcases last_of (P := fun U a => a < k ∧ Ps X (Pi X b) U a) (Q := k) (fun _ _ h => h.1.le) with no | ⟨U,a,⟨l,p⟩,mx⟩
+  · exact ⟨_, Or.inr ⟨fun U a ha h => no U a ⟨ha,h⟩, rfl⟩⟩
+  obtain ⟨v,h⟩ := vl_exists R hX p.1.1 p.1.2.1
+  exact ⟨v, Or.inl ⟨U,a,l,p,fun W c hc h => mx W c ⟨hc,h⟩,h⟩⟩
+
+theorem Fall.rd (R : Rules S n) (hX : Cur S X) (hb : b.ok) (o : Off X b)
+    (F : Fall X b k) (h : Prior X b k v) : Rd X b v := by
+  have late : ∀ V x, Sg X (Pi X b) V x → k < x → Vl X V v := by
+    intro V x hV hx
+    obtain ⟨u,hu⟩ := vl_exists R hX hV.1 hV.2.1
+    suffices u = v by rwa [← this]
+    induction hu generalizing x with
+    | ini V no =>
+      rcases h with ⟨U,a,l,p,_⟩ | ⟨_,rfl⟩
+      · exact (no U a (((F.later V x hV hx).2 U a l.le).mpr ⟨l,p⟩)).elim
+      have := hV.1.1.pos
+      rw [(front R hX hb o hV.1 hV.2.1 (by omega) hV.2.2.1).2.2.2, (F.later V x hV hx).1]; ring
+    | nx V U a u p mx hu ih =>
+      by_cases l : k < a
+      · have f := fr_of R hX hb o hV
+        exact ih a ((f.sg U a (f.pb R hX hV.1 hV.2.1 p.1).le).mp p.1.1) l
+      obtain ⟨lt,pu⟩ := ((F.later V x hV hx).2 U a (by omega)).mp p
+      rcases h with ⟨W,c,lc,pw,mw,hw⟩ | ⟨no,_⟩
+      · have e := le_antisymm (mw U a lt pu) (mx W c (((F.later V x hV hx).2 W c lc.le).mpr ⟨lc,pw⟩))
+        subst e
+        rw [sg_eq R pu.1 pw.1] at hu
+        exact hu.uniq R hw
+      · exact (no U a lt pu).elim
+  rcases h with ⟨U,a,l,p,m,h⟩ | ⟨no,e⟩
+  · refine Or.inl ⟨U,a,p,fun W c hw hc => late W c hw.1 ?_,h⟩
+    rcases lt_trichotomy c k with t | t | t
+    · have := m W c t hw; omega
+    · subst t; exact (F.skip W hw).elim
+    · exact t
+  by_cases ex : ∃ U a, Ps X (Pi X b) U a
+  · obtain ⟨U,a,p⟩ := ex
+    have l : k < a := by
+      rcases lt_trichotomy a k with t | t | t
+      · exact (no U a t p).elim
+      · subst t; exact (F.skip U p).elim
+      · exact t
+    exact Or.inl ⟨U,a,p,fun W c hw hc => late W c hw.1 (by omega),late U a p.1 l⟩
+  · push_neg at ex; exact Or.inr ⟨ex,e⟩
+
+theorem rd_same (R : Rules S n) (hX : Cur S X) (hb : b.ok) (o : Off X b) (hb' : b'.ok) (o' : Off X b')
+    (F : Fall X b k) (F' : Fall X b' k) (e : bt X b' = bt X b)
+    (p : ∀ U a, a < k → (Ps X (Pi X b') U a ↔ Ps X (Pi X b) U a)) (h : Rd X b v) : Rd X b' v := by
+  obtain ⟨u,hu⟩ := prior_exists R hX b k
+  rw [h.uniq R (F.rd R hX hb o hu)]
+  apply F'.rd R hX hb' o'
+  rcases hu with ⟨U,a,l,h,m,w⟩ | ⟨no,rfl⟩
+  · exact Or.inl ⟨U,a,l,(p U a l).mpr h,fun W c lt h' => m W c lt ((p W c lt).mp h'),w⟩
+  · exact Or.inr ⟨fun U a l h => no U a l ((p U a l).mp h),by rw [e]⟩
+
+/-- Prefix agreement through the first missing edge preserves a pass in both directions. -/
+theorem ps_before (R : Rules S n) {t t' : ℤ → Option S.E} (ag : ∀ q < E, t' q = t q)
+    (h : Sg X t U a) (no : ¬ On t U a E) : Ps X t' U a ↔ Ps X t U a := by
+  have bound : ∀ m, On t U a m → m < E := fun m hm => by
+    by_contra hc; exact no (hm.mono le_rfl (by omega))
+  have l := bound _ h.2.2.1
+  unfold Ps
+  rw [gt_loc R ag h l.le]
+  constructor
+  · rintro ⟨_,p⟩
+    have e : a + gt X t U a * per U < E := by
+      by_contra hc; exact no (fun q h1 h2 => by rw [← ag q h2]; exact p q h1 (by omega))
+    exact ⟨h, fun q h1 h2 => by rw [← ag q (by omega)]; exact p q h1 h2⟩
+  · rintro ⟨_,p⟩
+    have := bound _ p
+    exact ⟨h.loc l.le ag,fun q h1 h2 => by rw [ag q (by omega)]; exact p q h1 h2⟩
+
+/-- Earlier signals are proper common signals if the split follows their runs. -/
+theorem pb_before (R : Rules S n) (hX : Cur S X) (hb : b.ok) (o : Off X b)
+    (hV : Sg X (Pi X b) V x) (lt : a < x)
+    (keep : Sg X (Pi X b) U a → ∃ d, (∀ q < d, Pi X (.nd (rvl V)) q = Pi X b q) ∧ ¬ On (Pi X b) U a d) :
+    Pb X V U a ↔ Ps X (Pi X b) U a := by
+  have f := fr_of R hX hb o hV
+  constructor
+  · rintro ⟨⟨h,_⟩,p | p⟩
+    · exact (f.ps _ _ lt).mp p
+    · have s := (f.sg _ _ lt.le).mp h
+      obtain ⟨_,ag,no⟩ := keep s
+      exact (ps_before R ag s no).mp p
+  · intro p
+    obtain ⟨_,ag,no⟩ := keep p.1
+    exact ⟨⟨(f.sg _ _ lt.le).mpr p.1,((ps_before R ag p.1 no).mpr p).1⟩,Or.inl ((f.ps _ _ lt).mpr p)⟩
+
+/-- A line without 27 laps on it, and a line `V` that is followed beyond `E`: both ends of `V` agree with `b` for a while. -/
 theorem Wi.late (R : Rules S n) (hX : Cur S X) (hb : b.ok) (o : Off X b) {w σ E : ℤ} (W : Wi X b Y Z 15 w σ E)
     (hE : σ + 4 * per Y + 15 * per Z ≤ E) {a : ℤ} (hV : Sg X (Pi X b) V a) (h : On (Pi X b) V a E) :
     Cl X (.nd V) (.nd (rvl V)) (σ + 2 * per Y + 10 * per Z) := by
@@ -129,7 +208,7 @@ theorem Wi.late (R : Rules S n) (hX : Cur S X) (hb : b.ok) (o : Off X b) {w σ E
   have lo := W.lo
   have h0 := W.h0
   have pV := hV.1.1.pos
-  obtain ⟨_, f1, _, _⟩ := front R hX hb o hV.1 hV.2.1 (a := a) (y := max E (a + 34 * per V)) (by omega) (fun q h1 h2 => by
+  obtain ⟨_, f1, _, _⟩ := front R hX hb o hV.1 hV.2.1 (a := a) (y := max E (a + 27 * per V)) (by omega) (fun q h1 h2 => by
     by_cases c : q < E
     · exact h q h1 c
     · exact hV.2.2.1 q h1 (by omega))
@@ -144,88 +223,75 @@ theorem Wi.late (R : Rules S n) (hX : Cur S X) (hb : b.ok) (o : Off X b) {w σ E
     rw [f1 q (by omega), W.on q (by omega) h2] at e1; exact Option.some.inj e1)
   rw [p4] at this; omega
 
-/-- No run of 34 laps on `Y`: all lines of the chain are left before `E`. -/
-theorem Wi.one (R : Rules S n) (hX : Cur S X) (hb : b.ok) (o : Off X b) {w σ E : ℤ} (W : Wi X b Y Z 15 w σ E)
-    (hE : σ + 4 * per Y + 15 * per Z ≤ E) (h34 : ¬ Has Y 34) : ∀ s, Ch X b s → ¬ On (Pi X b) s.f s.a E := by
-  obtain ⟨r1, r2⟩ := W.rs R
+theorem Wi.piece (R : Rules S n) {w σ : ℤ} {N : ℕ} (W : Wi X b Y Z N w σ E)
+    {i : ℤ} (hi : 3 ≤ i) (hE : σ + i * per Y + 15 * per Z ≤ E)
+    (hV : Cur S V) (ha : a < σ + i * per Y) : ¬ On (Pi X b) V a E := by
+  obtain ⟨p,r⟩ := W.rs R
+  have lo := W.lo
+  have h0 := W.h0
+  have := Int.mul_le_mul_of_nonneg_right hi (Int.natCast_nonneg (per Y))
+  obtain ⟨Z',ep,m⟩ := W.st.lap W.hY.1 i
+  intro h
+  have := stp R m W.hN hV (g := max a (max 0 w)) (t := E) (by omega) (fun q l u => by
+    have e := h q (by omega) u
+    rw [W.on q (by omega) u] at e; exact Option.some.inj e)
+  rw [ep] at this; omega
+
+theorem Wi.one (R : Rules S n) (hX : Cur S X) (hb : b.ok) (o : Off X b) {w σ : ℤ}
+    (W : Wi X b Y Z 15 w σ E) (hE : σ + 4 * per Y + 15 * per Z ≤ E) (no : ¬ Has Y 27) :
+    Fall X b (σ + 2 * per Y + 10 * per Z) ∧
+    ∀ U a, a < σ + 2 * per Y + 10 * per Z → Sg X (Pi X b) U a → ¬ On (Pi X b) U a E := by
+  obtain ⟨r1,r2⟩ := W.rs R
   have lo := W.lo
   have h0 := W.h0
   have hL := W.hL
-  obtain ⟨Z₂, p2, m2⟩ := W.st.lap W.hY.1 2
-  have arc : On (Pi X b) Z₂ (σ + 2 * per Y + 3 * per Z) (σ + 2 * per Y + 3 * per Z + 7 * per Z₂) := fun q h3 h4 => by
-    rw [p2] at h4; rw [W.on q (by omega) (by omega), m2.1.2 q (by omega) (by rw [p2]; push_cast; omega)]
-  intro s hs
-  induction hs with
-  | ini a V h h1 =>
-    intro h2
-    have cl := W.late R hX hb o hE h.1 h2
-    have pV := h.1.1.1.pos
-    obtain ⟨c1, f1, _, _⟩ := front R hX hb o h.1.1 h.1.2.1 (a := a) (y := max E (a + 34 * per V)) (by omega) (fun q h3 h4 => by
-      by_cases c : q < E
-      · exact h2 q h3 c
-      · exact h.1.2.2.1 q h3 (by omega))
-    have hz : (Obj.nd V).ok := h.1.1.1
-    have hz' : (Obj.nd (rvl V)).ok := h.1.1.1.rvl
-    have oV := off_nd h.1.2.1
-    have oV' : Off X (.nd (rvl V)) := off_nd (fun h' => h.1.2.1 h'.rvl_right)
-    have l1 : Lv X (.nd V) = Lv X b := ((Lv_spec R hX.1 hb o).agree (e := cw X b + E) (by omega) (fun q hq => c1.1 q (by omega))).eq
-    have w1 := (c1.cw R hX.1 hb o hz oV m2.1.1.1 (by rw [p2]; omega) arc).1
-    have cc := cl.cw R hX.1 hz oV hz' oV' m2.1.1.1 (x := σ + 2 * per Y + 3 * per Z) (by rw [p2]; omega) (fun q h3 h4 => by
-      rw [f1 q (by rw [p2] at h4; omega)]; exact arc q h3 h4)
-    exact h1 (cl.bt R hX.1 hz oV hz' oV' cc (by omega) (Or.inl (by omega))).symm
-  | nxt s a V h h1 h2 ih =>
-    intro h3
-    have cl := W.late R hX hb o hE h1.1 h3
-    have pV := h1.1.1.1.pos
-    have ps' := h.sg.1.1.pos
-    obtain ⟨_, f1, _, _⟩ := front R hX hb o h1.1.1 h1.1.2.1 (a := a) (y := max E (a + 34 * per V)) (by omega) (fun q h3' h4 => by
-      by_cases c : q < E
-      · exact h3 q h3' c
-      · exact h1.1.2.2.1 q h3' (by omega))
-    -- the place where the line before is left
-    have ex : ∃ x, s.a ≤ x ∧ x < E ∧ Pi X b x ≠ some (s.f x) ∧ On (Pi X b) s.f s.a x := by
-      have : ∃ x, s.a ≤ x ∧ x < E ∧ Pi X b x ≠ some (s.f x) := by
-        by_contra hc; push_neg at hc; exact ih (fun q h4 h5 => hc q h4 h5)
-      obtain ⟨x, ⟨x1, x2, x3⟩, hm⟩ := Int.exists_least_of_bdd (P := fun x => s.a ≤ x ∧ x < E ∧ Pi X b x ≠ some (s.f x)) ⟨s.a, fun x hx => hx.1⟩ this
-      refine ⟨x, x1, x2, x3, fun q h4 h5 => ?_⟩
-      by_contra hc
-      have := hm q ⟨h4, by omega, hc⟩; omega
-    obtain ⟨x, x1, x2, x3, x4⟩ := ex
-    have x5 : s.a + 34 * per s.f ≤ x := by
-      by_contra hc; exact x3 (h.sg.2.2.1 x x1 (by omega))
-    have hz : (Obj.nd V).ok := h1.1.1.1
-    have hz' : (Obj.nd (rvl V)).ok := h1.1.1.1.rvl
-    have oV := off_nd h1.1.2.1
-    have oV' : Off X (.nd (rvl V)) := off_nd (fun h' => h1.1.2.1 h'.rvl_right)
-    -- it starts before `Y`, and both ends of `V` leave it at the same place
-    have x7 : x < σ + 2 * per Y + 10 * per Z := by
-      have nn := h.sg.nn
-      by_cases hc' : max 0 w ≤ s.a
-      · exact absurd ⟨s.f, s.a, h.sg.1, fun q h4 h5 => by
-          push_cast at h5
-          have e1 := W.on q (by omega) (by omega)
-          rw [x4 q h4 (by omega)] at e1; exact (Option.some.inj e1).symm⟩ h34
-      · have := stp R W.st le_rfl h.sg.1 (g := max 0 w) (t := x) (by omega) (fun q h4 h5 => by
-          have e1 := W.on q (by omega) (by omega)
-          rw [x4 q (by omega) h5] at e1; exact (Option.some.inj e1).symm)
-        omega
-    have ag : ∀ q < σ + 2 * per Y + 10 * per Z, Pi X (.nd (rvl V)) q = Pi X b q := fun q hq => by
-      rw [cl.pi R hX.1 hz oV hz' oV' h.sg.1.1 (x := s.a) (by omega) (fun q h4 h5 => by rw [f1 q (by omega)]; exact x4 q h4 (by omega)) q hq,
-        f1 q (by omega)]
-    have same : ∀ m, On (Pi X (.nd (rvl V))) s.f s.a m ↔ On (Pi X b) s.f s.a m := fun m => by
-      have le : ∀ t : ℤ → Option S.E, t x ≠ some (s.f x) → On t s.f s.a m → m ≤ x := fun t ht hm => by
-        by_contra hc; exact ht (hm x x1 (by omega))
-      constructor
-      · intro hm
-        have := le _ (by rw [ag x x7]; exact x3) hm
-        exact x4.mono le_rfl this
-      · intro hm q h4 h5
-        have := le _ x3 hm
-        rw [ag q (by omega)]; exact hm q h4 h5
-    unfold Lk ps lp at h2
-    rw [same, same] at h2
-    rcases h2 with h2 | h2
-    · exact h2.1 h2.2
-    · exact h2.1 h.sg.2.2.1
+  let k := σ + 2 * (per Y : ℤ) + 10 * per Z
+  have early : ∀ U a, a ≤ k → Sg X (Pi X b) U a → ¬ On (Pi X b) U a k := by
+    intro U a l h on
+    have nn := h.nn
+    have short := W.piece R (i := 4) (by decide) hE h.1 (a := a) (by unfold k at l; omega)
+    have len : a + 27 * per U < E := by by_contra hc; exact short (h.2.2.1.mono le_rfl (by omega))
+    by_cases c : max 0 w ≤ a
+    · exact no ⟨U,a,h.1,fun q h1 h2 => by
+        push_cast at h2
+        have e := h.2.2.1 q h1 h2
+        rw [W.on q (by omega) (by omega)] at e; exact Option.some.inj e⟩
+    have := stp R W.st le_rfl h.1 (g := max 0 w) (t := k) (by omega) (fun q h1 h2 => by
+      have e := on q (by omega) h2
+      rw [W.on q h1 (by unfold k at h2; omega)] at e; exact Option.some.inj e)
+    unfold k at this; omega
+  have skip : ∀ U, ¬ Sg X (Pi X b) U k := fun U h => early U k le_rfl h (fun _ l u => by omega)
+  refine ⟨⟨fun U p => skip U p.1, ?_⟩,fun U a l h => W.piece R (i := 4) (by decide) hE h.1 (by omega)⟩
+  intro V x hV hx
+  have on : On (Pi X b) V x E := by
+    by_contra hc
+    have len : x + 27 * per V < E := by by_contra h; exact hc (hV.2.2.1.mono le_rfl (by omega))
+    exact no ⟨V,x,hV.1,fun q h1 h2 => by
+      push_cast at h2
+      have e := hV.2.2.1 q h1 h2
+      rw [W.on q (by omega) (by omega)] at e; exact Option.some.inj e⟩
+  have cl := W.late R hX hb o hE hV on
+  have p := hV.1.1.pos
+  obtain ⟨c1,f1,_,bt1⟩ := front R hX hb o hV.1 hV.2.1 (a := x) (y := max E (x + 27 * per V)) (by omega)
+    (fun q l u => by by_cases c : q < E; exact on q l c; exact hV.2.2.1 q l (by omega))
+  have hz : (Obj.nd V).ok := hV.1.1
+  have hz' : (Obj.nd (rvl V)).ok := hV.1.1.rvl
+  have ov := off_nd hV.2.1
+  have ov' := off_nd (nl_rvl hV.2.1)
+  obtain ⟨Z₂,p2,m2⟩ := W.st.lap W.hY.1 2
+  have arc : On (Pi X b) Z₂ (σ + 2 * per Y + 3 * per Z) (σ + 2 * per Y + 3 * per Z + 7 * per Z₂) := fun q l u => by
+    rw [p2] at u; rw [W.on q (by omega) (by omega),m2.1.2 q (by omega) (by rw [p2]; push_cast; omega)]
+  have arc' : On (Pi X (.nd V)) Z₂ (σ + 2 * per Y + 3 * per Z) (σ + 2 * per Y + 3 * per Z + 7 * per Z₂) :=
+    fun q l u => by rw [f1 q (by rw [p2] at u; omega)]; exact arc q l u
+  have cc := cl.cw R hX.1 hz ov hz' ov' m2.1.1.1 (by rw [p2]; omega) arc'
+  constructor
+  · have l1 : Lv X (.nd V) = Lv X b := ((Lv_spec R hX.1 hb o).agree (e := cw X b + E) (by omega) (fun q hq => c1.1 q (by omega))).eq
+    have w1 := (c1.cw R hX.1 hb o hz ov m2.1.1.1 (by rw [p2]; omega) arc).1
+    exact (cl.bt R hX.1 hz ov hz' ov' cc (by omega) (Or.inl (by omega))).trans bt1
+  · intro U a l
+    rw [pb_before R hX hb o hV (lt_of_le_of_lt l hx) (fun h =>
+      ⟨k,fun q hq => (cl.pi R hX.1 hz ov hz' ov' m2.1.1.1 (by rw [p2]; omega) arc' q hq).trans
+        (f1 q (by unfold k at hq; omega)),early U a l h⟩)]
+    exact ⟨fun h => ⟨lt_of_le_of_ne l (by rintro rfl; exact skip _ h.1),h⟩,And.right⟩
 
 end EB

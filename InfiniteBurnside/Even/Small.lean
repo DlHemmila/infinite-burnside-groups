@@ -28,17 +28,17 @@ theorem NB.bt (R : Rules S n) {a b : G} (h : NB S a b) {X U : ℤ → S.E} (hX :
   have p := hs.1.1.pos
   have h0 := hs.nn
   have oa : ∀ {X : ℤ → S.E}, Off X (.pt a) := ⟨trivial, trivial⟩
-  have key : ∀ X : ℤ → S.E, Cur S X → On (Pi X (.pt a)) U x (x + 34 * per U) →
-      ∀ q < cw X (.pt a) + (x + 15 * per U), pth X (.pt b) q = pth X (.pt a) q := by
+  have key : ∀ X : ℤ → S.E, Cur S X → On (Pi X (.pt a)) U x (x + 27 * per U) →
+      ∀ q < cw X (.pt a) + (x + 8 * per U), pth X (.pt b) q = pth X (.pt a) q := by
     intro X hX on
     have on' := on.pth (by omega)
     rcases T_cut R (u := .nd (rvl X)) (v := .pt a) (w := .pt b) hX.1.rvl trivial trivial trivial trivial trivial (hs.1.1.shf (- cw X (.pt a)))
-      (x := cw X (.pt a) + x + 11 * per U) (m := 15 * per U) (by rw [per_shf]) (d := cw X (.pt a) + x + 15 * per U)
-      (l := cw X (.pt a) + x + 19 * per U) (by rw [per_shf]; push_cast; omega) (on'.mono (by omega) (by push_cast; omega)) with h1 | ⟨s, h1⟩
+      (x := cw X (.pt a) + x + 4 * per U) (m := 15 * per U) (by rw [per_shf]) (d := cw X (.pt a) + x + 8 * per U)
+      (l := cw X (.pt a) + x + 12 * per U) (by rw [per_shf]; push_cast; omega) (on'.mono (by omega) (by push_cast; omega)) with h1 | ⟨s, h1⟩
     · exact fun q hq => h1 q (by omega)
     · exfalso
       have cF := (hs.1.1.shf (- cw X (.pt a))).shf (-s)
-      refine h.symm _ (cw X (.pt a) + x + 19 * per U + s) (15 * per U) cF (by rw [per_shf, per_shf]) (on_infix (by omega) (fun q h2 h3 => ?_))
+      refine h.symm _ (cw X (.pt a) + x + 12 * per U + s) (15 * per U) cF (by rw [per_shf, per_shf]) (on_infix (by omega) (fun q h2 h3 => ?_))
       push_cast at h3
       have := h1 (q - s) (by omega)
       rw [sub_add_cancel] at this
@@ -48,10 +48,13 @@ theorem NB.bt (R : Rules S n) {a b : G} (h : NB S a b) {X U : ℤ → S.E} (hX :
   have hz : (Obj.pt a : Obj S).ok := trivial
   have hz' : (Obj.pt b : Obj S).ok := trivial
   have ob : Off X (.pt b) := ⟨trivial, trivial⟩
-  have cl : Cl X (.pt a) (.pt b) (x + 15 * per U) := ⟨key X hX hs.2.2.1, key (rvl X) hX.rvl (by rw [Pi_rvl R hX.1 hz oa]; exact hs.2.2.1)⟩
-  have on15 := hs.2.2.1.mono le_rfl (show x + 15 * (per U : ℤ) ≤ x + 34 * per U by omega)
+  have cl : Cl X (.pt a) (.pt b) (x + 8 * per U) := ⟨key X hX hs.2.2.1, key (rvl X) hX.rvl (by rw [Pi_rvl R hX.1 hz oa]; exact hs.2.2.1)⟩
+  have on15 := hs.2.2.1.mono le_rfl (show x + 15 * (per U : ℤ) ≤ x + 27 * per U by omega)
   have cc := cl.cw R hX.1 hz oa hz' ob hs.1.1 (x := x) (by omega) (on15.mono le_rfl (by omega))
-  exact cl.bt R hX.1 hz oa hz' ob cc (by omega) (Or.inl (by have := ray R hX hz oa hs.1 hs.2.1 on15; omega))
+  exact cl.bt R hX.1 hz oa hz' ob cc (by omega) (by
+    by_contra hc
+    push_neg at hc
+    exact no_arc R hX hz oa hs.1.1 (a := x) h0 (hs.2.2.1.mono le_rfl (by omega)) (by omega) (by omega))
 
 theorem NB.vv (R : Rules S n) {a b : G} (h : NB S a b) {X : ℤ → S.E} (hX : Cur S X) : EB.vv X (.pt b) - EB.vv X (.pt a) ≤ 76 * per X := by
   have ka : (Obj.pt a : Obj S).ck := trivial
@@ -63,17 +66,10 @@ theorem NB.vv (R : Rules S n) {a b : G} (h : NB S a b) {X : ℤ → S.E} (hX : C
   have rb := vv_rd R hX kb ob
   have na := rd_near R hX ka.ok oa ra
   have nb := rd_near R hX kb.ok ob rb
-  by_cases c : ∃ s, Ch X (.pt a) s
-  · obtain ⟨s, c⟩ := c
-    have := h.bt R hX c.sg; omega
-  by_cases c' : ∃ s, Ch X (.pt b) s
-  · obtain ⟨s, c'⟩ := c'
-    have := h.symm.bt R hX c'.sg; omega
-  push_neg at c c'
-  have ea : EB.vv X (.pt a) = 2 * EB.bt X (.pt a) := by
-    rcases ra with ⟨s, h1, _⟩ | ⟨_, h1⟩; exact (c s h1).elim; exact h1
-  have eb : EB.vv X (.pt b) = 2 * EB.bt X (.pt b) := by
-    rcases rb with ⟨s, h1, _⟩ | ⟨_, h1⟩; exact (c' s h1).elim; exact h1
+  rcases rd_ini R hX ka.ok oa ra with ea | ⟨U, x, hs, _⟩
+  case inr => have := h.bt R hX hs; omega
+  rcases rd_ini R hX kb.ok ob rb with eb | ⟨U, x, hs, _⟩
+  case inr => have := h.symm.bt R hX hs; omega
   have l1 := bt_bd R hX ka.ok oa
   have l2 := bt_bd R hX kb.ok ob
   have run : Lv X (.pt b) - Rv X (.pt a) < 15 * per X := by
@@ -83,22 +79,22 @@ theorem NB.vv (R : Rules S n) {a b : G} (h : NB S a b) {X : ℤ → S.E} (hX : C
       push_cast at h5; exact h3 q (by omega) (by omega)))
   rw [ea, eb]; omega
 
-variable (R : Rules S n) (hn : 311 < n)
+variable (R : Rules S n) (hn : 239 < n)
 
 /-- Without blocks all readings are close. -/
-theorem NB.close {a b : G} (h : NB S a b) {X : OO S} (hX : (rot R hn).L X) : (rot R hn).d X (.inl a) (.inl b) ≤ 40 := by
+theorem NB.close {a b : G} (h : NB S a b) {X : OO S} (hX : (rot R hn).L X) : (rot R hn).d X (.inl a) (.inl b) ≤ 77 := by
   obtain ⟨U, rfl⟩ := hX
   by_contra hc
-  have hc : 40 < (pp (origins S).choose (.inr U) (.inl a) - pp (origins S).choose (.inr U) (.inl b)).natAbs := not_le.mp hc
+  have hc : 77 < (pp (origins S).choose (.inr U) (.inl a) - pp (origins S).choose (.inr U) (.inl b)).natAbs := not_le.mp hc
   have hU := rp_cur U
   have hp := hU.1.pos
   have h3 := h.vv R hU
   have h4 := h.symm.vv R hU
   simp only [pp_inr, toO_inl] at hc
-  rcases (by omega : 41 ≤ rd (EB.vv (rp U) (.pt b) - (origins S).choose U) (per (rp U)) - rd (EB.vv (rp U) (.pt a) - (origins S).choose U) (per (rp U)) ∨
-      41 ≤ rd (EB.vv (rp U) (.pt a) - (origins S).choose U) (per (rp U)) - rd (EB.vv (rp U) (.pt b) - (origins S).choose U) (per (rp U))) with h1 | h1
-  · have h2 := rd_far hp h1; omega
-  · have h2 := rd_far hp h1; omega
+  rcases (by omega : 78 ≤ rq (EB.vv (rp U) (.pt b) - (origins S).choose U) (per (rp U)) - rq (EB.vv (rp U) (.pt a) - (origins S).choose U) (per (rp U)) ∨
+      78 ≤ rq (EB.vv (rp U) (.pt a) - (origins S).choose U) (per (rp U)) - rq (EB.vv (rp U) (.pt b) - (origins S).choose U) (per (rp U))) with h1 | h1
+  · have h2 := rq_far hp h1; omega
+  · have h2 := rq_far hp h1; omega
 
 /-- A way without blocks has none in the quotient. -/
 theorem nb_old {a b : G} (h : NB S a b) : NB (newS R hn) (a : QQ R hn) (b : QQ R hn) := by
@@ -125,7 +121,7 @@ theorem nb_old {a b : G} (h : NB S a b) : NB (newS R hn) (a : QQ R hn) (b : QQ R
     rintro rfl; have := hWM.length_le; rw [length_seg, List.length_nil] at this; omega) hc'))
 
 /-- From a nearest point there is no long line on the way to `X`. -/
-theorem Near.dist {X Z : Ln S} {y : G} (h : Near (rp X) y) (hne : Z ≠ X) : (rot R hn).d (.inr Z) (.inl y) (.inr X) ≤ 154 := by
+theorem Near.dist {X Z : Ln S} {y : G} (h : Near (rp X) y) (hne : Z ≠ X) : (rot R hn).d (.inr Z) (.inl y) (.inr X) ≤ 239 := by
   by_contra hc
   have hX := rp_cur X
   have hXZ : (.inr X : OO S) ≠ .inr Z := fun h => hne (Sum.inr.inj h).symm
@@ -133,7 +129,7 @@ theorem Near.dist {X Z : Ln S} {y : G} (h : Near (rp X) y) (hne : Z ≠ X) : (ro
   have hp := hf.1.pos
   obtain ⟨r1, c, r2, _⟩ := hr true true
   set x := Rv f (en (.inl y) true) - c with hx
-  have hon : On (T (.pt y) (.nd (rp X))) (shf f c) x (x + 53 * per f) := fun q a b => r2 q (by omega) (by omega)
+  have hon : On (T (.pt y) (.nd (rp X))) (shf f c) x (x + 36 * per f) := fun q a b => r2 q (by omega) (by omega)
   have pf : per (shf f c) = per f := per_shf _ _
   have b1 := h.any R hX.1 (hf.1.shf c) (x := x) (by rw [pf]; exact hon.mono le_rfl (by omega))
   rw [pf] at b1
@@ -142,28 +138,28 @@ theorem Near.dist {X Z : Ln S} {y : G} (h : Near (rp X) y) (hne : Z ≠ X) : (ro
     rcases hfZ with rfl | rfl
     · exact rp_ne hne h2
     · exact rp_ne hne ((SL.rvl _).trans h2)
-  have := after_c R (u := .pt y) trivial hX (hf.shf c) ⟨trivial, trivial⟩ ns (bf_dif R y hX.1) (y := x + 8 * per f) (e := x + 53 * per f)
+  have := after_c R (u := .pt y) trivial hX (hf.shf c) ⟨trivial, trivial⟩ ns (bf_dif R y hX.1) (y := x + 8 * per f) (e := x + 36 * per f)
     (by omega) (hon.mono (by omega) le_rfl)
   rw [pf] at this; omega
 
 /-- The way from a nearest point to its image under a symmetry of `X` has no block in the quotient. -/
-theorem nb_new {X : Ln S} {y u : G} (h : Near (rp X) y) (hu : u • X = X) (hd : (rot R hn).d (.inr X) (.inl y) (.inl (u * y)) ≤ n) :
+theorem nb_new {X : Ln S} {y u : G} (h : Near (rp X) y) (hu : u • X = X) (hd : (rot R hn).d (.inr X) (.inl y) (.inl (u * y)) ≤ 2 * n) :
     NB (newS R hn) (y : QQ R hn) ((u : QQ R hn) * (y : QQ R hn)) := by
   intro F c m hF hm hi
   have hX := rp_cur X
   have hXL : (rot R hn).L (.inr X) := ⟨X, rfl⟩
   have hu' : u⁻¹ • X = X := inv_smul_eq_iff.mpr hu.symm
   have uX : u • (.inr X : OO S) = .inr X := congrArg Sum.inr hu
-  have d1 : ∀ Z, (rot R hn).L Z → Z ≠ .inr X → (rot R hn).d Z (.inl y) (.inr X) ≤ 154 := by
+  have d1 : ∀ Z, (rot R hn).L Z → Z ≠ .inr X → (rot R hn).d Z (.inl y) (.inr X) ≤ 239 := by
     rintro _ ⟨Z, rfl⟩ hZ; exact h.dist R hn (fun h => hZ (by rw [h]))
-  have d2 : ∀ Z, (rot R hn).L Z → Z ≠ .inr X → (rot R hn).d Z (.inr X) (.inl (u * y)) ≤ 154 := by
+  have d2 : ∀ Z, (rot R hn).L Z → Z ≠ .inr X → (rot R hn).d Z (.inr X) (.inl (u * y)) ≤ 239 := by
     intro Z hZ hZX
     have e := (rot R hn).d_inv u (X := Z) (a := .inr X) (b := .inl y) hZ (by rw [uX]; exact Ne.symm hZX) (by rintro h1; exact point_L R hn _ (h1 ▸ hZ))
     rw [uX] at e
     have e' : (rot R hn).d Z (.inr X) (.inl (u * y)) = (rot R hn).d (u⁻¹ • Z) (.inr X) (.inl y) := e
     rw [e', Rot.d_comm]
     exact d1 _ ((rot R hn).L_smul _ _ hZ) (fun h1 => hZX (by rw [← uX, ← h1, smul_inv_smul]))
-  have d3 : ∀ Z, (rot R hn).L Z → Z ≠ .inr X → (rot R hn).d Z (.inl y) (.inl (u * y)) ≤ 311 := fun Z hZ hZX => by
+  have d3 : ∀ Z, (rot R hn).L Z → Z ≠ .inr X → (rot R hn).d Z (.inl y) (.inl (u * y)) ≤ 479 := fun Z hZ hZX => by
     have := (rot R hn).d_tri Z (.inl y) (.inr X) (.inl (u * y)); have := d1 Z hZ hZX; have := d2 Z hZ hZX; omega
   have ht : (rot R hn).Tight (.inl y) (.inl (u * y)) := fun Z hZ _ _ => by
     by_cases hZX : Z = .inr X

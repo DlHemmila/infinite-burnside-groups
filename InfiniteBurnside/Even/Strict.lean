@@ -18,24 +18,24 @@ theorem Strict.inv (h : R.Strict g) : R.Strict g⁻¹ := by
   exact h _ v (by simpa using backward_ne e)
 
 theorem join_clear (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X)
-    (h : 154 < R.d X a b) (h' : R.d X a b < n) (h1 : R.Cln a X) (h2 : R.Cln X b) :
+    (h : 239 < R.d X a b) (h' : R.d X a b < n) (h1 : R.Cln a X) (h2 : R.Cln X b) :
     R.Cln a b := by
   have hN := R.hN
   intro Z hZ h3 h4
   by_cases hZX : Z = X
   · subst hZX; exact h'
-  by_cases c1 : 154 < R.d Z a X
+  by_cases c1 : 239 < R.d Z a X
   · have := R.glue_a hX hZ (Ne.symm hZX) haX hbX h3.symm h4.symm h c1
     have h5 := h1 Z hZ h3 hZX
     unfold d at *; rw [this]; exact h5
-  by_cases c2 : 154 < R.d Z X b
+  by_cases c2 : 239 < R.d Z X b
   · have := R.glue_b hX hZ (Ne.symm hZX) haX hbX h3.symm h4.symm h c2
     have h5 := h2 Z hZ hZX h4
     unfold d at *; rw [this]; exact h5
   have := R.glue_c hX hZ (Ne.symm hZX) haX hbX h3.symm h4.symm h (by omega) (by omega)
   omega
 
-theorem clear_adjacent (red : R.Strict g) (hx : R.L X) (big : 154 < R.turn g X) :
+theorem clear_adjacent (red : R.Strict g) (hx : R.L X) (big : 239 < R.turn g X) :
     R.Cln X (g • X) := by
   intro Z hz ne ne'
   by_contra! bad
@@ -60,7 +60,7 @@ theorem Cln.move (h : R.Cln a b) (g : G) : R.Cln (g • a) (g • b) := by
   rw [smul_inv_smul] at d
   exact d.symm ▸ h _ v x y
 
-theorem push_clear (h : R.Strict g) (hx : R.L X) (big : 154 < R.turn g X)
+theorem push_clear (h : R.Strict g) (hx : R.L X) (big : 239 < R.turn g X)
     (p : R.Ahead g X Z) (t : R.Cln X Z) : R.Ahead g X (g • Z) ∧ R.Cln X (g • Z) := by
   have ne := R.forward_ne big
   obtain ⟨a,_,e⟩ := R.extend_ahead (h.red R) hx big p (t.tight R)
@@ -69,13 +69,13 @@ theorem push_clear (h : R.Strict g) (hx : R.L X) (big : 154 < R.turn g X)
 
 end EB.Rot
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {X : OO S} {g : G}
 
 theorem set_distance (V : Ln S) (X : OO S) (a : G) :
     ∃ t : G, t • (Sum.inr V : OO S) = .inr V ∧
-      154 < (rot R hn).d (.inr V) X (.inl (t*a)) ∧ (rot R hn).d (.inr V) X (.inl (t*a)) ≤ 157 := by
-  let k : ℤ := ((rot R hn).p (.inr V) X - (rot R hn).p (.inr V) (.inl a) + 157) / 2
+      239 < (rot R hn).d (.inr V) X (.inl (t*a)) ∧ (rot R hn).d (.inr V) X (.inl (t*a)) ≤ 243 := by
+  let k : ℤ := ((rot R hn).p (.inr V) X - (rot R hn).p (.inr V) (.inl a) + 243) / 4
   let t := sh (rp V) ^ k
   have t0 : t • (Sum.inr V : OO S) = .inr V := by
     have y := mkL_shift (rp_cur V) 1
@@ -116,7 +116,7 @@ theorem clear_end {U : OO S} (hX : (rot R hn).L X) (hU : (rot R hn).L U)
   exact (rot R hn).ps _ _ _ hU hX ne (by simp) (by simp) gt
 
 theorem clear_front (red : (rot R hn).Strict g) (hX : (rot R hn).L X)
-    (big : 154 < (rot R hn).turn g X) :
+    (big : 239 < (rot R hn).turn g X) :
     ∃ b : G, (rot R hn).Cln X (.inl b) ∧ (rot R hn).Ahead g X (.inl b) := by
   obtain ⟨b,hb,p⟩ := clear_end R hn hX ((rot R hn).L_smul g X hX)
     ((rot R hn).forward_ne big) ((rot R hn).clear_adjacent red hX big)

@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.Tighten
 
 /-! The two-sided choice at a piece of a later line, and what it gives for the new paths. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} {R : Rules S n} {hn : 311 < n}
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} {R : Rules S n} {hn : 239 < n}
 variable {a b : G} {Y Z : ℤ → S.E} {w p p' : ℤ} {A B : List (NE S)} {σ κ E D : ℤ}
 
 /-- The first marker as a part of the piece. -/
@@ -34,9 +34,11 @@ theorem Lf.misses (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) {X :
   rw [h5]; exact ⟨seg Y w i, seg Y (σ + 15 * per Z) k ++ seg Y E (15 * per Y - (i + 15 * per Z + k)), by simp⟩
 
 /-- The data of one side for the abstract choice. -/
-def Lf.flank (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) : (rot R hn).Flank (.inl a) (.inl b) where
+def Lf.flank (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) {N K : ℤ} (hK : Pr ((S.path a b).length) Y Z w σ K)
+    (hN : N ≤ max (((S.path a b).length : ℤ) - (E + 2 * per Y)) K) (hN' : Has Y 46 → N ≤ ((S.path a b).length : ℤ) - (E + 2 * per Y)) :
+    (rot R hn).Flank (.inl a) (.inl b) where
   seen := Byd a b E
-  deep q := ∃ η, Dp a b Y D (E + 2 * per Y) (en q η)
+  deep q := ∃ η, Dp a b D (E + 2 * per Y) N (en q η)
   old := InA R hn (.inl a) (.inl b) (seg Y w (15 * per Y))
   old_tie _ h := h.1
   old_misses _ h := L.misses h
@@ -60,34 +62,39 @@ def Lf.flank (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) : (rot R 
     rw [this]; exact hk
   rigid := by
     rintro _ q ⟨X, rfl⟩ hne ⟨η, h⟩ hd ho hs
-    exact L.rigid (Ne.symm hne) h hd ho hs
+    exact L.rigid (Ne.symm hne) hK hN hN' h hd ho hs
 
 variable {Y' Z' : ℤ → S.E} {σ' κ' E' D' : ℤ} {A' B' : List (NE S)}
 
 theorem gates (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
     (L' : Lf (R := R) (hn := hn) b a Y' ((S.path a b).length - w - 15 * per Y) (15 * per Y - p') (15 * per Y - p) A' B' Z' σ' κ' E' D')
-    (hp : per Y' = per Y) (hH : Has Y' 53 ↔ Has Y 53) : (rot R hn).Gates L.flank L'.flank where
+    (hp : per Y' = per Y) {N K N' K' : ℤ} (e : N = max (((S.path a b).length : ℤ) - (E + 2 * per Y)) D')
+    (e' : N' = max (((S.path b a).length : ℤ) - (E' + 2 * per Y')) D) (hK hN h1 hK' hN' h1') :
+    (rot R hn).Gates (L.flank (N := N) (K := K) hK hN h1) (L'.flank (N := N') (K := K') hK' hN' h1') where
   cover := by rintro _ ⟨X, rfl⟩; exact cover L L' hp X
   fork := by
     intro q _
-    rcases deep_lr L L' hp hH (en_ok q true) with h | h
+    subst e e'
+    rcases deep_lr L L' hp (en_ok q true) with h | h
     · exact Or.inl ⟨true, h⟩
-    · exact Or.inr ⟨true, by rw [hp]; exact h⟩
+    · exact Or.inr ⟨true, by rw [hp, len_lr]; exact h⟩
   toRight := by
     intro X _ h
+    subst e e'
     have : ∃ η, ¬ Rc a b E (en X η) := by by_contra hc; push_neg at hc; exact h hc
     obtain ⟨η, h1⟩ := this
-    have h2 := deep_r L L' hp hH (en_ok X η) (fun h2 => h1 (h2.mono L.nums.2.2.2.2.2.2.2.1))
-    exact ⟨η, by rw [hp]; exact h2⟩
+    have h2 := deep_r L L' hp (en_ok X η) (fun h2 => h1 (h2.mono L.nums.2.2.2.2.2.2.2.1))
+    exact ⟨η, by rw [hp, len_lr]; exact h2⟩
   toLeft := by
     intro X _ h
+    subst e e'
     have : ∃ η, ¬ Rc b a E' (en X η) := by by_contra hc; push_neg at hc; exact h hc
     obtain ⟨η, h1⟩ := this
-    exact ⟨η, deep_l L L' hp hH (en_ok X η) (fun h2 => h1 (h2.mono L'.nums.2.2.2.2.2.2.2.1))⟩
+    exact ⟨η, deep_l L L' hp (en_ok X η) (fun h2 => h1 (h2.mono L'.nums.2.2.2.2.2.2.2.1))⟩
 
 /-- A point that keeps everything on the left has a path that starts in the same way, up to the cut. -/
-theorem Lf.keep (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) {y : G} (ht : (rot R hn).Tight (.inl a) (.inl y))
-    (k : L.flank.Keeps (.inl y)) {j : ℕ} (hj : j ≤ p) : A ++ (seg Y w j).map NE.old <+: RR R hn (.inl a) (.inl y) := by
+theorem Lf.keep (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) {N K : ℤ} {hK hN h1} {y : G} (ht : (rot R hn).Tight (.inl a) (.inl y))
+    (k : (L.flank (N := N) (K := K) hK hN h1).Keeps (.inl y)) {j : ℕ} (hj : j ≤ p) : A ++ (seg Y w j).map NE.old <+: RR R hn (.inl a) (.inl y) := by
   obtain ⟨k1, k2, k3⟩ := k
   have k1 : Byd a b E (.inl y) := k1
   obtain ⟨i, k, h1, h2, h3, h4, h5⟩ := L.parts
@@ -115,7 +122,7 @@ theorem Lf.keep (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) {y : G
   have hB := seg_blk L.cx.hY.1 w (show 7 * per Y ≤ 15 * per Y by omega)
   have dec := L.cx.dec
   have k2' : ∀ X, InA R hn (.inl a) (.inl b) (seg Y w (15 * per Y)) X → (rot R hn).p X (.inl y) = (rot R hn).p X (.inl b) := k2
-  have k3' : ∀ X, (rot R hn).L X → n ≤ (rot R hn).d X (.inl a) (.inl y) → InA R hn (.inl a) (.inl b) (seg Y w (15 * per Y)) X ∨ Byd a b E X := k3
+  have k3' : ∀ X, (rot R hn).L X → 2 * n ≤ (rot R hn).d X (.inl a) (.inl y) → InA R hn (.inl a) (.inl b) (seg Y w (15 * per Y)) X ∨ Byd a b E X := k3
   rw [h5] at hB dec k2' k3'
   have := prefixA R hn h4 hM hB _ (.inl a) A B rfl L.cx.ht dec ne ht k2'
     (fun X hX => (k3' X hX.1 (le_of_eq hX.2.2.2.symm)).imp id (gd X)) (gd _ k1) (by unfold Rot.cp; ext z; simp [point_L R hn a])
@@ -129,11 +136,17 @@ theorem Lf.keep (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) {y : G
 theorem Cx.fork (C : Cx R hn a b Y w p p' A B) (z : G) {j k : ℕ} (hj : (j : ℤ) = p) (hk : (k : ℤ) = 15 * per Y - p') :
     ∃ δ ∈ KD R hn, ((rot R hn).Tight (.inl a) (.inl (δ * z)) ∧ A ++ (seg Y w j).map NE.old <+: RR R hn (.inl a) (.inl (δ * z))) ∨
       ((rot R hn).Tight (.inl (δ * z)) (.inl b) ∧ (seg Y (w + p') k).map NE.old ++ B <:+ RR R hn (.inl (δ * z)) (.inl b)) := by
-  obtain ⟨Z, σ, κ, E, D, L⟩ := C.lf
-  obtain ⟨Z', σ', κ', E', D', L'⟩ := C.rev.lf
+  obtain ⟨Z, σ, κ, E, D, Z', σ', κ', E', D', L, L', P, P'⟩ := C.lf2 rfl
   have hp : per (shf (rvl Y) (-((S.path a b).length : ℤ))) = per Y := by rw [per_shf, per_rvl]
-  have hH : Has (shf (rvl Y) (-((S.path a b).length : ℤ))) 53 ↔ Has Y 53 := ⟨fun h => h.of_shf.of_rvl, fun h => h.rvl.shf _⟩
-  obtain ⟨δ, d1, h | h⟩ := (gates L L' hp hH).tight_choice (point_L R hn a) (point_L R hn b) (point_L R hn z) C.ht
+  have hH : Has (shf (rvl Y) (-((S.path a b).length : ℤ))) 46 ↔ Has Y 46 := ⟨fun h => h.of_shf.of_rvl, fun h => h.rvl.shf _⟩
+  obtain ⟨_, _, s3, s4, s5⟩ := sides L L' hp
+  have hD := L.hD
+  have hD' := L'.hD
+  have P'' : Pr ((S.path b a).length : ℤ) (shf (rvl Y) (-((S.path a b).length : ℤ))) Z' (((S.path a b).length : ℤ) - w - 15 * per Y) σ' (w + κ) := by
+    rw [len_lr a b]; exact P'
+  have G := gates L L' hp rfl rfl P (by omega) (fun h => by have := s5 (hH.mpr h); omega) P'' (by rw [hp, len_lr]; omega)
+    (fun h => by rw [hp, len_lr]; have := s4 (hH.mp h); omega)
+  obtain ⟨δ, d1, h | h⟩ := G.tight_choice (point_L R hn a) (point_L R hn b) (point_L R hn z) C.ht
   · exact ⟨δ, d1, Or.inl ⟨h.1, L.keep h.1 h.2 (by omega)⟩⟩
   · refine ⟨δ, d1, Or.inr ⟨h.1.symm, ?_⟩⟩
     have h1 := L'.keep (y := δ * z) h.1 h.2 (j := k) (by omega)

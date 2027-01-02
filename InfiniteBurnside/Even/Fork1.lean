@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Exch
 
 /-! Preparations for the fork rule: readings of points that follow a path for some time. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 /-- The tie `X` comes before the piece `W`. -/
 def InA (u v : OO S) (W : List S.E) (X : OO S) : Prop :=
@@ -122,7 +122,7 @@ theorem inA_read {a b : G} (hab : (.inl a : OO S) ≠ .inl b) (ht : (rot R hn).T
 def Byd (a b : G) (E₀ : ℤ) (X : OO S) : Prop := ∀ η, Rc a b E₀ (en X η)
 
 /-- No tie before `W` is beyond a block of `W`. -/
-theorem byd_a (R : Rules S n) (hn : 311 < n) {a b : G} (ht : (rot R hn).Tight (.inl a) (.inl b)) {W M : List S.E} (hM : Blk S M) (hMW : M <:+: W) (hW : Blk S W)
+theorem byd_a (R : Rules S n) (hn : 239 < n) {a b : G} (ht : (rot R hn).Tight (.inl a) (.inl b)) {W M : List S.E} (hM : Blk S M) (hMW : M <:+: W) (hW : Blk S W)
     {E₀ x : ℤ} (hx : Pl (T (.pt a) (.pt b)) M x) (hE : x + M.length ≤ E₀)
     {X : OO S} (hX : InA R hn (.inl a) (.inl b) W X) : ¬ Byd a b E₀ X := by
   intro hb
@@ -133,13 +133,13 @@ theorem byd_a (R : Rules S n) (hn : 311 < n) {a b : G} (ht : (rot R hn).Tight (.
   rwa [add_zero] at this
 
 /-- What is reached through a line beyond `E₀` is beyond `E₀`. -/
-theorem byd_b (R : Rules S n) (hn : 311 < n) {a b : G} {E₀ : ℤ} {X y : OO S} (hX : (rot R hn).L X) (hb : Byd a b E₀ X) (hy : y ≠ X) (hay : (.inl a : OO S) ≠ y)
-    (hd : 154 < (rot R hn).d X (.inl a) y) : Byd a b E₀ y := by
+theorem byd_b (R : Rules S n) (hn : 239 < n) {a b : G} {E₀ : ℤ} {X y : OO S} (hX : (rot R hn).L X) (hb : Byd a b E₀ X) (hy : y ≠ X) (hay : (.inl a : OO S) ≠ y)
+    (hd : 239 < (rot R hn).d X (.inl a) y) : Byd a b E₀ y := by
   obtain ⟨X₀, rfl⟩ := hX
   intro η q hq
   obtain ⟨f, hf, hfX, hr⟩ := runs R hn (u := .inl a) (v := y) (X := X₀) (by simp) hy hay hd
   obtain ⟨r1, c, r2, r3, _⟩ := hr true η
-  have r1 : 53 * (per f : ℤ) ≤ Lv f (en y η) - Rv f (.pt a) := r1
+  have r1 : 36 * (per f : ℤ) ≤ Lv f (en y η) - Rv f (.pt a) := r1
   have r2 : ∀ q, Rv f (.pt a) ≤ q + c → q + c < Lv f (en y η) → T (.pt a) (en y η) q = some (f (q + c)) := r2
   have r3 : ∀ q, q + c < Lv f (en y η) → T (.pt a) (en y η) q = T (.pt a) (.nd f) q := r3
   have pf := hf.1.pos

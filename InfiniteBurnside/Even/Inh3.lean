@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.Inh2
 /-! The structure of finite subgroups passes to the quotient: conjugation. -/
 namespace EB
 variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
-variable (R : Rules S n) (hn : 311 < n) (h4 : 4 ∣ n) (b : Brn G n) (hs : SmallAll S)
+variable (R : Rules S n) (hn : 239 < n) (h4 : 4 ∣ n) (b : Brn G n) (hs : SmallAll S)
 
 /-- The part of a complete group over `F`. -/
 noncomputable def Ov (C₀ : Subgroup G) (F : Subgroup (QQ R hn)) : Subgroup G := C₀ ⊓ F.comap (QuotientGroup.mk' (KD R hn))
@@ -139,9 +139,7 @@ theorem ext2_old {C₀ : Subgroup G} {θ₀ : G → DihedralGroup n} {r : ℕ} (
     have e : h * u * h⁻¹ * u⁻¹ * (u * h) = h * u := by group
     rw [e] at h5; exact h5
   have hTr : Rot.Tr (rot R hn) X h ((n / 2 : ℕ) : ℤ) := ⟨k1, fun z hz => by
-    rw [k2 z hz]; have : 2 * (n / 2) = n := by omega
-    rw [mul_one]; have : 2 * ((n / 2 : ℕ) : ℤ) = n := by exact_mod_cast this
-    rw [this]⟩
+    rw [k2 z hz, mul_one]; omega⟩
   have FX : ∀ f ∈ F, ∃ g : G, g • X = X ∧ (g : QQ R hn) = f := fun f hf => h1 f (Or.inl hf)
   set x := (x₀ : QQ R hn) with hxdef
   have hx' : ∀ f ∈ F, ((h : QQ R hn) * x)⁻¹ * f * ((h : QQ R hn) * x) = x⁻¹ * f * x := fun f hf => by
@@ -275,7 +273,7 @@ theorem cnj_new {X X' : OO S} (hX : (rot R hn).L X) (hX' : (rot R hn).L X') {F :
     rw [ex, h5]; group
 
 omit b in
-theorem cp_leL (b : Brn G n) (hn : 311 < n) {C : Subgroup G} {θ : G → DihedralGroup n} {r : ℕ} (h : b.Cp C θ r) : r ≤ b.L := by
+theorem cp_leL (b : Brn G n) (hn : 239 < n) {C : Subgroup G} {θ : G → DihedralGroup n} {r : ℕ} (h : b.Cp C θ r) : r ≤ b.L := by
   obtain ⟨c, hc, h1⟩ := b.cp_base h
   have : Fact (1 < n) := ⟨by omega⟩
   rw [← (b.cp_top h c hc).mpr ⟨1, one_ne_zero, h1⟩]; exact b.rk_le c

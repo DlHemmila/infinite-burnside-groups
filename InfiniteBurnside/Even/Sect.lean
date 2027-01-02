@@ -6,7 +6,8 @@ import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 namespace EB
 namespace Rot
 open Relation Pointwise
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
 
 theorem Lg_smul (g : G) (a b : O) : R.Lg (g • a) (g • b) = (fun z => g • z) '' R.Lg a b := by
   have one : ∀ (g : G) (a b : O) {z}, z ∈ R.Lg a b → g • z ∈ R.Lg (g • a) (g • b) := by
@@ -26,7 +27,7 @@ theorem Lg_comm (a b : O) : R.Lg a b = R.Lg b a := by
   ext Z
   exact ⟨fun ⟨h1, h2, h3, h4⟩ => ⟨h1, h3, h2, by rw [R.d_comm]; exact h4⟩, fun ⟨h1, h2, h3, h4⟩ => ⟨h1, h3, h2, by rw [R.d_comm]; exact h4⟩⟩
 
-theorem Lg_half {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 154 < R.d X a b) : R.Lg a X ⊆ R.Lg a b := by
+theorem Lg_half {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : τ < R.d X a b) : R.Lg a X ⊆ R.Lg a b := by
   rintro Z ⟨h1, h2, h3, h4⟩
   have hb : Z ≠ b := by
     rintro rfl
@@ -37,7 +38,7 @@ theorem Lg_half {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 15
 
 /-- The number of long lines is additive at a tie. -/
 theorem Lc_tie {a b X : O} (h : R.Tie a b X) : R.Lc a b = R.Lc a X + R.Lc X b + 1 := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   obtain ⟨hX, h1, h2, h3⟩ := h
   have s1 := R.Lg_half hX h1.symm h2.symm (by omega)
   have s2 : R.Lg X b ⊆ R.Lg a b := by
@@ -48,17 +49,16 @@ theorem Lc_tie {a b X : O} (h : R.Tie a b X) : R.Lc a b = R.Lc a X + R.Lc X b + 
       by_cases hZ : Z = X
       · exact Or.inl hZ
       right
-      by_contra hc
-      have c1 : R.d Z a X ≤ 154 := by by_contra h; exact hc (Or.inl ⟨z1, z2, hZ, by omega⟩)
-      have c2 : R.d Z X b ≤ 154 := by by_contra h; exact hc (Or.inr ⟨z1, hZ, z3, by omega⟩)
-      have t := R.d_tri Z a X b
-      by_cases c3 : 62 < R.d Z a X
-      · have w := R.pw Z X a z1 hX hZ z2.symm h1.symm (by unfold d at c3; omega)
-        have := R.ps X Z b hX z1 (Ne.symm hZ) h2.symm z3.symm (by unfold d at h3; omega)
-        unfold d at *; omega
-      · have w := R.pw Z X b z1 hX hZ z3.symm h2.symm (by unfold d at *; omega)
-        have := R.ps X Z a hX z1 (Ne.symm hZ) h1.symm z2.symm (by unfold d at h3; omega)
-        unfold d at *; omega
+      -- On the tie itself at least one part exceeds the strong threshold.
+      have tri := R.d_tri X a Z b
+      by_cases far : τ < R.d X Z b
+      · have eq := R.ps X Z b hX z1 (Ne.symm hZ) h2.symm z3.symm far
+        left
+        exact ⟨z1, z2, hZ, by unfold d at z4 ⊢; rwa [eq] at z4⟩
+      · have far' : τ < R.d X Z a := by rw [R.d_comm]; omega
+        have eq := R.ps X Z a hX z1 (Ne.symm hZ) h1.symm z2.symm far'
+        right
+        exact ⟨z1, hZ, z3, by unfold d at z4 ⊢; rwa [eq] at z4⟩
     · rintro Z (rfl | h | h)
       · exact ⟨hX, h1, h2, by omega⟩
       · exact s1 h
@@ -94,11 +94,11 @@ theorem Lc_const {o b : O} {δ : G} (hδ : δ ∈ R.D) (h1 : R.Tight o b) (h2 : 
 variable (U : Subgroup G) (hD : R.D ≤ U) (x : O)
 
 /-- The circle of `X` separates the orbit of `x`: no center has the whole orbit nearby. -/
-def CP (X : O) : Prop := ∀ β : ℤ, ∃ u ∈ U, u • x ≠ X ∧ R.Tight X (u • x) ∧ ∀ k : ℤ, 154 < (R.p X (u • x) - β - 2 * (N * k)).natAbs
+def CP (X : O) : Prop := ∀ β : ℤ, ∃ u ∈ U, u • x ≠ X ∧ R.Tight X (u • x) ∧ ∀ k : ℤ, τ < (R.p X (u • x) - β - 2 * (N * k)).natAbs
 
 include hD in
 theorem cp_far {X : O} (hX : R.L X) (h : R.CP U x X) (u : G) :
-    ∃ w ∈ U, R.Tight X (w • x) ∧ w • x ≠ X ∧ 154 < R.d X (u • X) (w • x) ∧ R.d X (u • X) (w • x) ≤ N := by
+    ∃ w ∈ U, R.Tight X (w • x) ∧ w • x ≠ X ∧ τ < R.d X (u • X) (w • x) ∧ R.d X (u • X) (w • x) ≤ N := by
   obtain ⟨w, h1, h2, h3, h4⟩ := h (R.p X (u • X))
   obtain ⟨r, r1, r2⟩ := R.orb_exists (o := u • X) hX h2
   obtain ⟨k, _, hk⟩ := R.p_H hX r1
@@ -112,7 +112,6 @@ theorem cp_far {X : O} (hX : R.L X) (h : R.CP U x X) (u : G) :
 include hD in
 theorem cp_count {X : O} (hX : R.L X) (h : R.CP U x X) {m : ℕ} (hm : ∀ u ∈ U, R.Tight x (u • x) → R.Lc x (u • x) ≤ m)
     {u : G} (hu : u ∈ U) (hne : u • X ≠ X) (ht : R.Tight X (u • X)) : R.Lc X (u • X) + 1 ≤ m := by
-  have hN := R.hN
   obtain ⟨w, w1, w2, w3, w4, w5⟩ := R.cp_far U hD x hX h u
   have hne' : u⁻¹ • X ≠ X := fun h => hne (by rw [inv_smul_eq_iff] at h; exact h.symm)
   obtain ⟨v, v1, v2, v3, v4, v5⟩ := R.cp_far U hD x hX h u⁻¹
@@ -140,7 +139,7 @@ theorem cp_count {X : O} (hX : R.L X) (h : R.CP U x X) {m : ℕ} (hm : ∀ u ∈
 /-! Systems of representatives in which all pairs are close -/
 structure Sys (T : Set O) : Prop where
   orb : ∀ z ∈ T, ∃ u ∈ U, z = u • x
-  near : ∀ z ∈ T, ∀ z' ∈ T, ∀ X, R.L X → X ≠ z → X ≠ z' → R.d X z z' ≤ 311
+  near : ∀ z ∈ T, ∀ z' ∈ T, ∀ X, R.L X → X ≠ z → X ≠ z' → R.d X z z' ≤ cut
   full : ∀ u ∈ U, ∃ δ ∈ R.D, δ • u • x ∈ T
 
 variable {U x}
@@ -152,7 +151,7 @@ theorem Sys.smul {T : Set O} (h : R.Sys U x T) {g : G} (hg : g ∈ U) : R.Sys U 
     exact ⟨g * u, U.mul_mem hg hu, (mul_smul _ _ _).symm⟩
   near := by
     rintro _ ⟨z, hz, rfl⟩ _ ⟨z', hz', rfl⟩ X hX h1 h2
-    show R.d X (g • z) (g • z') ≤ 311
+    show R.d X (g • z) (g • z') ≤ cut
     rw [R.d_inv g hX (Ne.symm h1) (Ne.symm h2)]
     exact h.near z hz z' hz' _ (R.L_smul _ _ hX) (fun h => h1 (by rw [← h]; exact (smul_inv_smul g X).symm)) (fun h => h2 (by rw [← h]; exact (smul_inv_smul g X).symm))
   full := by
@@ -251,16 +250,17 @@ include hD in
 /-- Without separating circles there is a system of representatives. -/
 theorem sys_exists (h : ∀ X, R.L X → ¬ R.CP U x X) : ∃ T : Set O, x ∈ T ∧ R.Sys U x T := by
   have hN := R.hN
+  have := cfg.fork
   unfold CP at h; push_neg at h
-  have h' : ∀ X, ∃ β : ℤ, R.L X → ∀ u ∈ U, u • x ≠ X → R.Tight X (u • x) → ∃ k : ℤ, (R.p X (u • x) - β - 2 * (N * k)).natAbs ≤ 154 := fun X => by
+  have h' : ∀ X, ∃ β : ℤ, R.L X → ∀ u ∈ U, u • x ≠ X → R.Tight X (u • x) → ∃ k : ℤ, (R.p X (u • x) - β - 2 * (N * k)).natAbs ≤ τ := fun X => by
     by_cases hX : R.L X
     · obtain ⟨β, hβ⟩ := h X hX; exact ⟨β, fun _ => hβ⟩
     · exact ⟨0, fun h => absurd h hX⟩
   choose β hβ using h'
-  set T : Set O := {z | ∃ u ∈ U, z = u • x ∧ R.Tight x z ∧ (R.L x → z ≠ x → (R.p x z - β x).natAbs ≤ 154)} with hT
+  set T : Set O := {z | ∃ u ∈ U, z = u • x ∧ R.Tight x z ∧ (R.L x → z ≠ x → (R.p x z - β x).natAbs ≤ τ)} with hT
   have hx : x ∈ T := ⟨1, U.one_mem, (one_smul _ _).symm, R.tight_self x, fun _ h => absurd rfl h⟩
   -- one of the two is far
-  have key : ∀ z ∈ T, ∀ z' ∈ T, ∀ X, R.L X → X ≠ x → X ≠ z → X ≠ z' → 154 < R.d X x z → R.d X z z' ≤ 311 := by
+  have key : ∀ z ∈ T, ∀ z' ∈ T, ∀ X, R.L X → X ≠ x → X ≠ z → X ≠ z' → τ < R.d X x z → R.d X z z' ≤ cut := by
     rintro z ⟨u, hu, hz, tz, wz⟩ z' ⟨u', hu', hz', tz', wz'⟩ X hX nx nz nz' hd
     have t := (R.glue_tight hX nx.symm nz.symm hd (tz X hX nx nz)).mp tz
     obtain ⟨k0, h0⟩ := hβ X hX 1 U.one_mem (by rw [one_smul]; exact nx.symm) (by rw [one_smul]; exact t.1.symm)
@@ -274,8 +274,8 @@ theorem sys_exists (h : ∀ X, R.L X → ¬ R.CP U x X) : ∃ T : Set O, x ∈ T
       have e : (N : ℤ) * (k1 - k0) = N * k1 - N * k0 := by ring
       unfold d at b1
       rcases mulN N (k1 - k0) with h5 | h5 <;> omega
-    have q1 : (R.p X z - R.p X x).natAbs ≤ 311 := by omega
-    by_cases c : ∀ W, R.L W → W ≠ X → W ≠ z' → R.d W X z' + 154 < 2 * N
+    have q1 : (R.p X z - R.p X x).natAbs ≤ cut := by omega
+    by_cases c : ∀ W, R.L W → W ≠ X → W ≠ z' → R.d W X z' + τ < 2 * N
     · obtain ⟨n1, n2⟩ := R.cr_near hX z' nz'.symm c
       obtain ⟨δ, d1, d2, _⟩ := R.exists_tight X z'
       have n3 := n1 δ d1
@@ -309,9 +309,9 @@ theorem sys_exists (h : ∀ X, R.L X → ¬ R.CP U x X) : ∃ T : Set O, x ∈ T
       have e1 := hz.choose_spec.2.2.2 hX n1.symm
       have e2 := hz'.choose_spec.2.2.2 hX n2.symm
       unfold d; omega
-    by_cases c1 : 154 < R.d X x z
+    by_cases c1 : τ < R.d X x z
     · exact key z hz z' hz' X hX hXx n1 n2 c1
-    by_cases c2 : 154 < R.d X x z'
+    by_cases c2 : τ < R.d X x z'
     · rw [d_comm]; exact key z' hz' z hz X hX hXx n2 n1 c2
     have := R.d_tri X z x z'
     rw [R.d_comm X z x] at this; omega
@@ -334,7 +334,6 @@ include hD in
 theorem sect (s : Finset G) (hs : ∀ u ∈ U, ∃ g ∈ s, ∃ δ ∈ R.D, u = δ * g) {o : O} (free : ∀ g : G, g • o = o → g = 1) :
     (∃ F : Subgroup G, F ≤ U ∧ (∀ δ ∈ R.D, δ ∈ F → δ = 1) ∧ ∀ u ∈ U, ∃ δ ∈ R.D, δ * u ∈ F) ∨
     (∃ X, R.L X ∧ ∀ u ∈ U, ∃ δ ∈ R.D, (δ * u) • X = X) := by
-  have hN := R.hN
   suffices H : ∀ (m : ℕ) (x : O), (¬ R.L x → ∀ g : G, g • x = x → g = 1) → (∀ u ∈ U, R.Tight x (u • x) → R.Lc x (u • x) ≤ m) →
       (∃ F : Subgroup G, F ≤ U ∧ (∀ δ ∈ R.D, δ ∈ F → δ = 1) ∧ ∀ u ∈ U, ∃ δ ∈ R.D, δ * u ∈ F) ∨
       (∃ X, R.L X ∧ ∀ u ∈ U, ∃ δ ∈ R.D, (δ * u) • X = X) by

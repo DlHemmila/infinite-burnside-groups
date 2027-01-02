@@ -4,7 +4,7 @@ import InfiniteBurnside.Even.Long
 namespace EB
 open Classical
 variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
-variable {X X₂ : ℤ → S.E} {f U : ℤ → S.E} {a : ℤ} {z z₂ : Obj S} {s : St S}
+variable {X X₂ : ℤ → S.E} {f U : ℤ → S.E} {a : ℤ} {z z₂ : Obj S}
 
 /-- A symmetry: it moves lines by `g`, and positions by `u ↦ ε u + κ`. -/
 structure Mv (X : ℤ → S.E) (z : Obj S) (X₂ : ℤ → S.E) (z₂ : Obj S) (g : G) (ε κ : ℤ) : Prop where
@@ -14,8 +14,6 @@ structure Mv (X : ℤ → S.E) (z : Obj S) (X₂ : ℤ → S.E) (z₂ : Obj S) (
   sl : ∀ f, SL X₂ (g • f) ↔ SL X f
   pf : ∀ f, Cur S f → ¬ SL X f → ∀ q, Pi X₂ (.nd (g • f)) q = (Pi X (.nd f) q).map (fun e => g • e)
   bf : ∀ f, Cur S f → ¬ SL X f → bt X₂ (.nd (g • f)) = ε * bt X (.nd f) + κ
-
-def St.mv (s : St S) (g : G) (ε κ : ℤ) : St S := ⟨s.h, s.a, g • s.f, ε * s.A + 2 * κ, ε * s.B + 2 * κ⟩
 
 theorem on_mv {t t₂ : ℤ → Option S.E} {g : G} (h : ∀ q, t₂ q = (t q).map (fun e => g • e)) (x y : ℤ) :
     On t₂ (g • f) x y ↔ On t f x y := by
@@ -30,70 +28,74 @@ theorem on_mv {t t₂ : ℤ → Option S.E} {g : G} (h : ∀ q, t₂ q = (t q).m
 
 variable {g : G} {ε κ : ℤ}
 
-theorem Mv.sg (m : Mv X z X₂ z₂ g ε κ) : Sg X₂ (Pi X₂ z₂) (g • f) a ↔ Sg X (Pi X z) f a := by
+/-- Signals, gates and passing are respected by a symmetry of the line and of the paths. -/
+theorem sg_mv (sl : ∀ f, SL X₂ (g • f) ↔ SL X f) {t t₂ : ℤ → Option S.E} (ht : ∀ q, t₂ q = (t q).map (fun e => g • e)) :
+    Sg X₂ t₂ (g • f) a ↔ Sg X t f a := by
   unfold Sg
-  rw [m.sl, per_smul, on_mv m.pi, m.pi, Pi.smul_apply]
+  rw [sl, per_smul, on_mv ht, ht, Pi.smul_apply]
   have h1 : Cur S (g • f) ↔ Cur S f := ⟨fun h => h.of_smul, fun h => h.smul g⟩
   rw [h1]
   refine and_congr_right (fun _ => and_congr_right (fun _ => and_congr_right (fun _ => not_congr ?_)))
   constructor
-  · intro h2; rcases ht : Pi X z (a - 1) with _ | e
-    · rw [ht] at h2; cases h2
-    · rw [ht] at h2; rw [MulAction.injective g (Option.some.inj h2)]
+  · intro h2; rcases h3 : t (a - 1) with _ | e
+    · rw [h3] at h2; cases h2
+    · rw [h3] at h2; rw [MulAction.injective g (Option.some.inj h2)]
   · intro h2; rw [h2]; rfl
 
-theorem Mv.nx (m : Mv X z X₂ z₂ g ε κ) {r : ℤ} : Nx X₂ (Pi X₂ z₂) r a (g • f) ↔ Nx X (Pi X z) r a f := by
-  unfold Nx; rw [m.sg]
-  refine and_congr_right (fun _ => and_congr_right (fun _ => ⟨fun h f' a' h1 => h (g • f') a' (m.sg.mpr h1), fun h f' a' h1 => ?_⟩))
-  rw [← smul_inv_smul g f', m.sg] at h1
-  exact h _ a' h1
+theorem Mv.sg (m : Mv X z X₂ z₂ g ε κ) : Sg X₂ (Pi X₂ z₂) (g • f) a ↔ Sg X (Pi X z) f a :=
+  sg_mv m.sl m.pi
 
-theorem Mv.lk (m : Mv X z X₂ z₂ g ε κ) (hf : Cur S f) (nf : ¬ SL X f) :
-    Lk (Pi X₂ z₂) (Pi X₂ (.nd (rvl (g • f)))) (s.mv g ε κ) ↔ Lk (Pi X z) (Pi X (.nd (rvl f))) s := by
-  have h := m.pf (rvl f) hf.rvl (fun h => nf h.rvl_right)
-  have hg : (s.mv g ε κ).g = s.g := by unfold St.g St.mv; simp only [per_smul]
-  unfold Lk ps lp; rw [hg, rvl_smul]
-  simp only [St.mv, per_smul]
-  rw [on_mv m.pi, on_mv h, on_mv h]
+/-- Each line is an image. -/
+theorem ex_mv {P : (ℤ → S.E) → Prop} : (∃ f, P f) ↔ ∃ f, P (g • f) :=
+  ⟨fun ⟨f, h⟩ => ⟨g⁻¹ • f, by rwa [smul_inv_smul]⟩, fun ⟨f, h⟩ => ⟨g • f, h⟩⟩
+theorem all_mv {P : (ℤ → S.E) → Prop} : (∀ f, P f) ↔ ∀ f, P (g • f) :=
+  ⟨fun h f => h _, fun h f => by have := h (g⁻¹ • f); rwa [smul_inv_smul] at this⟩
 
-theorem Mv.ps (m : Mv X z X₂ z₂ g ε κ) : EB.ps (Pi X₂ z₂) (s.mv g ε κ) ↔ EB.ps (Pi X z) s := by
-  have hg : (s.mv g ε κ).g = s.g := by unfold St.g St.mv; simp only [per_smul]
-  unfold EB.ps lp; rw [hg]; simp only [St.mv, per_smul]; rw [on_mv m.pi]
+theorem ov_mv (sl : ∀ f, SL X₂ (g • f) ↔ SL X f) {t t₂ : ℤ → Option S.E} (ht : ∀ q, t₂ q = (t q).map (fun e => g • e)) :
+    Overhang X₂ t₂ (g • f) a ↔ Overhang X t f a := by
+  unfold Overhang; rw [ex_mv (g := g)]
+  refine exists_congr (fun W => exists_congr (fun b => ?_))
+  rw [sg_mv sl ht, per_smul, per_smul, on_mv ht]
 
-theorem Mv.ch (m : Mv X z X₂ z₂ g ε κ) (h : Ch X z s) : Ch X₂ z₂ (s.mv g ε κ) := by
+theorem ct_mv (sl : ∀ f, SL X₂ (g • f) ↔ SL X f) {t t₂ : ℤ → Option S.E} (ht : ∀ q, t₂ q = (t q).map (fun e => g • e)) (r : ℕ) :
+    Ct X₂ t₂ r a = Ct X t r a := by
+  ext b
+  unfold Ct
+  simp only [Set.mem_setOf_eq]
+  rw [ex_mv (g := g), all_mv (g := g)]
+  refine and_congr_right (fun _ => and_congr (exists_congr (fun W => ?_)) (forall_congr' (fun W => forall_congr' (fun b' => ?_))))
+  · rw [sg_mv sl ht, per_smul, ov_mv sl ht]
+  · rw [sg_mv sl ht, per_smul]
+
+theorem ps_mv (sl : ∀ f, SL X₂ (g • f) ↔ SL X f) {t t₂ : ℤ → Option S.E} (ht : ∀ q, t₂ q = (t q).map (fun e => g • e)) :
+    Ps X₂ t₂ (g • f) a ↔ Ps X t f a := by
+  have e : gt X₂ t₂ (g • f) a = gt X t f a := by unfold gt; rw [per_smul, ct_mv sl ht]; simp only [ov_mv sl ht]
+  unfold Ps; rw [sg_mv sl ht, e, per_smul, on_mv ht]
+
+theorem Mv.pb (m : Mv X z X₂ z₂ g ε κ) (hU : Cur S U) (nU : ¬ SL X U) : Pb X₂ (g • U) (g • f) a ↔ Pb X U f a := by
+  have h1 := m.pf U hU nU
+  have h2 := m.pf (rvl U) hU.rvl (nl_rvl nU)
+  unfold Pb Cs; rw [rvl_smul, sg_mv m.sl h1, sg_mv m.sl h2, ps_mv m.sl h1, ps_mv m.sl h2]
+
+theorem Mv.vl (m : Mv X z X₂ z₂ g ε κ) {v : ℤ} (h : Vl X U v) (hU : Cur S U) (nU : ¬ SL X U) : Vl X₂ (g • U) (ε * v + 2 * κ) := by
   induction h with
-  | ini a f h h1 =>
-    have e1 := m.bf f h.1.1 h.1.2.1
-    have e2 := m.bf (rvl f) h.1.1.rvl (fun h' => h.1.2.1 h'.rvl_right)
-    have := Ch.ini a (g • f) (m.nx.mpr h) (by
-      rw [rvl_smul, e1, e2]; intro h3
-      exact h1 (mul_left_cancel₀ m.ne (by linarith)))
-    convert this using 1
-    unfold St.ini St.mv; simp only [rvl_smul, e1, e2]
-    congr 1 <;> ring
-  | nxt s a f h h1 h2 ih =>
-    have := Ch.nxt _ a (g • f) ih (m.nx.mpr h1) ((m.lk h1.1.1 h1.1.2.1).mpr h2)
-    convert this using 1
-    unfold St.nx; simp only [m.ps]
-    unfold St.mv; simp only [per_smul]; split <;> rfl
-
-theorem Mv.ch_inv (m : Mv X z X₂ z₂ g ε κ) {s₂ : St S} (h : Ch X₂ z₂ s₂) : ∃ s, Ch X z s := by
-  induction h with
-  | ini a f h h1 =>
-    rw [← smul_inv_smul g f] at h h1
-    have h := m.nx.mp h
-    refine ⟨_, Ch.ini a _ h (fun h3 => h1 ?_)⟩
-    rw [rvl_smul, m.bf _ h.1.1 h.1.2.1, m.bf _ h.1.1.rvl (fun h' => h.1.2.1 h'.rvl_right), h3]
-  | nxt _ _ _ _ _ _ ih => exact ih
+  | ini U k =>
+    have := Vl.ini (X := X₂) (g • U) (by rw [all_mv (g := g)]; exact fun W a h => k W a ((m.pb hU nU).mp h))
+    rw [rvl_smul, m.bf U hU nU, m.bf (rvl U) hU.rvl (nl_rvl nU)] at this
+    convert this using 1; ring
+  | nx U W a v k mx _ ih =>
+    exact Vl.nx _ (g • W) a _ ((m.pb hU nU).mpr k) (by rw [all_mv (g := g)]; exact fun W' a' h => mx W' a' ((m.pb hU nU).mp h))
+      (ih k.1.1.1 k.1.1.2.1)
 
 theorem Mv.rd (m : Mv X z X₂ z₂ g ε κ) {v : ℤ} (h : Rd X z v) : Rd X₂ z₂ (ε * v + 2 * κ) := by
-  rcases h with ⟨s, h1, h2, rfl⟩ | ⟨h1, rfl⟩
-  · refine Or.inl ⟨_, m.ch h1, fun a f h3 h4 => ?_, ?_⟩
-    · rw [← smul_inv_smul g f] at h3 h4
-      have h3 := m.nx.mp h3
-      exact h2 _ _ h3 ((m.lk h3.1.1 h3.1.2.1).mp h4)
-    · unfold St.v; simp only [m.ps]; split <;> simp only [St.mv]
-  · exact Or.inr ⟨fun s hs => by obtain ⟨s', h⟩ := m.ch_inv hs; exact h1 _ h, by rw [m.bz]; ring⟩
+  rcases h with ⟨U, a, h1, h2, h3⟩ | ⟨h1, rfl⟩
+  · exact Or.inl ⟨g • U, a, (ps_mv m.sl m.pi).mpr h1, by
+      rw [all_mv (g := g)]
+      intro W b h lt
+      have p := (ps_mv m.sl m.pi).mp h
+      exact m.vl (h2 W b p lt) p.1.1 p.1.2.1,
+      m.vl h3 h1.1.1 h1.1.2.1⟩
+  · exact Or.inr ⟨by rw [all_mv (g := g)]; exact fun W b h => h1 W b ((ps_mv m.sl m.pi).mp h), by rw [m.bz]; ring⟩
 
 /-! The three symmetries. -/
 theorem rd_rvl (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) {v : ℤ} (h : Rd X z v) : Rd (rvl X) z (-v) := by

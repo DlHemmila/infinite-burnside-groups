@@ -3,25 +3,25 @@ import InfiniteBurnside.Even.Slide
 /-! At a path of least energy carrying a specified segment, a half-turn
 or greater forces a long current subsegment of the specified segment itself. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {a b : G} {X : Ln S}
 
-theorem far131
-    (gap : (n : ℤ) ≤ (rot R hn).p (.inr X) (.inl b) - (rot R hn).p (.inr X) (.inl a)) :
-    ∃ c, seg (rp X) c (131 * per (rp X)) <:+: S.path a b := by
+theorem far96
+    (gap : (2 * n : ℤ) ≤ (rot R hn).p (.inr X) (.inl b) - (rot R hn).p (.inr X) (.inl a)) :
+    ∃ c, seg (rp X) c (96 * per (rp X)) <:+: S.path a b := by
   have hf := rp_cur X
   have hp := hf.1.pos
-  have h : 312 ≤ rd (vv (rp X) (.pt b) - (origins S).choose X) (per (rp X)) -
-      rd (vv (rp X) (.pt a) - (origins S).choose X) (per (rp X)) :=
-    le_trans (by omega : (312:ℤ) ≤ n) gap
-  have far : 620 * per (rp X) ≤ vv (rp X) (.pt b) - vv (rp X) (.pt a) := by
-    have e := rd_far hf.1.pos h
-    rw [show (2 * 312 - 4 : ℤ) = 620 by decide] at e
+  have h : 480 ≤ rq (vv (rp X) (.pt b) - (origins S).choose X) (per (rp X)) -
+      rq (vv (rp X) (.pt a) - (origins S).choose X) (per (rp X)) :=
+    le_trans (by omega : (480:ℤ) ≤ 2 * n) gap
+  have far : 478 * per (rp X) < vv (rp X) (.pt b) - vv (rp X) (.pt a) := by
+    have e := rq_far hf.1.pos h
+    rw [show (480 - 2 : ℤ) = 478 by decide] at e
     omega
   have oa : Off (rp X) (.pt a) := ⟨trivial,trivial⟩
   have ob : Off (rp X) (.pt b) := ⟨trivial,trivial⟩
   have dim := far_run R (x := .pt a) (z := .pt b) hf trivial trivial oa ob far
-  have long : 131 * (per (rp X) : ℤ) ≤ Lv (rp X) (.pt b) - Rv (rp X) (.pt a) := by
+  have long : 96 * (per (rp X) : ℤ) ≤ Lv (rp X) (.pt b) - Rv (rp X) (.pt a) := by
     rw [sub_mul] at dim
     omega
   obtain ⟨c,onF,_⟩ := run_of R (u := .pt a) (v := .pt b) hf.1 trivial trivial trivial oa ob (by omega)
@@ -37,7 +37,7 @@ theorem far131
   omega
 
 theorem one_tick (X : Ln S) (a : G) :
-    (rot R hn).p (.inr X) (.inl (sh (rp X)*a)) = (rot R hn).p (.inr X) (.inl a) + 2 := by
+    (rot R hn).p (.inr X) (.inl (sh (rp X)*a)) = (rot R hn).p (.inr X) (.inl a) + 4 := by
   have hf := rp_cur X
   have eq : mv (sh (rp X)) (-(per (rp X) : ℤ)) (rp X) = rp X := by
     funext j
@@ -45,16 +45,16 @@ theorem one_tick (X : Ln S) (a : G) :
   have h := vv_mv R hf (z := .pt a) trivial ⟨trivial,trivial⟩ (sh (rp X)) (-(per (rp X):ℤ))
   rw [eq] at h
   change vv (rp X) (.pt (sh (rp X)*a)) = _ at h
-  change rd (vv (rp X) (.pt (sh (rp X)*a)) - (origins S).choose X) _ =
-      rd (vv (rp X) (.pt a) - (origins S).choose X) _ + 2
+  change rq (vv (rp X) (.pt (sh (rp X)*a)) - (origins S).choose X) _ =
+      rq (vv (rp X) (.pt a) - (origins S).choose X) _ + 4
   rw [h,show vv (rp X) (.pt a) - 4 * -(per (rp X):ℤ) - (origins S).choose X =
       vv (rp X) (.pt a) - (origins S).choose X + 4 * (per (rp X) * (1:ℤ)) by ring,
-      rd_add _ _ hf.1.pos, mul_one]
+      rq_add _ _ hf.1.pos, mul_one]
 
 noncomputable abbrev cost (x y : G) := (rot R hn).E (.inl x) (.inl y)
 
 theorem slide_less
-    (gap : (n : ℤ) ≤ (rot R hn).p (.inr X) (.inl b) - (rot R hn).p (.inr X) (.inl a)) :
+    (gap : (2 * n : ℤ) ≤ (rot R hn).p (.inr X) (.inl b) - (rot R hn).p (.inr X) (.inl a)) :
     cost R hn (sh (rp X)*a) b < cost R hn a b ∧
     cost R hn a ((sh (rp X))⁻¹*b) < cost R hn a b := by
   have hx : (rot R hn).L (.inr X) := ⟨X,rfl⟩
@@ -66,8 +66,8 @@ theorem slide_less
   rw [hg] at e
   change (rot R hn).E (.inl (sh (rp X)*a)) (.inr X) = _ at e
   have eq := one_tick R hn X a
-  have far : 154 < (rot R hn).d (.inr X) (.inl a) (.inl b) := by unfold Rot.d; omega
-  have far' : 154 < (rot R hn).d (.inr X) (.inl (sh (rp X)*a)) (.inl b) := by unfold Rot.d; omega
+  have far : 239 < (rot R hn).d (.inr X) (.inl a) (.inl b) := by unfold Rot.d; omega
+  have far' : 239 < (rot R hn).d (.inr X) (.inl (sh (rp X)*a)) (.inl b) := by unfold Rot.d; omega
   have dec : cost R hn (sh (rp X)*a) b < cost R hn a b := by
     unfold cost
     rw [(rot R hn).E_split hx (by simp) (by simp) far',
@@ -81,9 +81,9 @@ theorem slide_less
 
 theorem small_clear {w : List S.E} (small : NoLong S w) (hit : w <:+: S.path a b)
     (least : ∀ u v, w <:+: S.path u v → cost R hn a b ≤ cost R hn u v) (X : Ln S) :
-    (rot R hn).p (.inr X) (.inl b) - (rot R hn).p (.inr X) (.inl a) < (n : ℤ) := by
+    (rot R hn).p (.inr X) (.inl b) - (rot R hn).p (.inr X) (.inl a) < (2 * n : ℤ) := by
   by_contra! gap
-  obtain ⟨c,e⟩ := far131 R hn gap
+  obtain ⟨c,e⟩ := far96 R hn gap
   have d := slide_less R hn gap
   rcases slide R small hit (rp_cur X) e with t|t
   · exact (not_lt_of_ge (least _ _ t)) d.1
@@ -92,7 +92,7 @@ theorem small_clear {w : List S.E} (small : NoLong S w) (hit : w <:+: S.path a b
 /-- We are free to change both witnesses of occurrence. No quotient
 representative of an endpoint is required to stay fixed. -/
 theorem clearance {w : List S.E} (small : NoLong S w) (hit : w <:+: S.path a b) :
-    ∃ u v, w <:+: S.path u v ∧ ∀ X : Ln S, (rot R hn).d (.inr X) (.inl u) (.inl v) < n := by
+    ∃ u v, w <:+: S.path u v ∧ ∀ X : Ln S, (rot R hn).d (.inr X) (.inl u) (.inl v) < 2 * n := by
   let P := fun l : ℕ => ∃ u v, w <:+: S.path u v ∧ cost R hn u v = l
   have ex : ∃ l, P l := ⟨_,a,b,hit,rfl⟩
   obtain ⟨l,⟨u,v,t,rfl⟩,low⟩ := leastNat ex

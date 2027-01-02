@@ -3,21 +3,21 @@ import InfiniteBurnside.Even.Wide
 one finite path. Exchanging tails at the middle interval keeps the
 two outer intervals, with no requirement that they be disjoint. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {g a b : G} {f : ℤ → S.E} {s c : ℤ}
 
 theorem windows {Y : ℤ → S.E} (hY : Lin S Y) (pos : 0 < s)
-    (shift : ∀ i, g • Y i = Y (i+s)) (has : Has Y 129) :
+    (shift : ∀ i, g • Y i = Y (i+s)) (has : Has Y 94) :
     ∃ (a b : G) (f : ℤ → S.E) (c : ℤ), Cur S f ∧
-      On (T (S := S) (.pt a) (.pt b)) f c (c+129*per f) ∧
-      On (T (S := S) (.pt a) (.pt b)) (mv g (-s) f) (c+s) (c+s+129*per f) ∧
-      On (T (S := S) (.pt a) (.pt b)) (mv g⁻¹ s f) (c-s) (c-s+129*per f) := by
+      On (T (S := S) (.pt a) (.pt b)) f c (c+94*per f) ∧
+      On (T (S := S) (.pt a) (.pt b)) (mv g (-s) f) (c+s) (c+s+94*per f) ∧
+      On (T (S := S) (.pt a) (.pt b)) (mv g⁻¹ s f) (c-s) (c-s+94*per f) := by
   obtain ⟨Z,e,hZ,m⟩ := has
-  obtain ⟨a,b,h⟩ := hY.occ (e-s) (2*s.toNat+129*per Z)
+  obtain ⟨a,b,h⟩ := hY.occ (e-s) (2*s.toNat+94*per Z)
   obtain ⟨i,hit⟩ := infix_at h
   let k : ℤ := e-s-i
   let c := e-k
-  have w : On (T (S := S) (.pt a) (.pt b)) (shf Y k) (c-s) (c+s+129*per Z) := by
+  have w : On (T (S := S) (.pt a) (.pt b)) (shf Y k) (c-s) (c+s+94*per Z) := by
     intro q lo hi
     unfold c k at *
     rw [T_pt,gz_nn _ (by omega),show q.toNat = i+(q-i).toNat by omega,

@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.Strict
 /-! A repeated marked block with a moving translate gives a
 nonempty fundamental interval. No order of the two marks is assumed. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {g : G} {a b : G} {B : List S.E}
 
 theorem recurrence {A L : List S.E} (W : ℕ → List S.E)

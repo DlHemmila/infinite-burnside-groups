@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.First
 of its finite subgroups. Only exchange is needed to rule out a finite
 order translation. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem torsion_after (ax : Axes S n) {q : QQ R hn} (fin : IsOfFinOrder q) :
     q ^ n = 1 := by

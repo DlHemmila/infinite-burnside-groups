@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.Passage
 /-! Real quotient maps induce the transition on ranks. -/
 namespace EB.Space
 open EOdd EvenBurnside.Limit
-variable (A : Space) {n : ℕ} (R : Rules A.S n) (hn : 311 < n)
+variable (A : Space) {n : ℕ} (R : Rules A.S n) (hn : 239 < n)
 
 noncomputable def fill : Space where
   G := QQ R hn

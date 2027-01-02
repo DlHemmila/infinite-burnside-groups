@@ -11,7 +11,7 @@ echo '== Axioms of the main theorems'
 report=$(lake env lean InfiniteBurnside/Check.lean)
 printf '%s\n' "$report"
 flat=$(printf '%s' "$report" | tr '\n' ' ' | tr -s ' ')
-theorems=(odd_from_93 even_from_366 all_from_365 eight_from_312 from_305 power_trivial novikov_adian_burnside_odd ivanov_burnside_even)
+theorems=(odd_from_93 even_from_366 all_from_365 eight_from_240 from_233 power_trivial novikov_adian_burnside_odd ivanov_burnside_even)
 for name in "${theorems[@]}"; do
   [[ "$flat" == *"'InfiniteBurnside.$name' depends on axioms: [propext, Classical.choice, Quot.sound]"* ]] || fail "unexpected axioms: $name"
 done

@@ -3,9 +3,9 @@ import InfiniteBurnside.Even.Sect
 /-! Axes pass to the next stage (`AxesAfter`). So the induction needs only one more
 input, about the finite subgroups of the quotients. It is supplied in `Closure`. -/
 namespace EB
-variable {n : ℕ} {hn : 311 < n}
+variable {n : ℕ} {hn : 239 < n}
 
-def FiniteStep (hn : 311 < n) : Prop :=
+def FiniteStep (hn : 239 < n) : Prop :=
   ∀ A : Stage n, Reach hn A → FiniteInput (QQ A.rules hn) n
 
 theorem FiniteStep.propagation (h : FiniteStep hn) : Propagation hn where

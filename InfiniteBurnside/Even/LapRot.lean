@@ -18,11 +18,11 @@ theorem Fx_fin (f : ℤ → S.E) : Finite (Fx f) := by
   show h • S.src (f 0) = S.src (f 0)
   rw [← S.smul_src, hh 0]
 
-variable (R : Rules S n) (hn : 311 < n)
+variable (R : Rules S n) (hn : 239 < n)
 
-/-- Shifting the line by `j` laps changes the readings by `2 * j`. -/
+/-- Shifting the line by `j` laps changes the readings by `4 * j`. -/
 theorem p_shift {X : Ln S} {g : G} {j : ℤ} (h : ∀ q, g • rp X q = rp X (q + j * per (rp X))) :
-    ∀ z, z ≠ .inr X → (rot R hn).p (.inr X) (g • z) = (rot R hn).p (.inr X) z + 2 * j := by
+    ∀ z, z ≠ .inr X → (rot R hn).p (.inr X) (g • z) = (rot R hn).p (.inr X) z + 4 * j := by
   intro z hz
   have hX := rp_cur X
   have hp := hX.1.pos
@@ -39,9 +39,9 @@ theorem p_shift {X : Ln S} {g : G} {j : ℤ} (h : ∀ q, g • rp X q = rp X (q 
     rw [hU, smul_left_cancel g h4]))
   have e2 := vv_mv R hX (toO_ck z) (off_ne hz) g (-(j * per (rp X)))
   rw [e0] at e2
-  show rd _ _ = rd _ _ + _
+  show rq _ _ = rq _ _ + _
   rw [e1, e2, show vv (rp X) (toO z) - 4 * -(j * per (rp X) : ℤ) - (origins S).choose X = vv (rp X) (toO z) - (origins S).choose X + 4 * (per (rp X) * j) by ring,
-    rd_add _ _ hp]
+    rq_add _ _ hp]
 
 /-- An element that preserves a line shifts it by laps or reverses it. -/
 theorem keep_line {X : Ln S} {g : G} (h : g • X = X) : (∃ j : ℤ, ∀ q, g • rp X q = rp X (q + j * per (rp X))) ∨ (∃ c : ℤ, ∀ q, g • rp X q = rvl (rp X) (q + c)) := by

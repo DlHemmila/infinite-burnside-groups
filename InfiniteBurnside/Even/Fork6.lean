@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Fork5
 
 /-! The fork rule with a gap, for the new paths. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem seg_cut {E : Type} (F : ℤ → E) (c : ℤ) {k m : ℕ} (h : k < m) :
     seg F c m = seg F c k ++ F (c + k) :: seg F (c + k + 1) (m - k - 1) := by

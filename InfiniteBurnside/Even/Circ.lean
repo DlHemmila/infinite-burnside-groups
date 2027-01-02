@@ -61,7 +61,8 @@ theorem dvd2 {N : ℕ} {a : ℤ} (h : (2 * N : ℤ) ∣ a) : ∃ k : ℤ, a = 2 
 
 namespace Rot
 open Relation
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
 
 /-- `z` is not a translate of `X` under the kernel. -/
 def Nq (X z : O) : Prop := ∀ δ ∈ R.D, δ • z ≠ X
@@ -90,7 +91,7 @@ noncomputable def cr (X z : O) : ℤ := R.p X ((R.exists_tight X z).choose • z
 
 theorem tight_dvd {X c c' : O} (hX : R.L X) (h : ReflTransGen (R.Flp X) c c') (hc : c ≠ X) :
     c' ≠ X ∧ (2 * N : ℤ) ∣ R.p X c' - R.p X c := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   induction h with
   | refl => exact ⟨hc, by simp⟩
   | @tail b b' _ h ih =>
@@ -129,8 +130,8 @@ theorem cr_D {X z : O} (hX : R.L X) (h : R.Nq X z) {δ : G} (hδ : δ ∈ R.D) :
   rw [mul_smul] at e2
   have := dvd_sub e1 e2; rwa [sub_sub_sub_cancel_right] at this
 
-theorem cr_smul (g : G) {X : O} (hX : R.L X) : ∃ ε k : ℤ, (ε = 1 ∨ ε = -1) ∧ (∀ z, z ≠ X → R.p (g • X) (g • z) = ε * R.p X z + 2 * k) ∧
-    ∀ z, R.Nq X z → (2 * N : ℤ) ∣ R.cr (g • X) (g • z) - (ε * R.cr X z + 2 * k) := by
+theorem cr_smul (g : G) {X : O} (hX : R.L X) : ∃ ε k : ℤ, (ε = 1 ∨ ε = -1) ∧ (∀ z, z ≠ X → R.p (g • X) (g • z) = ε * R.p X z + lap * k) ∧
+    ∀ z, R.Nq X z → (2 * N : ℤ) ∣ R.cr (g • X) (g • z) - (ε * R.cr X z + lap * k) := by
   obtain ⟨ε, k, hε, h⟩ := R.eqv g X hX
   refine ⟨ε, k, hε, h, fun z hz => ?_⟩
   obtain ⟨δ, h1, h2, _⟩ := R.exists_tight X z
@@ -141,11 +142,11 @@ theorem cr_smul (g : G) {X : O} (hX : R.L X) : ∃ ε k : ℤ, (ε = 1 ∨ ε = 
     (by rw [← e2]; exact h2.smul R g) (by rw [← e2]; exact fun h => h3 (smul_left_cancel g h))
   rw [← e2, h _ h3] at e3
   have e4 := dvd_sub e3 (Dvd.dvd.mul_left e1 ε)
-  have e5 : R.cr (g • X) (g • z) - (ε * R.p X (δ • z) + 2 * k) - ε * (R.cr X z - R.p X (δ • z)) =
-    R.cr (g • X) (g • z) - (ε * R.cr X z + 2 * k) + 0 := by ring
+  have e5 : R.cr (g • X) (g • z) - (ε * R.p X (δ • z) + lap * k) - ε * (R.cr X z - R.p X (δ • z)) =
+    R.cr (g • X) (g • z) - (ε * R.cr X z + lap * k) + 0 := by ring
   have e4' := dvd_add e3 (Dvd.dvd.mul_left (dvd_neg.mpr e1) ε)
-  have e6 : R.cr (g • X) (g • z) - (ε * R.p X (δ • z) + 2 * k) + ε * (-(R.cr X z - R.p X (δ • z))) =
-    R.cr (g • X) (g • z) - (ε * R.cr X z + 2 * k) := by ring
+  have e6 : R.cr (g • X) (g • z) - (ε * R.p X (δ • z) + lap * k) + ε * (-(R.cr X z - R.p X (δ • z))) =
+    R.cr (g • X) (g • z) - (ε * R.cr X z + lap * k) := by ring
   rwa [e6] at e4'
 
 /-- Distance on the circle of `X`. -/
@@ -158,7 +159,7 @@ theorem cd_tri (X u v w : O) : R.cd X u w ≤ R.cd X u v + R.cd X v w := by
 theorem cd_smul (g : G) {X u v : O} (hX : R.L X) (hu : R.Nq X u) (hv : R.Nq X v) : R.cd (g • X) (g • u) (g • v) = R.cd X u v := by
   obtain ⟨ε, k, hε, _, h⟩ := R.cr_smul g hX
   have h1 := dvd_sub (h u hu) (h v hv)
-  have e : R.cr (g • X) (g • u) - (ε * R.cr X u + 2 * k) - (R.cr (g • X) (g • v) - (ε * R.cr X v + 2 * k)) =
+  have e : R.cr (g • X) (g • u) - (ε * R.cr X u + lap * k) - (R.cr (g • X) (g • v) - (ε * R.cr X v + lap * k)) =
     (R.cr (g • X) (g • u) - R.cr (g • X) (g • v)) - ε * (R.cr X u - R.cr X v) := by ring
   rw [e] at h1
   unfold cd; rw [cn_congr h1]
@@ -185,9 +186,9 @@ theorem cd_tight {X u v : O} (hX : R.L X) (hu : R.Tight X u) (hv : R.Tight X v) 
   rwa [e]
 
 /-- If no line between `X` and `z` is almost a full turn long, the reading of `z` is the reading on the circle. -/
-theorem cr_near {X : O} (hX : R.L X) : ∀ z, z ≠ X → (∀ Z, R.L Z → Z ≠ X → Z ≠ z → R.d Z X z + 154 < 2 * N) →
+theorem cr_near {X : O} (hX : R.L X) : ∀ z, z ≠ X → (∀ Z, R.L Z → Z ≠ X → Z ≠ z → R.d Z X z + τ < 2 * N) →
     R.Nq X z ∧ (2 * N : ℤ) ∣ R.cr X z - R.p X z := by
-  have hN := R.hN
+  have hN := R.energy_lt
   intro z
   induction hE : R.E X z using Nat.strong_induction_on generalizing z with
   | _ m ih =>
@@ -198,7 +199,7 @@ theorem cr_near {X : O} (hX : R.L X) : ∀ z, z ≠ X → (∀ Z, R.L Z → Z �
   obtain ⟨Z, hZ, z1, z2, z3⟩ := ht
   obtain ⟨r, hr, r1⟩ := R.orb_exists (o := X) hZ z2.symm
   have r2 := R.orb_lt hZ z1.symm z2.symm hr (by omega)
-  have r3 : 154 < R.d Z X (r • z) := by
+  have r3 : τ < R.d Z X (r • z) := by
     have := h Z hZ z1 z2
     rcases R.orb_dich hZ hr with rfl | h1
     · rw [one_smul] at r1; omega
@@ -210,7 +211,7 @@ theorem cr_near {X : O} (hX : R.L X) : ∀ z, z ≠ X → (∀ Z, R.L Z → Z �
   obtain ⟨i1, i2⟩ := ih _ (by rw [← hE]; exact r2) (r • z) rfl nX (fun W hW w1 w2 => by
     by_cases hWZ : W = Z
     · rw [hWZ]; omega
-    by_cases c1 : 154 < R.d W X Z
+    by_cases c1 : τ < R.d W X Z
     · have hWz : W ≠ z := by
         rintro rfl
         have := R.glue_end hZ hW z2.symm z1.symm w1.symm (by rw [d_comm]; omega)
@@ -219,7 +220,7 @@ theorem cr_near {X : O} (hX : R.L X) : ∀ z, z ≠ X → (∀ Z, R.L Z → Z �
       have g2 := R.glue_a hZ hW (Ne.symm hWZ) z1.symm z2.symm w1.symm hWz.symm (by omega) c1
       have := h W hW w1 hWz
       unfold d at *; rw [g1, ← g2]; exact this
-    by_cases c2 : 154 < R.d W Z (r • z)
+    by_cases c2 : τ < R.d W Z (r • z)
     · set W' := r⁻¹ • W with hW'
       have eW : W = r • W' := by rw [hW', smul_inv_smul]
       have hWL : R.L W' := R.L_smul _ _ hW
@@ -265,8 +266,9 @@ theorem lift3 {U X z : O} (hU : R.L U) (h1 : R.Nq U X) (h2 : R.Nq U z) : ∃ δ 
 
 /-- The second rule for readings on circles. -/
 theorem cd_w {U X z : O} (hU : R.L U) (hX : R.L X) (h1 : R.Nq U X) (h2 : R.Nq U z) (h3 : R.Nq X z)
-    (h : 62 < R.cd U X z) : R.cd X U z ≤ 40 := by
-  have hN := R.hN
+    (h : θ < R.cd U X z) : R.cd X U z ≤ err := by
+  have hN := R.two_strong_lt
+  have := cfg.separation
   obtain ⟨δ, a1, δ', b1, a2, b2, e⟩ := R.lift3 hU h1 h2
   have hle : R.cd U X z ≤ N := cn_leN (by omega) _
   have n1 := h1 δ a1
@@ -282,13 +284,13 @@ theorem cd_w {U X z : O} (hU : R.L U) (hX : R.L X) (h1 : R.Nq U X) (h2 : R.Nq U 
     have t2 := b2 Z hZ hZU z2
     have t3 := R.d_tri Z (δ • X) U (δ' • z)
     rw [R.d_comm Z (δ • X) U] at t3
-    by_cases c : 154 < R.d Z U (δ • X)
+    by_cases c : τ < R.d Z U (δ • X)
     · have e1 := R.ps Z U (δ • X) hZ hU hZU z1.symm n1 (by unfold d at c; omega)
       have e2 := R.pw U Z (δ' • z) hU hZ (Ne.symm hZU) n2 z2.symm (by rw [← e1]; unfold d at h; exact h)
-      have : R.d Z U (δ' • z) ≤ 40 := e2
+      have : R.d Z U (δ' • z) ≤ err := e2
       omega
     · omega)
-  have e1 : R.cd (δ • X) U (δ' • z) ≤ 40 := by
+  have e1 : R.cd (δ • X) U (δ' • z) ≤ err := by
     unfold cd
     have t1 := R.cr_tight hX1 a2.symm n1.symm
     have t2 := dvd_sub t1 w2.2

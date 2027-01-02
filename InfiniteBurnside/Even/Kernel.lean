@@ -6,7 +6,8 @@ import Mathlib.Tactic.Group
 namespace EB
 namespace Rot
 open Relation
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
 
 theorem mulN (N : ℕ) (k : ℤ) : (k = 0 ∧ (N : ℤ) * k = 0) ∨ (N : ℤ) ≤ N * k ∨ (N : ℤ) * k ≤ -N := by
   rcases lt_trichotomy k 0 with h | h | h
@@ -26,20 +27,20 @@ theorem E_H {X c : O} (hX : R.L X) {r : G} (hr : r ∈ R.H X) : R.E X (r • c) 
 
 theorem orb_lt {o c X : O} (hX : R.L X) (ho : o ≠ X) (hc : c ≠ X) {r : G} (hr : r ∈ R.H X)
     (h : R.d X o (r • c) < R.d X o c) : R.E o (r • c) < R.E o c := by
-  have hN := R.hN
+  have hN := R.gain_lt
   rcases R.orb_dich hX hr with rfl | h1
   · simp at h
   have h1 := h1 o c hc
   have hc' := R.ne_smul hX hc hr
   have e1 := R.E_split hX ho hc (by omega)
   have e2 := R.E_H (c := c) hX hr
-  by_cases h2 : 154 < R.d X o (r • c)
+  by_cases h2 : τ < R.d X o (r • c)
   · have e3 := R.E_split hX ho hc' h2; omega
   · have e3 := R.E_near ho hc' (fun _ => by omega); omega
 
 theorem orb_eq {o c X : O} (hX : R.L X) (ho : o ≠ X) (hc : c ≠ X) {r : G} (hr : r ∈ R.H X)
     (h : R.d X o (r • c) = R.d X o c) : R.E o (r • c) = R.E o c := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   rcases R.orb_dich hX hr with rfl | h1
   · simp
   have h1 := h1 o c hc
@@ -65,7 +66,7 @@ theorem orb_eq_iff {o c X : O} (hX : R.L X) (ho : o ≠ X) (hc : c ≠ X) {r : G
     rw [inv_smul_smul] at this; omega
   · have := R.orb_lt hX ho hc hr (by omega); omega
 
-theorem orb_end {o c X : O} (hX : R.L X) (ho : o ≠ X) (hc : c ≠ X) (h : 216 < R.d X o c) :
+theorem orb_end {o c X : O} (hX : R.L X) (ho : o ≠ X) (hc : c ≠ X) (h : (τ + θ) < R.d X o c) :
     R.E o X < R.E o c := by
   have := R.E_split hX ho hc (by omega); omega
 
@@ -85,7 +86,7 @@ theorem corner {o c X Y : O} (hX : R.L X) (hY : R.L Y) (hoX : o ≠ X) (hcX : c 
     (hXY : X ≠ Y) (hx : N < R.d X o c) (hy : N < R.d Y o c) (hb : R.Bef o c X Y) {r s : G}
     (hr : r ∈ R.H X) (hs : s ∈ R.H Y) (hu : R.d X o (r • c) ≤ N) (hv : R.d Y o (s • c) ≤ N) :
     R.E o (r • s • c) < R.E o c := by
-  have hN := R.hN
+  have hN := R.gain_lt
   have rX := R.H_fix hX hr
   have hZ : R.L (r • Y) := R.L_smul r Y hY
   have XZ : X ≠ r • Y := fun h => hXY (by rw [← rX] at h; exact smul_left_cancel r h)
@@ -104,7 +105,7 @@ theorem corner {o c X Y : O} (hX : R.L X) (hY : R.L Y) (hoX : o ≠ X) (hcX : c 
     exact R.orb_lt hX hoX hcX hr (by omega)
   -- the general case
   have dY : R.d Y X c = R.d Y o c := by unfold d; rw [hb.2]
-  have E2 := R.E_split hY hXY hcY (by omega : 154 < R.d Y X c)
+  have E2 := R.E_split hY hXY hcY (by omega : τ < R.d Y X c)
   obtain ⟨k, _, hk⟩ := R.p_H hX hr
   have du : R.d X o (r • Y) = R.d X o (r • c) := by
     unfold d; rw [hk _ hXY.symm, hk _ hcX, hb.1]
@@ -122,27 +123,27 @@ theorem corner {o c X Y : O} (hX : R.L X) (hY : R.L Y) (hoX : o ≠ X) (hcX : c 
     · rw [one_smul] at hv; omega
     · exact h1 o c hcY
   rw [← du] at hu x1; rw [← dv] at hv y1
-  by_cases cu : 154 < R.d X o (r • Y)
+  by_cases cu : τ < R.d X o (r • Y)
   · have e1 : R.p (r • Y) o = R.p (r • Y) X :=
       R.ps X (r • Y) o hX hZ XZ hoX (Ne.symm Zo) (by unfold d at cu; omega)
     have e2 : R.d (r • Y) o (r • s • c) = R.d (r • Y) X (r • s • c) := by unfold d; rw [e1]
     have e3 := R.E_split hX hoX XZ.symm cu
-    by_cases cv : 154 < R.d (r • Y) X (r • s • c)
-    · have e4 := R.E_split hZ (Ne.symm Zo) eZ (by omega : 154 < R.d (r • Y) o (r • s • c)); omega
-    · have e4 := R.E_near (Ne.symm Zo) eZ (fun _ => by omega : R.L (r • Y) → R.d (r • Y) o (r • s • c) ≤ 154); omega
-  by_cases cv : 154 < R.d (r • Y) X (r • s • c)
+    by_cases cv : τ < R.d (r • Y) X (r • s • c)
+    · have e4 := R.E_split hZ (Ne.symm Zo) eZ (by omega : τ < R.d (r • Y) o (r • s • c)); omega
+    · have e4 := R.E_near (Ne.symm Zo) eZ (fun _ => by omega : R.L (r • Y) → R.d (r • Y) o (r • s • c) ≤ τ); omega
+  by_cases cv : τ < R.d (r • Y) X (r • s • c)
   · have e1 := R.E_split hZ XZ eZ cv
     have e2 : R.p X (r • s • c) = R.p X (r • Y) :=
       R.ps (r • Y) X _ hZ hX XZ.symm eZ eX (by unfold d at cv; exact cv)
     have e3 : R.d X o (r • s • c) = R.d X o (r • Y) := by unfold d; rw [e2]
-    have e4 := R.E_near hoX eX (fun _ => by omega : R.L X → R.d X o (r • s • c) ≤ 154)
+    have e4 := R.E_near hoX eX (fun _ => by omega : R.L X → R.d X o (r • s • c) ≤ τ)
     omega
-  · have e1 := R.E_near XZ eZ (fun _ => by omega : R.L (r • Y) → R.d (r • Y) X (r • s • c) ≤ 154)
+  · have e1 := R.E_near XZ eZ (fun _ => by omega : R.L (r • Y) → R.d (r • Y) X (r • s • c) ≤ τ)
     rw [R.e_pos hX XZ (Ne.symm eX)] at e1
     have e2 := R.d_tri X o (r • Y) (r • s • c)
-    by_cases cq : 154 < R.d X o (r • s • c)
+    by_cases cq : τ < R.d X o (r • s • c)
     · have e3 := R.E_split hX hoX eX cq; omega
-    · have e3 := R.E_near hoX eX (fun _ => by omega : R.L X → R.d X o (r • s • c) ≤ 154); omega
+    · have e3 := R.E_near hoX eX (fun _ => by omega : R.L X → R.d X o (r • s • c) ≤ τ); omega
 
 /-! The graph of rotations -/
 /-- One rotation. -/
@@ -236,7 +237,7 @@ theorem condP (o b : O) : ∀ v u u' : G, R.Stp v u → R.Stp v u' → R.E o (u 
   have st2 : ReflTransGen (Below R.Stp (fun π => R.E o (π • b)) (R.E o (v • b))) (s₀ * v) (s * v) :=
     .single ⟨⟨Y, s * s₀⁻¹, hY, Subgroup.mul_mem _ hs (Subgroup.inv_mem _ hs₀), by group⟩,
       by simpa [mul_smul] using b2, by simpa [mul_smul] using h2⟩
-  have hN := R.hN
+  have hN := R.energy_lt
   refine (st1.trans ?_).trans st2
   rcases R.order hX hY hXY hoX hcX hoY hcY (by omega) (by omega) with hb | hb
   · exact main v X Y r₀ s₀ hX hY hXY hr₀ hs₀ hoX hoY hcX hcY hx hy a1 b1 hb
@@ -246,7 +247,7 @@ theorem condP (o b : O) : ∀ v u u' : G, R.Stp v u → R.Stp v u' → R.E o (u 
 theorem condF (o b : O) : ∀ v v' u : G, R.Stp v v' → R.E o (v • b) = R.E o (v' • b) → R.Stp v u →
     R.E o (u • b) < R.E o (v • b) → ∃ u', R.Stp v' u' ∧ R.E o (u' • b) < R.E o (v • b) ∧
     ReflTransGen (Below R.Stp (fun π => R.E o (π • b)) (R.E o (v • b))) u u' := by
-  have hN := R.hN
+  have hN := R.energy_lt
   rintro v v' u ⟨X, r, hX, hr, rfl⟩ h1 ⟨Y, s, hY, hs, rfl⟩ h2
   rw [mul_smul] at h1 h2
   by_cases hcX : v • b = X
@@ -368,7 +369,7 @@ theorem level {o b : O} {δ : G} (h : δ ∈ R.D) (h1 : R.Tight o b) (h2 : R.Tig
 
 /-- A tight pair of objects in one orbit of the kernel is trivial, and stabilizers are as small as possible. -/
 theorem stab {b : O} {δ : G} (h : δ ∈ R.D) (h2 : R.Tight b (δ • b)) : δ = 1 ∨ (R.L b ∧ δ ∈ R.H b) := by
-  have hN := R.hN
+  have hN := R.energy_lt
   have H := R.level h (R.tight_self b) h2
   have : δ • b = b ∧ (δ = 1 ∨ (R.L b ∧ δ ∈ R.H b)) := by
     clear h h2

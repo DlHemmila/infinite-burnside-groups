@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Reads
 
 /-! Exchange at a piece without ties. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem gd_noret (R : Rules S n) {u X v : OO S} (hu : u ≠ X) (hv : X ≠ v) {B : List S.E} (hB : Blk S B) (h1 : Gd u X B) (h2 : Gd X v B) : False := by
   obtain ⟨c, hc⟩ := h1.1 true true
@@ -64,7 +64,7 @@ theorem rev_rev (A : List (NE S)) : (((A.map NE.inv).reverse).map NE.inv).revers
 theorem old_kd {W : List S.E} : ∀ y ∈ W.map NE.old, kd (S := S) y = 0 := by
   intro y hy; simp only [List.mem_map] at hy; obtain ⟨e, _, rfl⟩ := hy; rfl
 
-theorem tie_big {u v X : OO S} (h : (rot R hn).Tie u v X) : 154 < (rot R hn).d X u v := by
+theorem tie_big {u v X : OO S} (h : (rot R hn).Tie u v X) : 239 < (rot R hn).d X u v := by
   have := (rot R hn).hN; rw [h.2.2.2]; omega
 
 /-- Splicing of two chains at a piece of a later line. -/
@@ -99,7 +99,7 @@ theorem splice : ∀ (k : ℕ) (u v u' v' : OO S) (A B A' B' : List (NE S)) (Y :
       obtain ⟨i1, i2⟩ := ih _ (by omega) (.inr X) v u' v' A₁ B A' B' Y c m rfl hY hm hXv' t1.2 ht' h2 h'
       have g3 := g1.splice R hX.2.2.1 hne' hXv' hB g2
       have ep := rs1 R hn hX.2.2.1 hXv' hY hm g1 g3
-      have hd : (rot R hn).d (.inr X) u v' = n := by have := hX.2.2.2; unfold Rot.d at *; rw [ep]; exact this
+      have hd : (rot R hn).d (.inr X) u v' = 2 * n := by have := hX.2.2.2; unfold Rot.d at *; rw [ep]; exact this
       have t2 := ((rot R hn).glue_tight hX.1 hX.2.1.symm (Ne.symm hXv') (by rw [hd]; omega) (le_of_eq hd)).mpr ⟨t1.1, i1⟩
       have tX : (rot R hn).Tie u v' (.inr X) := ⟨hX.1, hX.2.1, hXv', hd⟩
       refine ⟨t2, ?_⟩
@@ -126,7 +126,7 @@ theorem splice : ∀ (k : ℕ) (u v u' v' : OO S) (A B A' B' : List (NE S)) (Y :
   have g2 := gd_of R hn ht' hne' hB h'
   have g3 := g1.splice R hne hne' huv' hB g2
   -- no line has half a turn between u and v'
-  have small : ∀ X, (rot R hn).L X → X ≠ u → X ≠ v' → (rot R hn).d X u v' < n := by
+  have small : ∀ X, (rot R hn).L X → X ≠ u → X ≠ v' → (rot R hn).d X u v' < 2 * n := by
     rintro _ ⟨X, rfl⟩ hu hv'
     by_contra hc
     rcases early_or R hn huv' (Ne.symm hu) (Ne.symm hv') (by omega) hY hm g3 with he | he

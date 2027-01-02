@@ -1,5 +1,5 @@
 name = "infinite-burnside-groups"
-version = "1.1.0"
+version = "1.2.0"
 description = "The free Burnside group B(m, n), m ≥ 2, is infinite for all odd n ≥ 93 and all even n ≥ 366"
 keywords = ["group theory", "Burnside problem"]
 license = "Apache-2.0"

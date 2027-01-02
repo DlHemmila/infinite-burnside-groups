@@ -16,10 +16,10 @@ theorem freeBurnside_infinite_of_even (m n : ℕ) (hm : 2 ≤ m) (hn : 366 ≤ n
     Infinite (FreeGroup (Fin m) ⧸ Subgroup.normalClosure {x : FreeGroup (Fin m) | ∃ w, x = w ^ n}) :=
   InfiniteBurnside.even_from_366 m n hm hn even
 
-/-- **Multiples of 8** from 312 on. -/
-theorem freeBurnside_infinite_of_eight_dvd (m n : ℕ) (hm : 2 ≤ m) (hn : 312 ≤ n) (h : 8 ∣ n) :
+/-- **Multiples of 8** from 240 on. -/
+theorem freeBurnside_infinite_of_eight_dvd (m n : ℕ) (hm : 2 ≤ m) (hn : 240 ≤ n) (h : 8 ∣ n) :
     Infinite (FreeGroup (Fin m) ⧸ Subgroup.normalClosure {x : FreeGroup (Fin m) | ∃ w, x = w ^ n}) :=
-  InfiniteBurnside.eight_from_312 m n hm hn h
+  InfiniteBurnside.eight_from_240 m n hm hn h
 
 /-- The theorem of Novikov and Adian with Adian's bound, in the form of
 <https://lean-lang.org/eval/problems/novikov_adian_burnside_odd/> (statement from there, Apache 2.0). -/

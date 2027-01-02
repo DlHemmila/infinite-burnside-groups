@@ -4,7 +4,7 @@ import InfiniteBurnside.Odd.Assembly.Join93
 /-!
 # The free Burnside groups of every exponent from 365 on are infinite
 
-Odd half: `Odd.burnside93`, all odd exponents from 93 (`Odd/Assembly/Join93`). Even half: `EB.infinite_free_burnside`, multiples of 8 from 312 (`Even/Result`).
+Odd half: `Odd.burnside93`, all odd exponents from 93 (`Odd/Assembly/Join93`). Even half: `EB.infinite_free_burnside`, multiples of 8 from 240 (`Even/Result`).
 There is no hypothesis besides the numbers.
 
 Some files and lemmas of the odd half have a number in their name, such as `Cut97`, `Ten95` or `views111`. This is the exponent for which they were first written. They are used
@@ -25,8 +25,8 @@ theorem all365_any {α : Type} [Nontrivial α] {n : ℕ} (hn : 365 ≤ n) :
     Infinite (FreeGroup α ⧸ Subgroup.normalClosure {x : FreeGroup α | ∃ w, x = w ^ n}) :=
   burnside_of_odd (q := 93) (by decide) odd93 (by omega) (by omega)
 
-/-- Every `n ≥ 305` except possibly 308, 316, ..., 364. -/
-theorem all_mod {α : Type} [Nontrivial α] {n : ℕ} (hn : 305 ≤ n) (h : n % 8 ≠ 4 ∨ 365 ≤ n) :
+/-- Every `n ≥ 233` except possibly 236, 244, ..., 364. -/
+theorem all_mod {α : Type} [Nontrivial α] {n : ℕ} (hn : 233 ≤ n) (h : n % 8 ≠ 4 ∨ 365 ≤ n) :
     Infinite (FreeGroup α ⧸ Subgroup.normalClosure {x : FreeGroup α | ∃ w, x = w ^ n}) :=
   burnside_mod93 odd93 hn h
 

@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Cyclic
 /-! The first filling has particularly rigid fusion. Two elements of
 a finite subgroup conjugate anywhere in the quotient must be equal. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {X : Ln S}
 
 theorem AtCircle.comm {a b : QQ R hn} (tf : TFree G)

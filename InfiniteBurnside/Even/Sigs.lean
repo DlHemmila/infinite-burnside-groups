@@ -1,149 +1,140 @@
 import InfiniteBurnside.Even.Signal
 import InfiniteBurnside.Even.ThueMorse
 
-/-! The chain of an object and its reading. -/
+/-!
+# The clock
+
+The signals of an object `z` on `X` are the lines with 27 laps on the common end `Pi X z`, in the order of their places. Each of them has a gate (`gt`): 46 laps if it is
+overhanging (`Overhang`), and otherwise 27 or 39 laps by the Thue-Morse sequence. `Ps` says that it is passed.
+
+The value of a line `V` (`Vl`) comes from the last line that both ends of `V` see and at least one of them passes. If there is none, it is the mean of the two positions.
+The reading of `z` (`Rd`) is the value of the last signal that `z` passes, and the position of `z` if there is none.
+-/
 namespace EB
 open Classical
 variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
 
-/-- A line of a chain: the periods of the earlier lines, the place where it starts, the line, and its two values. -/
-structure St (S : PathSys G) where
-  h : List ℕ
-  a : ℤ
-  f : ℤ → S.E
-  A : ℤ
-  B : ℤ
+/-- A line with a larger period begins earlier and still runs after eight laps of `U`. -/
+def Overhang (X : ℤ → S.E) (t : ℤ → Option S.E) (U : ℤ → S.E) (a : ℤ) : Prop :=
+  ∃ W b, Sg X t W b ∧ b < a ∧ per U < per W ∧ On t W b (a + 8 * per U)
 
-/-- The number of earlier lines with the same period after the last one with a larger period. -/
-def cnt (p : ℕ) (h : List ℕ) : ℕ := (h.takeWhile (· ≤ p)).count p
+/-- The earlier lines with the same period that count for the gate. -/
+def Ct (X : ℤ → S.E) (t : ℤ → Option S.E) (r : ℕ) (a : ℤ) : Set ℤ :=
+  {b | b < a ∧ (∃ W, Sg X t W b ∧ per W = r ∧ ¬ Overhang X t W b) ∧ ∀ W' b', Sg X t W' b' → b < b' → b' < a → per W' ≤ r}
 
-noncomputable def St.g (s : St S) : ℤ := if EWords.tm (cnt (per s.f) s.h) then 46 else 34
-theorem St.g_cases (s : St S) : s.g = 34 ∨ s.g = 46 := by unfold St.g; split <;> simp
+/-- The gate. -/
+noncomputable def gt (X : ℤ → S.E) (t : ℤ → Option S.E) (U : ℤ → S.E) (a : ℤ) : ℤ :=
+  if Overhang X t U a then 46 else if EWords.tm (Ct X t (per U) a).ncard then 39 else 27
 
-/-- `t` follows the line of `s` for `N` laps. -/
-def lp (t : ℤ → Option S.E) (s : St S) (N : ℤ) : Prop := On t s.f s.a (s.a + N * per s.f)
-def ps (t : ℤ → Option S.E) (s : St S) : Prop := lp t s s.g
+def Ps (X : ℤ → S.E) (t : ℤ → Option S.E) (U : ℤ → S.E) (a : ℤ) : Prop := Sg X t U a ∧ On t U a (a + gt X t U a * per U)
 
-theorem lp.mono {t : ℤ → Option S.E} {s : St S} {N M : ℤ} (h : lp t s N) (hM : M ≤ N) : lp t s M :=
-  On.mono h le_rfl (by have := Int.mul_le_mul_of_nonneg_right hM (Int.natCast_nonneg (per s.f)); omega)
-theorem ps.sig {t : ℤ → Option S.E} {s : St S} (h : ps t s) : lp t s 34 := lp.mono h (by rcases s.g_cases with h | h <;> omega)
-theorem St.gm (s : St S) : s.g * per s.f = 34 * per s.f ∨ s.g * per s.f = 46 * per s.f := by
-  rcases s.g_cases with h | h <;> rw [h] <;> simp
+/-- Both ends of `V` see `U`. -/
+def Cs (X V U : ℤ → S.E) (a : ℤ) : Prop := Sg X (Pi X (.nd V)) U a ∧ Sg X (Pi X (.nd (rvl V))) U a
 
-/-- The first signal after the place `r`. -/
-def Nx (X : ℤ → S.E) (t : ℤ → Option S.E) (r a : ℤ) (f : ℤ → S.E) : Prop :=
-  Sg X t f a ∧ r < a ∧ ∀ f' a', Sg X t f' a' → r < a' → a ≤ a'
+/-- Both ends of `V` see `U`, and one of them passes it. -/
+def Pb (X V U : ℤ → S.E) (a : ℤ) : Prop := Cs X V U a ∧ (Ps X (Pi X (.nd V)) U a ∨ Ps X (Pi X (.nd (rvl V))) U a)
 
-/-- The link between a line of the chain and the next signal. `t'` belongs to the back end of this signal. -/
-def Lk (t t' : ℤ → Option S.E) (s : St S) : Prop := (¬ ps t s ∧ ps t' s) ∨ (¬ lp t' s 34 ∧ ps t s)
+/-- `v` is the value of the line `V`. -/
+inductive Vl (X : ℤ → S.E) : (ℤ → S.E) → ℤ → Prop
+  | ini (V : ℤ → S.E) : (∀ U a, ¬ Pb X V U a) → Vl X V (bt X (.nd V) + bt X (.nd (rvl V)))
+  | nx (V U : ℤ → S.E) (a v : ℤ) : Pb X V U a → (∀ U' a', Pb X V U' a' → a' ≤ a) → Vl X U v → Vl X V v
 
-noncomputable def St.nx (s : St S) (t : ℤ → Option S.E) (a : ℤ) (f : ℤ → S.E) : St S :=
-  ⟨per s.f :: s.h, a, f, if ps t s then s.B else s.A, if ps t s then s.A else s.B⟩
-
-noncomputable def St.ini (X : ℤ → S.E) (a : ℤ) (f : ℤ → S.E) : St S :=
-  ⟨[], a, f, bt X (.nd f) + bt X (.nd (rvl f)), 2 * bt X (.nd f)⟩
-
-/-- The chain of `z`. -/
-inductive Ch (X : ℤ → S.E) (z : Obj S) : St S → Prop
-  | ini (a : ℤ) (f : ℤ → S.E) : Nx X (Pi X z) (-1) a f → bt X (.nd f) ≠ bt X (.nd (rvl f)) → Ch X z (St.ini X a f)
-  | nxt (s : St S) (a : ℤ) (f : ℤ → S.E) : Ch X z s → Nx X (Pi X z) s.a a f →
-      Lk (Pi X z) (Pi X (.nd (rvl f))) s → Ch X z (s.nx (Pi X z) a f)
-
-def Fi (X : ℤ → S.E) (z : Obj S) (s : St S) : Prop :=
-  ∀ a f, Nx X (Pi X z) s.a a f → ¬ Lk (Pi X z) (Pi X (.nd (rvl f))) s
-
-noncomputable def St.v (s : St S) (t : ℤ → Option S.E) : ℤ := if ps t s then s.A else s.B
-
-/-- `v` is the reading of `z`. -/
+/-- On finite signal lists this is the last passed value (or twice the base).
+The stable-tail formulation also allows prefix transfer for arbitrary ok objects. -/
 def Rd (X : ℤ → S.E) (z : Obj S) (v : ℤ) : Prop :=
-  (∃ s, Ch X z s ∧ Fi X z s ∧ v = s.v (Pi X z)) ∨ ((∀ s, ¬ Ch X z s) ∧ v = 2 * bt X z)
+  (∃ U a, Ps X (Pi X z) U a ∧ (∀ U' a', Ps X (Pi X z) U' a' → a < a' → Vl X U' v) ∧ Vl X U v) ∨ ((∀ U a, ¬ Ps X (Pi X z) U a) ∧ v = 2 * bt X z)
 
-variable {X : ℤ → S.E} {t t' : ℤ → Option S.E} {f f' : ℤ → S.E} {a a' e r : ℤ} {z z' : Obj S} {s s' : St S}
+variable {X : ℤ → S.E} {t t' : ℤ → Option S.E} {f f' U V W : ℤ → S.E} {a a' b e r v v' : ℤ} {z z' : Obj S}
 
-theorem Nx.uniq (R : Rules S n) (h : Nx X t r a f) (h' : Nx X t r a' f') : a = a' ∧ f = f' := by
-  have e1 := h.2.2 _ _ h'.1 h'.2.1
-  have e2 := h'.2.2 _ _ h.1 h.2.1
-  have : a = a' := by omega
-  subst this; exact ⟨rfl, sg_eq R h.1 h'.1⟩
+theorem gt_cases : gt X t U a = 27 ∨ gt X t U a = 39 ∨ gt X t U a = 46 := by unfold gt; split <;> [simp; (split <;> simp)]
 
-theorem Ch.sg (h : Ch X z s) : Sg X (Pi X z) s.f s.a := by cases h with
-  | ini a f h _ => exact h.1
-  | nxt s a f _ h _ => exact h.1
+theorem gt_mul (X : ℤ → S.E) (t : ℤ → Option S.E) (U : ℤ → S.E) (a : ℤ) :
+    gt X t U a * per U = 27 * per U ∨ gt X t U a * per U = 39 * per U ∨ gt X t U a * per U = 46 * per U := by
+  rcases gt_cases (X := X) (t := t) (U := U) (a := a) with h | h | h <;> rw [h] <;> simp
 
-theorem Ch.eq (R : Rules S n) (h : Ch X z s) : ∀ {s'}, Ch X z s' → s.a = s'.a → s = s' := by
+theorem ps_46 (h : Sg X t U a) (h' : On t U a (a + 46 * per U)) : Ps X t U a :=
+  ⟨h, h'.mono le_rfl (by have := gt_mul X t U a; omega)⟩
+
+/-! The gate depends only on the path up to the first 27 laps. -/
+theorem sg_loc (R : Rules S n) (ht : ∀ q < e, t' q = t q) (hU : Sg X t U a) (he : a + 27 * per U ≤ e) (hb : b ≤ a) :
+    Sg X t' W b ↔ Sg X t W b := by
+  have pU := hU.1.1.pos
+  have key : ∀ {t t' : ℤ → Option S.E}, (∀ q < e, t' q = t q) → Sg X t U a → Sg X t W b → Sg X t' W b := by
+    intro t t' ht hU h
+    have pW := h.1.1.pos
+    rcases lt_or_eq_of_le hb with c | c
+    · have := (sg_two R h hU c h.2.2.1).2
+      exact h.loc (by omega) ht
+    · subst c; rw [sg_eq R h hU]; exact hU.loc he ht
+  exact ⟨key (fun q hq => (ht q hq).symm) (hU.loc he ht), key ht hU⟩
+
+theorem ov_loc (R : Rules S n) (ht : ∀ q < e, t' q = t q) (hU : Sg X t U a) (he : a + 27 * per U ≤ e) (hb : b ≤ a) (hW : Sg X t W b) :
+    Overhang X t' W b ↔ Overhang X t W b := by
+  have pU := hU.1.1.pos
+  have pW := hW.1.1.pos
+  have l : b + 8 * per W ≤ e := by
+    rcases lt_or_eq_of_le hb with c | c
+    · have := (sg_two R hW hU c hW.2.2.1).2; omega
+    · subst c; rw [sg_eq R hW hU]; omega
+  constructor <;> rintro ⟨Z, c, h1, h2, h3, h4⟩
+  · exact ⟨Z, c, (sg_loc R ht hU he (by omega)).mp h1, h2, h3, fun q h5 h6 => by rw [← ht q (by omega)]; exact h4 q h5 h6⟩
+  · exact ⟨Z, c, (sg_loc R ht hU he (by omega)).mpr h1, h2, h3, fun q h5 h6 => by rw [ht q (by omega)]; exact h4 q h5 h6⟩
+
+theorem gt_loc (R : Rules S n) (ht : ∀ q < e, t' q = t q) (hU : Sg X t U a) (he : a + 27 * per U ≤ e) : gt X t' U a = gt X t U a := by
+  have h1 := ov_loc R ht hU he le_rfl hU
+  have h2 : Ct X t' (per U) a = Ct X t (per U) a := by
+    ext b
+    constructor
+    · rintro ⟨k1, ⟨W, k2, k3, k4⟩, k5⟩
+      have k2' := (sg_loc R ht hU he k1.le).mp k2
+      exact ⟨k1, ⟨W, k2', k3, fun h => k4 ((ov_loc R ht hU he k1.le k2').mpr h)⟩, fun W' b' k6 k7 k8 =>
+        k5 W' b' ((sg_loc R ht hU he k8.le).mpr k6) k7 k8⟩
+    · rintro ⟨k1, ⟨W, k2, k3, k4⟩, k5⟩
+      exact ⟨k1, ⟨W, (sg_loc R ht hU he k1.le).mpr k2, k3, fun h => k4 ((ov_loc R ht hU he k1.le k2).mp h)⟩, fun W' b' k6 k7 k8 =>
+        k5 W' b' ((sg_loc R ht hU he k8.le).mp k6) k7 k8⟩
+  unfold gt; rw [h2]; simp only [h1]
+
+/-! Uniqueness -/
+theorem Vl.uniq (R : Rules S n) (h : Vl X V v) : ∀ {v'}, Vl X V v' → v = v' := by
   induction h with
-  | ini a f h h1 =>
-    intro s' h' e
+  | ini V h =>
+    intro v' h'
     cases h' with
-    | ini a' f' k k1 => obtain ⟨rfl, rfl⟩ := h.uniq R k; rfl
-    | nxt s a' f' k k1 k2 =>
-      exfalso
-      have := h.2.2 _ _ k.sg (by have := k.sg.nn; omega)
-      have := k1.2.1
-      simp only [St.ini, St.nx] at e; omega
-  | nxt s a f h h1 h2 ih =>
-    intro s' h' e
+    | ini _ _ => rfl
+    | nx _ U a _ k _ _ => exact (h U a k).elim
+  | nx V U a v k m _ ih =>
+    intro v' h'
     cases h' with
-    | ini a' f' k k1 =>
-      exfalso
-      have := k.2.2 _ _ h.sg (by have := h.sg.nn; omega)
-      have := h1.2.1
-      simp only [St.ini, St.nx] at e; omega
-    | nxt s' a' f' k k1 k2 =>
-      simp only [St.nx] at e
-      have l1 := h1.2.1
-      have l2 := k1.2.1
-      have : s.a = s'.a := by
-        rcases lt_trichotomy s.a s'.a with c | c | c
-        · have := h1.2.2 _ _ k.sg c; omega
-        · exact c
-        · have := k1.2.2 _ _ h.sg c; omega
-      have := ih k this
+    | ini _ k' => exact (k' U a k).elim
+    | nx _ U' a' _ k' m' h' =>
+      have : a = a' := le_antisymm (m' U a k) (m U' a' k')
       subst this
-      obtain ⟨rfl, rfl⟩ := h1.uniq R k1; rfl
-
-theorem Ch.le (R : Rules S n) (h : Ch X z s) (hf : Fi X z s) {s' : St S} (h' : Ch X z s') : s'.a ≤ s.a := by
-  induction h' with
-  | ini a f k _ => exact k.2.2 _ _ h.sg (by have := h.sg.nn; omega)
-  | nxt s' a f k k1 k2 ih =>
-    rcases lt_or_eq_of_le ih with c | c
-    · exact k1.2.2 _ _ h.sg c
-    · have := k.eq R h c
-      subst this; exact (hf _ _ k1 k2).elim
+      have : U = U' := sg_eq R k.1.1 k'.1.1
+      subst this; exact ih h'
 
 theorem Rd.uniq (R : Rules S n) {v v' : ℤ} (h : Rd X z v) (h' : Rd X z v') : v = v' := by
-  rcases h with ⟨s, h1, h2, h3⟩ | ⟨h1, h2⟩ <;> rcases h' with ⟨s', k1, k2, k3⟩ | ⟨k1, k2⟩
-  · have e1 := h1.le R h2 k1
-    have e2 := k1.le R k2 h1
-    have := h1.eq R k1 (by omega)
-    subst this; rw [h3, k3]
-  · exact (k1 _ h1).elim
-  · exact (h1 _ k1).elim
-  · rw [h2, k2]
+  rcases h with ⟨U, a, k, m, h⟩ | ⟨h, rfl⟩ <;> rcases h' with ⟨U', a', k', m', h'⟩ | ⟨h', rfl⟩
+  · rcases lt_trichotomy a a' with ha | ha | ha
+    · exact (m U' a' k' ha).uniq R h'
+    · subst ha
+      have := sg_eq R k.1 k'.1
+      subst this; exact h.uniq R h'
+    · exact h.uniq R (m' U a k ha)
+  · exact (h' U a k).elim
+  · exact (h U' a' k').elim
+  · rfl
 
-theorem rd_exists (R : Rules S n) (hX : Cur S X) (hz : z.ck) (o : Off X z) : ∃ v, Rd X z v := by
-  by_cases h : ∃ s, Ch X z s
-  · obtain ⟨Q, hQ⟩ := sg_bd R hX hz o
-    obtain ⟨s, h⟩ := h
-    have key : ∀ m : ℕ, ∀ s, Ch X z s → (Q - s.a).toNat = m → ∃ s', Ch X z s' ∧ Fi X z s' := by
-      intro m
-      induction m using Nat.strong_induction_on with
-      | _ m ih =>
-      intro s h hm
-      by_cases hf : Fi X z s
-      · exact ⟨s, h, hf⟩
-      · unfold Fi at hf; push_neg at hf
-        obtain ⟨a, f, h1, h2⟩ := hf
-        have h3 := Ch.nxt s a f h h1 h2
-        have := hQ _ _ h1.1
-        exact ih _ (by have := h1.2.1; simp only [St.nx]; omega) _ h3 rfl
-    obtain ⟨s', h1, h2⟩ := key _ s h rfl
-    exact ⟨_, Or.inl ⟨s', h1, h2, rfl⟩⟩
-  · push_neg at h; exact ⟨_, Or.inr ⟨h, rfl⟩⟩
+/-- The last one of a bounded family. -/
+theorem last_of {P : (ℤ → S.E) → ℤ → Prop} {Q : ℤ} (hQ : ∀ U a, P U a → a ≤ Q) : (∀ U a, ¬ P U a) ∨ ∃ U a, P U a ∧ ∀ U' a', P U' a' → a' ≤ a := by
+  by_cases h : ∃ U a, P U a
+  · right
+    obtain ⟨m, ⟨U, h1⟩, hm⟩ := Int.exists_greatest_of_bdd (P := fun m => ∃ U, P U m) ⟨Q, fun m hm => by obtain ⟨U, h⟩ := hm; exact hQ U m h⟩
+      (by obtain ⟨U, a, h⟩ := h; exact ⟨a, U, h⟩)
+    exact ⟨U, m, h1, fun U' a' h' => hm a' ⟨U', h'⟩⟩
+  · left; push_neg at h; exact h
 
-/-! Transfer to an object whose common end agrees for a while. -/
 theorem run_tr (R : Rules S n) (ht : ∀ q < e, t' q = t q) (h : Sg X t f a) (h' : Sg X t f' a') (hl : a < a')
-    (he : a' + 34 * per f' ≤ e) (y : ℤ) : On t' f a y ↔ On t f a y := by
+    (he : a' + 27 * per f' ≤ e) (y : ℤ) : On t' f a y ↔ On t f a y := by
   have p' := h'.1.1.pos
   constructor
   · intro h1
@@ -155,26 +146,5 @@ theorem run_tr (R : Rules S n) (ht : ∀ q < e, t' q = t q) (h : Sg X t f a) (h'
   · intro h1 q h2 h3
     have := (sg_two R h h' hl h1).2
     rw [ht q (by omega)]; exact h1 q h2 h3
-
-theorem Nx.tr (R : Rules S n) (ht : ∀ q < e, t' q = t q) (h : Nx X t r a f) (he : a + 34 * per f ≤ e) : Nx X t' r a f := by
-  have h1 := h.1.loc he ht
-  have p := h.1.1.1.pos
-  refine ⟨h1, h.2.1, fun f' a' h2 h3 => ?_⟩
-  by_contra hc
-  have := (sg_two R h2 h1 (by omega) h2.2.2.1).2
-  have := h.2.2 _ _ (h2.loc (e := e) (by omega) (fun q hq => (ht q hq).symm)) h3
-  omega
-
-theorem Ch.tr (R : Rules S n) (ht : ∀ q < e, Pi X z' q = Pi X z q) (h : Ch X z s) (he : s.a + 34 * per s.f ≤ e) : Ch X z' s := by
-  induction h with
-  | ini a f h h1 => exact Ch.ini a f (h.tr R ht he) h1
-  | nxt s a f h h1 h2 ih =>
-    have p := h1.1.1.1.pos
-    have he : a + 34 * per f ≤ e := he
-    have e1 := (sg_two R h.sg h1.1 h1.2.1 h.sg.2.2.1).2
-    have h3 : ps (Pi X z') s ↔ ps (Pi X z) s := run_tr R ht h.sg h1.1 h1.2.1 he _
-    have h4 := Ch.nxt s a f (ih (by omega)) (h1.tr R ht he) (by unfold Lk at h2 ⊢; rw [h3]; exact h2)
-    have : s.nx (Pi X z') a f = s.nx (Pi X z) a f := by unfold St.nx; simp only [h3]
-    rwa [this] at h4
 
 end EB

@@ -4,7 +4,7 @@ import InfiniteBurnside.Even.Tile
 /-! An exact half-turn of a reduced representative produces a periodic
 line made of crossing edges and the complete paths between them. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {g : G} {X : OO S}
 
 noncomputable def lapEdges (g : G) (X : OO S) : List (NE S) :=
@@ -12,11 +12,11 @@ noncomputable def lapEdges (g : G) (X : OO S) : List (NE S) :=
     ((rot R hn).cp (g • X) (g • (g • X)))]
 
 theorem half_step (red : (rot R hn).Reduced g) (hX : (rot R hn).L X)
-    (tie : (rot R hn).turn g X = n) {Z : OO S}
+    (tie : (rot R hn).turn g X = 2 * n) {Z : OO S}
     (a : (rot R hn).Ahead g X Z) (t : (rot R hn).Tight X Z) :
     (rot R hn).Ahead g X (g • Z) ∧ (rot R hn).Tight X (g • Z) ∧
     RR R hn X (g • Z) = lapEdges R hn g X ++ (RR R hn X Z).map (fun e => g • e) := by
-  have big : 154 < (rot R hn).turn g X := by omega
+  have big : 239 < (rot R hn).turn g X := by omega
   have ne := (rot R hn).forward_ne big
   obtain ⟨u,v,p⟩ := (rot R hn).extend_ahead red hX big a t
   refine ⟨u,v,?_⟩
@@ -33,7 +33,7 @@ noncomputable def lap (g : G) (X : OO S) : List (newS R hn).E :=
 
 /-- No need to identify the next tie: any other ties are included in RR. -/
 theorem half_prefix (red : (rot R hn).Reduced g) (hX : (rot R hn).L X)
-    (tie : (rot R hn).turn g X = n) (k : ℕ) :
+    (tie : (rot R hn).turn g X = 2 * n) (k : ℕ) :
     ∃ b : G, (rot R hn).Ahead g X (.inl b) ∧ (rot R hn).Tight X (.inl b) ∧
     Tiling.laps (g : QQ R hn) (lap R hn g X) k <+:
       (RR R hn X (.inl b)).map (Orb.mk (KD R hn)) := by
@@ -52,8 +52,8 @@ theorem half_prefix (red : (rot R hn).Reduced g) (hX : (rot R hn).L X)
     rfl
 
 theorem half_axis (red : (rot R hn).Reduced g) (hX : (rot R hn).L X)
-    (tie : (rot R hn).turn g X = n) : Translates (newS R hn) (g : QQ R hn) := by
-  have big : 154 < (rot R hn).turn g X := by omega
+    (tie : (rot R hn).turn g X = 2 * n) : Translates (newS R hn) (g : QQ R hn) := by
+  have big : 239 < (rot R hn).turn g X := by omega
   obtain ⟨a,ta,pa⟩ := end_ahead R hn (red.inv _) hX (by rw [Rot.turn_inv]; exact big)
   apply Tiling.from_laps (l := lap R hn g X) (by simp [lap,lapEdges])
   intro k

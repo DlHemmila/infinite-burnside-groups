@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Fork2
 
 /-! Left and right: how far objects follow a piece of a later line. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 /-- The fork rule, when both outer points are finite. Approximate just the third object. -/
 theorem cut_reaches (R : Rules S n) {a b : G} {z : Obj S} (hz : z.ok)
@@ -77,14 +77,20 @@ structure Lf (a b : G) (Y : ℤ → S.E) (w p p' : ℤ) (A B : List (NE S)) (Z :
   cx : Cx R hn a b Y w p p' A B
   kk : KK Y Z w σ κ
   k55 : 8 * κ ≤ 55 * per Y
-  k53 : Has Y 53 → 46 * (per Z : ℤ) < per Y ∧ κ = σ - w + per Y + 53 * per Z
+  k46 : Has Y 46 → 39 * (per Z : ℤ) < per Y ∧ κ = σ - w + per Y + 46 * per Z
   hE : E = max (w + p) (σ + 15 * per Z)
   hD : D = max (w + κ) E
 
 variable {Z : ℤ → S.E} {σ κ E D : ℤ}
 
+/-- In type II the two sides use the same big pieces: the first start of the other side is the end of the last piece. `K` is the place from which the other side
+is read. -/
+def Pr (len : ℤ) (Y Z : ℤ → S.E) (w σ K : ℤ) : Prop := ¬ Has Y 46 → Has Y 27 → (∀ Z' e', Mk Y 27 Z' e' → per Z' ≤ per Z) ∧ ∃ ℓ j : ℤ,
+  27 * per Z ≤ ℓ ∧ (∀ q, σ ≤ q → q < σ + ℓ → Y q = Z q) ∧ Y (σ + ℓ) ≠ Z (σ + ℓ) ∧ w + 14 * per Y ≤ σ + ℓ + j * per Y ∧
+  σ + ℓ + j * per Y < w + 15 * per Y ∧ K = len - (σ + ℓ + j * per Y - 5 * per Y - 15 * per Z)
+
 theorem Cx.lf (C : Cx R hn a b Y w p p' A B) : ∃ Z σ κ E D, Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D := by
-  by_cases h1 : Has Y 53
+  by_cases h1 : Has Y 46
   · obtain ⟨Z, e, h⟩ := h1
     obtain ⟨Z', σ, _, m, a1, a2⟩ := sta_at R C.hY h w
     have bd := m.1.bound R C.hY
@@ -92,6 +98,80 @@ theorem Cx.lf (C : Cx R hn a b Y w p p' A B) : ∃ Z σ κ E D, Lf (R := R) (hn 
     exact ⟨Z', σ, _, _, _, C, ⟨a1, a2, Or.inr (Or.inr ⟨m, rfl⟩)⟩, by omega, fun _ => ⟨by omega, rfl⟩, rfl, rfl⟩
   · obtain ⟨Z, σ, D, hk, hD⟩ := kk_at R C.hY w
     exact ⟨Z, σ, D, _, _, C, hk, hD, fun h => (h1 h).elim, rfl, rfl⟩
+
+theorem Cx.lf2 (C : Cx R hn a b Y w p p' A B) {len : ℤ} (hlen : len = (S.path a b).length) : ∃ Z σ κ E D Z' σ' κ' E' D',
+    Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D ∧
+    Lf (R := R) (hn := hn) b a (shf (rvl Y) (-len)) (len - w - 15 * per Y) (15 * per Y - p') (15 * per Y - p)
+      (B.map NE.inv).reverse (A.map NE.inv).reverse Z' σ' κ' E' D' ∧
+    Pr len Y Z w σ (len - w - 15 * per Y + κ') ∧ Pr len (shf (rvl Y) (-len)) Z' (len - w - 15 * per Y) σ' (w + κ) := by
+  have hY := C.hY
+  have e : per (shf (rvl Y) (-len)) = per Y := by rw [per_shf, per_rvl]
+  have h46 : Has (shf (rvl Y) (-len)) 46 ↔ Has Y 46 := ⟨fun h => h.of_shf.of_rvl, fun h => h.rvl.shf _⟩
+  have h27 : Has (shf (rvl Y) (-len)) 27 ↔ Has Y 27 := ⟨fun h => h.of_shf.of_rvl, fun h => h.rvl.shf _⟩
+  have Cr := C.rev
+  rw [← hlen] at Cr
+  by_cases ty : ¬ Has Y 46 ∧ Has Y 27
+  swap
+  · obtain ⟨Z, σ, κ, E, D, L⟩ := C.lf
+    obtain ⟨Z', σ', κ', E', D', L'⟩ := Cr.lf
+    exact ⟨Z, σ, κ, E, D, Z', σ', κ', E', D', L, L', fun h1 h2 => (ty ⟨h1, h2⟩).elim,
+      fun h1 h2 => (ty ⟨fun h => h1 (h46.mpr h), h27.mp h2⟩).elim⟩
+  obtain ⟨n46, y27⟩ := ty
+  obtain ⟨Z, σ, D₀, hk, hD⟩ := kk_at R hY w
+  have hk0 := hk
+  obtain ⟨k1, k2, hk'⟩ := hk0
+  rcases hk' with ⟨_, h, _⟩ | ⟨st, mx, hκ⟩ | ⟨h, _⟩
+  · exact (h y27).elim
+  swap
+  · exact (n46 ⟨_, _, h.1⟩).elim
+  have pY := hY.1.pos
+  have pZ := st.1.1.1.pos
+  have mz := st.1.2
+  push_cast at mz
+  -- the exact length of a big piece
+  obtain ⟨e₁, ⟨e2, e3⟩, e4⟩ := Int.exists_least_of_bdd (P := fun q => σ ≤ q ∧ Y q ≠ Z q) ⟨σ, fun q h => h.1⟩ (by
+    by_contra hc
+    have := hY.short R st.1.1 (x := σ) (y := σ + 7 * per Z + per Y) (fun q h1 _ => by by_contra h; exact hc ⟨q, h1, h⟩)
+    omega)
+  have full : ∀ q, σ ≤ q → q < e₁ → Y q = Z q := fun q h1 h2 => by
+    by_contra hc; have := e4 q ⟨h1, hc⟩; omega
+  have l27 : σ + 27 * per Z ≤ e₁ := by by_contra hc; exact e3 (mz _ e2 (by omega))
+  have sh := hY.short R st.1.1 full
+  obtain ⟨j, j1, j2⟩ : ∃ j : ℤ, w + 14 * per Y ≤ e₁ + j * per Y ∧ e₁ + j * per Y < w + 15 * per Y := by
+    refine ⟨(w + 15 * per Y - 1 - e₁) / per Y, ?_, ?_⟩
+    · have := Int.lt_ediv_add_one_mul_self (w + 15 * per Y - 1 - e₁) (show (0 : ℤ) < per Y by omega)
+      rw [add_mul, one_mul] at this; omega
+    · have := Int.ediv_mul_le (w + 15 * per Y - 1 - e₁) (show (per Y : ℤ) ≠ 0 by omega)
+      omega
+  have cp : ∀ q, Y (q + j * per Y) = tr Y j Z (q + j * per Y) ↔ Y q = Z q := fun q => tr_iff hY.1 j q
+  set Z' := shf (rvl (tr Y j Z)) (-len) with hZ'
+  have cZ' : Cur S Z' := (cur_tr st.1.1 j).rvl.shf _
+  have pZ' : per Z' = per Z := by rw [hZ', per_shf, per_rvl, per_tr]
+  have bk : ∀ q, (shf (rvl Y) (-len) q = Z' q ↔ Y (len - 1 - q - j * per Y) = Z (len - 1 - q - j * per Y)) := fun q => by
+    rw [← cp, hZ']
+    simp only [shf_apply, rvl_apply]
+    rw [show -1 - (q + -len) = len - 1 - q - j * per Y + j * per Y by ring]
+    exact ⟨fun h => by have := congrArg S.inv h; rwa [S.inv_inv, S.inv_inv] at this, fun h => by rw [h]⟩
+  obtain ⟨σ', hσ'⟩ : ∃ s, s = len - (e₁ + j * per Y) := ⟨_, rfl⟩
+  have full' : ∀ q, σ' ≤ q → q < σ' + (e₁ - σ) → shf (rvl Y) (-len) q = Z' q := fun q h1 h2 => (bk q).mpr (full _ (by omega) (by omega))
+  have st' : Sta (shf (rvl Y) (-len)) 27 Z' σ' := by
+    refine ⟨⟨cZ', fun q h1 h2 => full' q h1 (by rw [pZ'] at h2; push_cast at h2; omega)⟩, fun hc => e3 ?_⟩
+    have := (bk _).mp hc
+    rwa [show len - 1 - (σ' - 1) - j * per Y = e₁ by omega] at this
+  have mx' : ∀ Z₁ e', Mk (shf (rvl Y) (-len)) 27 Z₁ e' → per Z₁ ≤ per Z' := fun Z₁ e' h => by
+    have h' := h.shf len
+    rw [show shf (shf (rvl Y) (-len)) len = rvl Y by funext q; simp only [shf_apply]; congr 1; ring] at h'
+    have h'' := h'.rvl
+    rw [rvl_rvl] at h''
+    have := mx _ _ h''
+    rwa [per_rvl, per_shf, ← pZ'] at this
+  refine ⟨Z, σ, D₀, _, _, Z', σ', σ' - (len - w - 15 * per Y) + 5 * per Y + 15 * per Z, _, _,
+    ⟨C, hk, hD, fun h => (n46 h).elim, rfl, rfl⟩, ⟨Cr, ⟨by omega, by rw [e]; omega, Or.inr (Or.inl ⟨st', mx', by rw [e, pZ']⟩)⟩, by rw [e]; omega,
+      fun h => (n46 (h46.mp h)).elim, rfl, rfl⟩, fun _ _ => ⟨mx, e₁ - σ, j, by omega, fun q h1 h2 => full q h1 (by omega), ?_, by omega, by omega, by omega⟩,
+    fun _ _ => ⟨mx', e₁ - σ, j, by rw [pZ']; omega, full', fun hc => st.2 ?_, by rw [e]; omega, by rw [e]; omega, by rw [e, pZ']; omega⟩⟩
+  · rw [show σ + (e₁ - σ) = e₁ by ring]; exact e3
+  · have := (bk _).mp hc
+    rwa [show len - 1 - (σ' + (e₁ - σ)) - j * per Y = σ - 1 by omega] at this
 
 theorem Lf.st (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D) : Sta Y 15 Z σ := by
   rcases L.kk.2.2 with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩
@@ -192,18 +272,16 @@ variable {Y' Z' : ℤ → S.E} {σ' κ' E' D' : ℤ} {A' B' : List (NE S)}
 
 theorem len_lr (a b : G) : ((S.path b a).length : ℤ) = (S.path a b).length := by rw [len_rev]
 
-/-- An object is seen well if it reaches `D`. On a line with very long runs it may not leave before `M` and be reached from the
-other side there. -/
-def Dp (a b : G) (Y : ℤ → S.E) (D M : ℤ) (o : Obj S) : Prop :=
-  Rc a b D o ∧ (Has Y 53 → Rc a b M o ∨ ¬ Rc b a ((S.path a b).length - M) o)
+/-- An object is seen well if it reaches `D`, and if it leaves before `M`, it is not reached from the other side as far as `N`. -/
+def Dp (a b : G) (D M N : ℤ) (o : Obj S) : Prop := Rc a b D o ∧ (Rc a b M o ∨ ¬ Rc b a N o)
 
 /-- The numbers of the two sides. -/
 theorem sides (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
     (L' : Lf (R := R) (hn := hn) b a Y' ((S.path a b).length - w - 15 * per Y) (15 * per Y - p') (15 * per Y - p) A' B' Z' σ' κ' E' D')
     (hp : per Y' = per Y) :
     8 * E + 31 * per Y + 8 * E' ≤ 8 * (S.path a b).length ∧ 8 * D + 9 * per Y + 8 * D' ≤ 8 * (S.path a b).length ∧
-      (E + 2 * per Y) + (E' + 2 * per Y) ≤ (S.path a b).length ∧ (Has Y 53 → D + (E' + 2 * per Y) ≤ (S.path a b).length) ∧
-      (Has Y' 53 → D' + (E + 2 * per Y) ≤ (S.path a b).length) := by
+      (E + 2 * per Y) + (E' + 2 * per Y) ≤ (S.path a b).length ∧ (Has Y 46 → D + (E' + 2 * per Y) ≤ (S.path a b).length) ∧
+      (Has Y' 46 → D' + (E + 2 * per Y) ≤ (S.path a b).length) := by
   obtain ⟨n1, n2, n3, n4, n5, n6, n7, n8, n9, n10⟩ := L.nums
   obtain ⟨m1, m2, m3, m4, m5, m6, m7, m8, m9, m10⟩ := L'.nums
   have hE := L.hE
@@ -219,8 +297,8 @@ theorem sides (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
   have k' := L'.k55
   rw [hp] at m2 m4 m7 m10 k'
   refine ⟨by omega, by omega, by omega, fun h => ?_, fun h => ?_⟩
-  · have := L.k53 h; omega
-  · have := L'.k53 h; rw [hp] at this; omega
+  · have := L.k46 h; omega
+  · have := L'.k46 h; rw [hp] at this; omega
 
 /-- Every object is seen from one of the two sides. -/
 theorem deep_or (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
@@ -235,35 +313,30 @@ theorem deep_or (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
 /-- An object that does not reach `D` from the left is seen well from the right. -/
 theorem deep_r (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
     (L' : Lf (R := R) (hn := hn) b a Y' ((S.path a b).length - w - 15 * per Y) (15 * per Y - p') (15 * per Y - p) A' B' Z' σ' κ' E' D')
-    (hp : per Y' = per Y) (hH : Has Y' 53 ↔ Has Y 53) {o : Obj S} (ho : o.ok) (h : ¬ Rc a b D o) : Dp b a Y' D' (E' + 2 * per Y) o := by
-  obtain ⟨_, _, _, s4, _⟩ := sides L L' hp
-  refine ⟨(deep_or L L' hp ho).resolve_left h, fun h53 => Or.inr (fun h1 => h ?_)⟩
-  rw [len_lr] at h1
-  have := s4 (hH.mp h53)
-  exact h1.mono (by omega)
+    (hp : per Y' = per Y) {o : Obj S} (ho : o.ok) (h : ¬ Rc a b D o) :
+    Dp b a D' (E' + 2 * per Y) (max ((S.path a b).length - (E' + 2 * per Y)) D) o :=
+  ⟨(deep_or L L' hp ho).resolve_left h, Or.inr (fun h1 => h (h1.mono (le_max_right _ _)))⟩
 
 theorem deep_l (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
     (L' : Lf (R := R) (hn := hn) b a Y' ((S.path a b).length - w - 15 * per Y) (15 * per Y - p') (15 * per Y - p) A' B' Z' σ' κ' E' D')
-    (hp : per Y' = per Y) (hH : Has Y' 53 ↔ Has Y 53) {o : Obj S} (ho : o.ok) (h : ¬ Rc b a D' o) : Dp a b Y D (E + 2 * per Y) o := by
-  obtain ⟨_, _, _, _, s5⟩ := sides L L' hp
-  refine ⟨(deep_or L L' hp ho).resolve_right h, fun h53 => Or.inr (fun h1 => h ?_)⟩
-  have := s5 (hH.mpr h53)
-  exact h1.mono (by omega)
+    (hp : per Y' = per Y) {o : Obj S} (ho : o.ok) (h : ¬ Rc b a D' o) :
+    Dp a b D (E + 2 * per Y) (max ((S.path a b).length - (E + 2 * per Y)) D') o :=
+  ⟨(deep_or L L' hp ho).resolve_right h, Or.inr (fun h1 => h (h1.mono (le_max_right _ _)))⟩
 
 /-- Every object is seen well from one of the two sides. -/
 theorem deep_lr (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
     (L' : Lf (R := R) (hn := hn) b a Y' ((S.path a b).length - w - 15 * per Y) (15 * per Y - p') (15 * per Y - p) A' B' Z' σ' κ' E' D')
-    (hp : per Y' = per Y) (hH : Has Y' 53 ↔ Has Y 53) {o : Obj S} (ho : o.ok) :
-    Dp a b Y D (E + 2 * per Y) o ∨ Dp b a Y' D' (E' + 2 * per Y) o := by
+    (hp : per Y' = per Y) {o : Obj S} (ho : o.ok) :
+    Dp a b D (E + 2 * per Y) (max ((S.path a b).length - (E + 2 * per Y)) D') o ∨
+      Dp b a D' (E' + 2 * per Y) (max ((S.path a b).length - (E' + 2 * per Y)) D) o := by
   by_cases h : Rc a b D o
-  · by_cases h2 : Has Y 53 → Rc a b (E + 2 * per Y) o ∨ ¬ Rc b a ((S.path a b).length - (E + 2 * per Y)) o
+  · by_cases h2 : Rc a b (E + 2 * per Y) o ∨ ¬ Rc b a (max ((S.path a b).length - (E + 2 * per Y)) D') o
     · exact Or.inl ⟨h, h2⟩
     · push_neg at h2
-      obtain ⟨h53, _, h3⟩ := h2
-      obtain ⟨_, _, s3, _, s5⟩ := sides L L' hp
-      have := s5 (hH.mpr h53)
-      exact Or.inr ⟨h3.mono (by omega), fun _ => Or.inl (h3.mono (by omega))⟩
-  · exact Or.inr (deep_r L L' hp hH ho h)
+      obtain ⟨_, _, s3, _⟩ := sides L L' hp
+      have := le_max_left ((S.path a b).length - (E + 2 * per Y)) D'
+      exact Or.inr ⟨h2.2.mono (le_max_right _ _), Or.inl (h2.2.mono (by omega))⟩
+  · exact Or.inr (deep_r L L' hp ho h)
 
 /-- Every line is seen by both ends from one of the two sides. -/
 theorem cover (L : Lf (R := R) (hn := hn) a b Y w p p' A B Z σ κ E D)
@@ -306,7 +379,7 @@ theorem tie_fork {a b : G} (ht : (rot R hn).Tight (.inl a) (.inl b)) {X₁ X X�
   have d2 : (rot R hn).Tight X (.inl (δ * z)) := d2
   have zX := pt_ne R hn (a := δ * z) hL
   obtain ⟨r, hr, r1⟩ := (rot R hn).orb_exists (o := .inl a) (c := .inl (δ * z)) hL zX
-  have r1 : (rot R hn).d X (.inl a) (.inl (r * (δ * z))) ≤ n := r1
+  have r1 : (rot R hn).d X (.inl a) (.inl (r * (δ * z))) ≤ 2 * n := r1
   have hrX := (rot R hn).H_fix hL hr
   have tz : (rot R hn).Tight X (.inl (r * (δ * z))) := by have := d2.smul (rot R hn) r; rw [hrX] at this; exact this
   have hrD0 : r ∈ KD R hn := (rot R hn).H_le_D hL hr
@@ -315,8 +388,8 @@ theorem tie_fork {a b : G} (ht : (rot R hn).Tight (.inl a) (.inl b)) {X₁ X X�
   have ez : (z₂ : QQ R hn) = z := ((Orb.qeq _).mpr ⟨r * δ, Subgroup.mul_mem _ hrD0 d1', by rw [mul_assoc]⟩).symm
   have z2X := pt_ne R hn (a := z₂) hL
   -- turn b about the tie to the side of z
-  obtain ⟨s, hs⟩ : ∃ s : ℤ, (rot R hn).d X (.inl a) (.inl z₂) + (rot R hn).d X (.inl z₂) (.inl ((rot R hn).ρ X ^ s * b)) = n := by
-    have e : ∀ s : ℤ, (rot R hn).p X (.inl ((rot R hn).ρ X ^ s * b)) = (rot R hn).p X (.inl b) + 2 * n * s := fun s => (rot R hn).p_pow hL bX s
+  obtain ⟨s, hs⟩ : ∃ s : ℤ, (rot R hn).d X (.inl a) (.inl z₂) + (rot R hn).d X (.inl z₂) (.inl ((rot R hn).ρ X ^ s * b)) = 2 * n := by
+    have e : ∀ s : ℤ, (rot R hn).p X (.inl ((rot R hn).ρ X ^ s * b)) = (rot R hn).p X (.inl b) + 2 * (2 * n) * s := fun s => (rot R hn).p_pow hL bX s
     have h4 := hX.2.2.2
     unfold Rot.d at r1 h4 ⊢
     by_cases c1 : (rot R hn).p X (.inl a) < (rot R hn).p X (.inl b)
@@ -333,7 +406,7 @@ theorem tie_fork {a b : G} (ht : (rot R hn).Tight (.inl a) (.inl b)) {X₁ X X�
   have b2X := pt_ne R hn (a := r' * b) hL
   have eb : ((r' * b : G) : QQ R hn) = b := ((Orb.qeq _).mpr ⟨r', hrD, rfl⟩).symm
   have tb : (rot R hn).Tight X (.inl (r' * b)) := by have := t1.2.smul (rot R hn) r'; rw [hrX'] at this; exact this
-  by_cases c : 154 < (rot R hn).d X (.inl z₂) (.inl (r' * b))
+  by_cases c : 239 < (rot R hn).d X (.inl z₂) (.inl (r' * b))
   · right
     have tt := ((rot R hn).glue_tight hL z2X b2X c (by omega)).mpr ⟨tz.symm, tb⟩
     have h3' := h3.smul (rot R hn) r'
@@ -345,7 +418,7 @@ theorem tie_fork {a b : G} (ht : (rot R hn).Tight (.inl a) (.inl b)) {X₁ X X�
     rw [← this]
     exact (List.suffix_cons _ _).trans (List.suffix_append _ _)
   · left
-    have c' : 154 < (rot R hn).d X (.inl a) (.inl z₂) := by omega
+    have c' : 239 < (rot R hn).d X (.inl a) (.inl z₂) := by omega
     have tt := ((rot R hn).glue_tight hL aX z2X c' r1).mpr ⟨t1.1, tz⟩
     have k := ((rot R hn).tie_left hL aX z2X c' h1).1
     rw [← ez, qpath_eq R hn tt, RR_split R hn tt k, List.map_append, List.map_cons]

@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Newline
 
 /-! The lift of a line without ties is a later line with the same laps. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem newline {F : ℤ → (newS R hn).E} (hF : Lin (newS R hn) F) (h0 : ∀ i, kq R hn (F i) = 0) {c : ℤ} {m : ℕ} (hm : 2 * per F ≤ m)
     {W : List S.E} (hW : (W.map NE.old).map (Orb.mk (KD R hn)) = seg F c m) (hC : Cn W) :

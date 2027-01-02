@@ -131,7 +131,7 @@ def rgt (u : OO S) (A : Set (OO S)) (l : List S.E) : List (NE S) :=
 /-- The list for a common part. -/
 def mid (u v : OO S) (A B : Set (OO S)) (l : List S.E) : List (NE S) := lft u A l ++ l.map NE.old ++ rgt v B l
 
-variable (Rt : Rot G (OO S) n)
+variable {N : ℕ} (Rt : Rot G (OO S) N)
 
 open Classical in
 /-- The joint path of two objects. -/

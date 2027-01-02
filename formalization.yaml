@@ -6,7 +6,7 @@ project:
   name: "infinite-burnside-groups"
   description: >-
     The free Burnside group B(m, n), the free group on m generators modulo all n-th powers, is infinite for every m >= 2
-    and all odd n >= 93, all even n >= 366, and all multiples of 8 from 312 on. The proof is complete in Lean 4 and has
+    and all odd n >= 93, all even n >= 366, and all multiples of 8 from 240 on. The proof is complete in Lean 4 and has
     no hypotheses besides the numbers.
   authors: ["DlHemmila"]   # directed the work; the mathematics and the Lean code were written by AI systems, see automation
   responsible_maintainers: ["DlHemmila"]
@@ -125,7 +125,8 @@ review:
   status: "agent-reviewed"
   reviewers: ["Claude sessions and Codex threads that had not written the text in question"]
   notes: >-
-    No human expert outside the project has read the proof so far. The Lean proofs are checked by Lean's kernel,
-    by a second run over every module, and by Comparator. The reviews by agents concern the texts and the statements.
+    No human expert outside the project has read the proof so far. Lean's kernel checks the proofs, and every module
+    under InfiniteBurnside/ is replayed separately. Comparator checks the five main results listed above.
+    The reviews by agents concern the texts and the statements.
 
 acknowledgements: "Lean, Mathlib, Comparator, lean4export, nanoda and landrun. Two statements are taken from Lean Eval (Apache 2.0)."

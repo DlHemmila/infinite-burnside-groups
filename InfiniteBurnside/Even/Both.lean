@@ -1,10 +1,16 @@
 import InfiniteBurnside.Even.Sigs
 
-/-! Both ends of a line have the same reading. -/
+/-!
+# Values and readings exist, and a later signal inherits the value of a line that it keeps
+
+* `vl_exists`, `rd_exists`: every line has a value and every object a reading.
+* `rd_end`: the reading of an end of `V` is the value of `V`, so both ends have the same reading.
+* `inh`, `inh_rd`: if all later signals in question see `S` from both ends and pass it, they have the value of `S`.
+-/
 namespace EB
 open Classical
 variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
-variable {X : ℤ → S.E} {t t' : ℤ → Option S.E} {f f' l l' : ℤ → S.E} {a a' e r : ℤ} {z z' : Obj S} {s s' : St S}
+variable {X : ℤ → S.E} {t t' : ℤ → Option S.E} {f f' l l' U V W : ℤ → S.E} {a a' b c e r s v v' : ℤ} {z z' : Obj S}
 
 theorem pth_shf (R : Rules S n) (hX : Lin S X) (hf : Lin S f) (o : Off X (.nd f)) (c : ℤ) :
     pth X (.nd (shf f c)) = pth X (.nd f) := funext (T_shR R (u := .nd (rvl X)) hf hX.rvl o.2 c)
@@ -52,22 +58,6 @@ theorem bt_shf (R : Rules S n) (hX : Cur S X) (hl : Cur S l) (nl : ¬ SL X l) (c
 theorem rvl_shf (f : ℤ → S.E) (c : ℤ) : rvl (shf f c) = shf (rvl f) (-c) := by
   funext q; simp only [rvl_apply, shf_apply]; congr 2; ring
 
-/-- The common ends `t`, `t'` of the two ends of a line. -/
-structure Tw (X : ℤ → S.E) (t t' : ℤ → Option S.E) (a : ℤ) (l : ℤ → S.E) (a' : ℤ) (l' : ℤ → S.E) : Prop where
-  sg : Sg X t l a
-  tl : ∀ q ≥ a, t q = some (l q)
-  sg' : Sg X t' l' a'
-  tl' : ∀ q ≥ a', t' q = some (l' q)
-  bk : Pi X (.nd (rvl l)) = t'
-  bk' : Pi X (.nd (rvl l')) = t
-  lg : ∀ U x, Sg X t U x → x < a → ∃ b, x + 15 * per U ≤ b ∧ (∀ q < b, t' q = t q) ∧ t' b ≠ t b
-  lg' : ∀ U x, Sg X t' U x → x < a' → ∃ b, x + 15 * per U ≤ b ∧ (∀ q < b, t q = t' q) ∧ t b ≠ t' b
-  no : ∀ x, ¬ Sg X t' l x
-  no' : ∀ x, ¬ Sg X t l' x
-
-theorem Tw.symm (T : Tw X t t' a l a' l') : Tw X t' t a' l' a l :=
-  ⟨T.sg', T.tl', T.sg, T.tl, T.bk', T.bk, T.lg', T.lg, T.no', T.no⟩
-
 theorem no_rvl (R : Rules S n) (hl : Lin S l) {c c' : ℤ} (h : shf l c = shf (rvl l) c') : False :=
   R.noflip hl (c - c') 0 (fun q _ _ => by
     have := congrFun h (q - c'); simp only [shf_apply] at this
@@ -80,319 +70,191 @@ theorem last_uniq (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (h : 
   · subst c; exact sg_eq R h h'
   · exact (sg_ne R hX hz o h' h c hs.symm).elim
 
-theorem tw_exists (R : Rules S n) (hX : Cur S X) (hl : Cur S l) (nl : ¬ SL X l) :
-    ∃ a c a' c', Tw X (Pi X (.nd l)) (Pi X (.nd (rvl l))) a (shf l c) a' (shf (rvl l) c') := by
-  have nl' : ¬ SL X (rvl l) := fun h => nl h.rvl_right
-  obtain ⟨a, c, h1, h2⟩ := tail R hX hl nl
-  obtain ⟨a', c', h3, h4⟩ := tail R hX hl.rvl nl'
-  have hz : (Obj.nd l).ok := hl.1
-  have hz' : (Obj.nd (rvl l)).ok := hl.1.rvl
-  refine ⟨a, c, a', c', h1, h2, h3, h4, ?_, ?_, fun U x h hx => ?_, fun U x h hx => ?_, fun x h => ?_, fun x h => ?_⟩
-  · rw [rvl_shf, pi_shf R hX hl.rvl nl']
-  · rw [rvl_shf, rvl_rvl, pi_shf R hX hl nl]
-  · have nU := sg_ne R hX hz (off_nd nl) h h1 hx
-    obtain ⟨b, b1, _, b2, b3, _⟩ := lag R hX hl nl h.1 h.2.1 (fun h' => nU (h'.trans (SL.shf l c))) h.2.2.1
-    exact ⟨b, b1, b2, b3⟩
-  · have nU := sg_ne R hX hz' (off_nd nl') h h3 hx
-    obtain ⟨b, b1, _, b2, b3, _⟩ := lag R hX hl.rvl nl' h.1 h.2.1 (fun h' => nU (h'.trans (SL.shf _ c'))) h.2.2.1
-    rw [rvl_rvl] at b2 b3
-    exact ⟨b, b1, b2, b3⟩
-  · exact no_rvl R hl.1 (last_uniq R hX hz' (off_nd nl') h h3 ((SL.shf l c).symm.trans ((SL.rvl l).trans (SL.shf _ c'))))
-  · exact no_rvl R hl.1 (last_uniq R hX hz (off_nd nl) h h1 ((SL.shf _ c').symm.trans ((SL.rvl l).symm.trans (SL.shf _ c)))).symm
 
-theorem Tw.le (R : Rules S n) (T : Tw X t t' a l a' l') {x : ℤ} (h : Sg X t f x) : x ≤ a ∧ (x = a → f = l) := by
+theorem nl_rvl (h : ¬ SL X V) : ¬ SL X (rvl V) := fun h' => h h'.rvl_right
+
+/-- An end of a line does not see this line from behind. -/
+theorem no_back (R : Rules S n) (hX : Cur S X) (hV : Cur S V) (nV : ¬ SL X V) (hl : SL V U) (h : Sg X (Pi X (.nd V)) U a)
+    (h' : Sg X (Pi X (.nd (rvl V))) U a') : False := by
+  obtain ⟨a₁, c₁, h1, _⟩ := tail R hX hV nV
+  obtain ⟨a₂, c₂, h2, _⟩ := tail R hX hV.rvl (nl_rvl nV)
+  have e1 := last_uniq R hX (z := .nd V) hV.1 (off_nd nV) h h1 (hl.symm.trans (SL.shf V c₁))
+  have e2 := last_uniq R hX (z := .nd (rvl V)) hV.1.rvl (off_nd (nl_rvl nV)) h' h2 (hl.symm.trans ((SL.rvl V).trans (SL.shf _ c₂)))
+  exact no_rvl R hV.1 (e1.symm.trans e2)
+
+/-- What the front end of a signal `V` of `z` sees: the signals of `z` up to `V`, with the same gates. -/
+structure Fr (X : ℤ → S.E) (t : ℤ → Option S.E) (V : ℤ → S.E) (b : ℤ) : Prop where
+  ag : ∀ q < b + 27 * per V, Pi X (.nd V) q = t q
+  tl : ∀ q ≥ b, Pi X (.nd V) q = some (V q)
+  sg : ∀ U a, a ≤ b → (Sg X (Pi X (.nd V)) U a ↔ Sg X t U a)
+  le : ∀ U a, Sg X (Pi X (.nd V)) U a → a ≤ b ∧ (a = b → U = V)
+  ps : ∀ U a, a < b → (Ps X (Pi X (.nd V)) U a ↔ Ps X t U a)
+  self : Ps X (Pi X (.nd V)) V b
+
+theorem fr_of (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (h : Sg X (Pi X z) V b) : Fr X (Pi X z) V b := by
   have p := h.1.1.pos
-  refine ⟨?_, fun e => by subst e; exact sg_eq R h T.sg⟩
-  by_contra hc
-  have := (sg_two R T.sg h (by omega) (e := x + 34 * per f) (fun q hq _ => T.tl q hq)).2
-  omega
+  obtain ⟨_, k1, k2, _⟩ := front R hX hz o h.1 h.2.1 (y := b + 27 * per V) (by omega) h.2.2.1
+  have hs : Sg X (Pi X (.nd V)) V b := h.loc le_rfl k1
+  refine ⟨k1, k2, fun U a ha => sg_loc R k1 h le_rfl ha, fun U a hU => ?_, fun U a ha => ?_, hs, fun q hq _ => k2 q hq⟩
+  · refine ⟨?_, fun e => by subst e; exact sg_eq R hU hs⟩
+    by_contra hc
+    have pU := hU.1.1.pos
+    have := (sg_two R hs hU (by omega) (e := a + 15 * per U) (fun q hq _ => k2 q hq)).2; omega
+  · have key : ∀ {t t' : ℤ → Option S.E}, (∀ q < b + 27 * per V, t' q = t q) → Sg X t V b → Ps X t U a → Ps X t' U a := by
+      intro t t' ht hV h'
+      have h1 := (sg_two R h'.1 hV ha h'.2).2
+      have h2 := (sg_two R h'.1 hV ha h'.1.2.2.1).2
+      have h3 := gt_loc R ht h'.1 (by omega)
+      exact ⟨(sg_loc R ht hV le_rfl ha.le).mpr h'.1, by rw [h3]; exact fun q h4 h5 => by rw [ht q (by omega)]; exact h'.2 q h4 h5⟩
+    exact ⟨key (fun q hq => (k1 q hq).symm) hs, key k1 h⟩
 
-theorem Tw.nx (R : Rules S n) (T : Tw X t t' a l a' l') (hr : r < a) (h : ∀ U x, Sg X t U x → r < x → x < a → False) :
-    Nx X t r a l :=
-  ⟨T.sg, hr, fun U x h1 h2 => by by_contra hc; exact h U x h1 h2 (by omega)⟩
+theorem Fr.pb (R : Rules S n) (hX : Cur S X) (F : Fr X t V b) (hV : Cur S V) (nV : ¬ SL X V) (h : Cs X V U a) : a < b := by
+  obtain ⟨h1, h2⟩ := F.le U a h.1
+  rcases lt_or_eq_of_le h1 with c | c
+  · exact c
+  · exact (no_back R hX hV nV (by rw [h2 c]; exact SL.refl _) h.1 h.2).elim
 
-theorem Tw.ps (T : Tw X t t' a l a' l') (ha : s.a = a) (hf : s.f = l) : ps t s :=
-  fun q hq _ => by rw [hf]; exact T.tl q (by omega)
+/-! Existence -/
+/-- A line as a signal of its own end. -/
+theorem own_end (R : Rules S n) (hX : Cur S X) (hV : Cur S V) (nV : ¬ SL X V) : ∃ c b, Sg X (Pi X (.nd V)) (shf V c) b ∧ Fr X (Pi X (.nd V)) (shf V c) b := by
+  obtain ⟨a, c, h, _⟩ := tail R hX hV nV
+  exact ⟨c, a, h, fr_of R hX (z := .nd V) hV.1 (off_nd nV) h⟩
 
-/-- After the last signal there is nothing. -/
-theorem Tw.fi (R : Rules S n) (T : Tw X (Pi X z) t' a l a' l') (ha : s.a = a) : Fi X z s := by
-  intro x f h
-  have := (T.le R h.1).1
-  have := h.2.1; omega
+theorem Vl.congr (h1 : Pi X (.nd V) = Pi X (.nd U)) (h2 : Pi X (.nd (rvl V)) = Pi X (.nd (rvl U))) (h3 : bt X (.nd V) = bt X (.nd U))
+    (h4 : bt X (.nd (rvl V)) = bt X (.nd (rvl U))) (h : Vl X V v) : Vl X U v := by
+  have e : ∀ W a, Pb X V W a ↔ Pb X U W a := fun W a => by unfold Pb Cs; rw [h1, h2]
+  cases h with
+  | ini _ k => rw [h3, h4]; exact Vl.ini U (fun W a h => k W a ((e W a).mpr h))
+  | nx _ W a _ k m h => exact Vl.nx U W a v ((e W a).mp k) (fun W' a' h' => m W' a' ((e W' a').mpr h')) h
 
-/-- One end passes the last common line, the other one does not. -/
-theorem Tw.split (R : Rules S n) (T : Tw X (Pi X z) (Pi X z') a l a' l') (h : Ch X z s) (h' : Ch X z' s)
-    (n1 : ¬ EB.ps (Pi X z) s) (n2 : EB.ps (Pi X z') s) : Rd X z s.A ∧ Rd X z' s.A := by
-  have sa : s.a < a := by
-    obtain ⟨h1, h2⟩ := T.le R h.sg
-    rcases lt_or_eq_of_le h1 with h3 | h3
-    · exact h3
-    · have := h'.sg; rw [h2 h3] at this; exact (T.no _ this).elim
-  have sa' : s.a < a' := by
-    obtain ⟨h1, h2⟩ := T.symm.le R h'.sg
-    rcases lt_or_eq_of_le h1 with h3 | h3
-    · exact h3
-    · have := h.sg; rw [h2 h3] at this; exact (T.no' _ this).elim
-  have N : Nx X (Pi X z) s.a a l := T.nx R sa (fun U x h1 h2 h3 => by
-    obtain ⟨b, b1, b2, _⟩ := T.lg U x h1 h3
-    have p := h1.1.1.pos
-    by_cases hb : s.a + s.g * per s.f ≤ b
-    · exact n1 (fun q h4 h5 => by rw [← b2 q (by omega)]; exact n2 q h4 h5)
-    · have := (sg_two R h.sg h1 h2 (e := b) (fun q h4 h5 => by rw [← b2 q h5]; exact n2 q h4 (by omega))).2
-      omega)
-  have N' : Nx X (Pi X z') s.a a' l' := T.symm.nx R sa' (fun U x h1 h2 h3 => by
-    obtain ⟨b, b1, b2, _⟩ := T.lg' U x h1 h3
-    have := (sg_two R h'.sg h1 h2 n2).2
-    exact n1 (fun q h4 h5 => by rw [b2 q (by omega)]; exact n2 q h4 h5))
-  constructor
-  · have c := Ch.nxt s a l h N (by rw [T.bk]; exact Or.inl ⟨n1, n2⟩)
-    refine Or.inl ⟨_, c, T.fi R rfl, ?_⟩
-    unfold St.v; rw [if_pos (T.ps rfl rfl)]; simp only [St.nx, if_neg n1]
-  · refine Or.inl ⟨s, h', fun x f h1 h2 => ?_, ?_⟩
-    · obtain ⟨rfl, rfl⟩ := h1.uniq R N'
-      rw [T.bk'] at h2
-      rcases h2 with h2 | h2
-      · exact h2.1 n2
-      · exact h2.1 h.sg.2.2.1
-    · unfold St.v; rw [if_pos n2]
+theorem Vl.shf (R : Rules S n) (hX : Cur S X) (hV : Cur S V) (nV : ¬ SL X V) (c : ℤ) : Vl X (EB.shf V c) v ↔ Vl X V v := by
+  have nV' := nl_rvl nV
+  have e1 := pi_shf R hX hV nV c
+  have e2 : Pi X (.nd (rvl (EB.shf V c))) = Pi X (.nd (rvl V)) := by rw [rvl_shf]; exact pi_shf R hX hV.rvl nV' _
+  have e3 := bt_shf R hX hV nV c
+  have e4 : bt X (.nd (rvl (EB.shf V c))) = bt X (.nd (rvl V)) := by rw [rvl_shf]; exact bt_shf R hX hV.rvl nV' _
+  exact ⟨Vl.congr e1 e2 e3 e4, Vl.congr e1.symm e2.symm e3.symm e4.symm⟩
 
-/-- The chain of `z` goes on after the place `r` with the state `s`. -/
-def Go (X : ℤ → S.E) (z : Obj S) (r : ℤ) (s : St S) : Prop := Ch X z s ∧ Nx X (Pi X z) r s.a s.f
+theorem Pb.rvl (h : Pb X V U a) : Pb X (EB.rvl V) U a := by
+  obtain ⟨⟨h1, h2⟩, h3⟩ := h
+  exact ⟨⟨h2, by rw [rvl_rvl]; exact h1⟩, by rw [rvl_rvl]; exact h3.symm⟩
 
-/-- One end has a further line, the other one leaves it before it can count. -/
-theorem Tw.side (R : Rules S n) (T : Tw X (Pi X z) (Pi X z') a l a' l') (h : Go X z r s) (hs : s.a ≠ a)
-    (hc : Sg X (Pi X z') s.f s.a → False) :
-    Rd X z s.B ∧ ∀ f x, Nx X (Pi X z') r x f → x = a' := by
-  obtain ⟨h, hN⟩ := h
-  have sa : s.a < a := by have := (T.le R h.sg).1; omega
-  obtain ⟨b, b1, b2, b3⟩ := T.lg _ _ h.sg sa
-  have p := h.sg.1.1.pos
-  have n49 : ¬ lp (Pi X z') s 34 := fun h1 => hc ⟨h.sg.1, h.sg.2.1, h1, by rw [b2 _ (by omega)]; exact h.sg.2.2.2⟩
-  have hb : b < s.a + 34 * per s.f := by
-    by_contra hb; exact n49 (fun q h1 h2 => by rw [b2 q (by omega)]; exact h.sg.2.2.1 q h1 h2)
-  have on : On (Pi X z) s.f s.a (b + 1) := h.sg.2.2.1.mono le_rfl (by omega)
-  constructor
-  · have N : Nx X (Pi X z) s.a a l := T.nx R sa (fun U x h1 h2 h3 => by
-      obtain ⟨d, d1, d2, d3⟩ := T.lg U x h1 h3
-      have p := h1.1.1.pos
-      have := (sg_two R h.sg h1 h2 on).2
-      exact b3 (d2 b (by omega)))
-    by_cases hp : EB.ps (Pi X z) s
-    · have c := Ch.nxt s a l h N (by rw [T.bk]; exact Or.inr ⟨n49, hp⟩)
-      refine Or.inl ⟨_, c, T.fi R rfl, ?_⟩
-      unfold St.v; rw [if_pos (T.ps rfl rfl)]; simp only [St.nx, if_pos hp]
-    · refine Or.inl ⟨s, h, fun x f h1 h2 => ?_, by unfold St.v; rw [if_neg hp]⟩
-      obtain ⟨rfl, rfl⟩ := h1.uniq R N
-      rw [T.bk] at h2
-      rcases h2 with h2 | h2
-      · exact n49 h2.2.sig
-      · exact hp h2.2
-  · intro V x hV
-    by_contra hx
-    have hx : x < a' := by have := (T.symm.le R hV.1).1; omega
-    obtain ⟨d, d1, d2, d3⟩ := T.lg' V x hV.1 hx
-    have e1 : d = b := by
-      rcases lt_trichotomy d b with c | c | c
-      · exact (d3 (b2 d c).symm).elim
-      · exact c
-      · exact (b3 (d2 b c).symm).elim
-    subst e1
-    have pV := hV.1.1.1.pos
-    rcases lt_trichotomy x s.a with c | c | c
-    · by_cases h4 : x + 34 * per V ≤ d
-      · have := hN.2.2 _ _ (hV.1.loc h4 d2) hV.2.1; omega
-      · have h5 : On (Pi X z) V x d := fun q h1 h2 => by rw [d2 q h2]; exact hV.1.2.2.1 q h1 (by omega)
-        have : V = s.f := on_eq R hV.1.1 h.sg.1 (h5.mono c.le le_rfl) (on.mono le_rfl (by omega)) (Or.inr (by omega))
-        subst this
-        exact h.sg.2.2.2 (h5 _ (by omega) (by omega))
-    · subst c
-      have : V = s.f := on_eq R hV.1.1 h.sg.1 (t := Pi X z) (x := s.a) (y := s.a + 15 * per V)
-        (fun q h1 h2 => by rw [d2 q (by omega)]; exact hV.1.2.2.1 q h1 (by omega)) (on.mono le_rfl (by omega)) (Or.inl le_rfl)
-      subst this; exact n49 hV.1.2.2.1
-    · have h5 : On (Pi X z') s.f s.a d := fun q h1 h2 => by rw [← d2 q h2]; exact on q h1 (by omega)
-      have : V = s.f := on_eq R hV.1.1 h.sg.1 (t := Pi X z') (x := x) (y := x + 15 * per V)
-        (hV.1.2.2.1.mono le_rfl (by omega)) (h5.mono c.le (by omega)) (Or.inl le_rfl)
-      subst this
-      exact hV.1.2.2.2 (h5 _ (by omega) (by omega))
-
-/-- The last common line of two chains, or none. -/
-theorem common (Q : ℤ) (hQ : ∀ s, Ch X z s → s.a ≤ Q) :
-    (∀ s, Ch X z s → Ch X z' s → False) ∨ ∃ s, Ch X z s ∧ Ch X z' s ∧ ∀ s', Ch X z s' → Ch X z' s' → s'.a ≤ s.a := by
-  by_cases h : ∃ s, Ch X z s ∧ Ch X z' s
-  · right
-    obtain ⟨m, ⟨s, h1, h2, h3⟩, hm⟩ := Int.exists_greatest_of_bdd (P := fun m => ∃ s, Ch X z s ∧ Ch X z' s ∧ s.a = m)
-      ⟨Q, fun m hm => by obtain ⟨s, h1, _, h2⟩ := hm; have := hQ s h1; omega⟩ (by obtain ⟨s, h1, h2⟩ := h; exact ⟨_, s, h1, h2, rfl⟩)
-    exact ⟨s, h1, h2, fun s' k1 k2 => by have := hm _ ⟨s', k1, k2, rfl⟩; omega⟩
-  · left; exact fun s h1 h2 => h ⟨s, h1, h2⟩
-
-/-- The case in which both ends treat the last common line in the same way. -/
-theorem Tw.same (R : Rules S n) (T : Tw X (Pi X z) (Pi X z') a l a' l') {δ : ℤ}
-    (d : ∀ s, Go X z r s → s.B = δ) (d' : ∀ s, Go X z' r s → s.B = δ)
-    (n1 : ∀ s, Go X z r s → s.a ≠ a) (n2 : ∀ s, Go X z' r s → s.a ≠ a')
-    (tr : ∀ s, Go X z r s → Nx X (Pi X z') r s.a s.f → Go X z' r s)
-    (tr' : ∀ s, Go X z' r s → Nx X (Pi X z) r s.a s.f → Go X z r s)
-    (mx : ∀ s, Go X z r s → Go X z' r s → False)
-    (e : (∀ s, ¬ Go X z r s) → Rd X z δ) (e' : (∀ s, ¬ Go X z' r s) → Rd X z' δ) : Rd X z δ ∧ Rd X z' δ := by
-  have half : ∀ {z z' : Obj S} {a a' : ℤ} {l l' : ℤ → S.E}, Tw X (Pi X z) (Pi X z') a l a' l' →
-      (∀ s, Go X z r s → s.B = δ) → (∀ s, Go X z r s → s.a ≠ a) → (∀ s, Go X z' r s → s.a ≠ a') →
-      (∀ s, Go X z r s → Nx X (Pi X z') r s.a s.f → Go X z' r s) → (∀ s, Go X z r s → Go X z' r s → False) →
-      ((∀ s, ¬ Go X z' r s) → Rd X z' δ) → ∀ s, Go X z r s → Rd X z δ ∧ Rd X z' δ := by
-    intro z z' a a' l l' T d n1 n2 tr mx e' s h
-    have sa : s.a < a := by have := (T.le R h.1.sg).1; have := n1 s h; omega
-    obtain ⟨b, b1, b2, b3⟩ := T.lg _ _ h.1.sg sa
-    have p := h.1.sg.1.1.pos
-    have hc : Sg X (Pi X z') s.f s.a → False := fun h1 => by
-      refine mx s h (tr s h ⟨h1, h.2.2.1, fun U x h2 h3 => ?_⟩)
-      by_contra hx
-      have pU := h2.1.1.pos
-      have := (sg_two R h2 h1 (by omega) h2.2.2.1).2
-      have := h.2.2.2 _ _ (h2.loc (e := b) (by omega) (fun q hq => (b2 q hq).symm)) h3
-      omega
-    obtain ⟨k1, k2⟩ := T.side R h (n1 s h) hc
-    rw [d s h] at k1
-    exact ⟨k1, e' (fun s' h' => n2 s' h' (k2 _ _ h'.2))⟩
-  by_cases h : ∃ s, Go X z r s
-  · obtain ⟨s, h⟩ := h; exact half T d n1 n2 tr mx e' s h
-  by_cases h' : ∃ s, Go X z' r s
-  · obtain ⟨s, h'⟩ := h'
-    exact (half T.symm d' n2 n1 tr' (fun s h1 h2 => mx s h2 h1) e s h').symm
-  · push_neg at h h'; exact ⟨e h, e' h'⟩
-
-theorem go_nxt (h : Ch X z s) (hs : Go X z s.a s') (R : Rules S n) :
-    Lk (Pi X z) (Pi X (.nd (rvl s'.f))) s ∧ s' = s.nx (Pi X z) s'.a s'.f := by
-  obtain ⟨h1, h2⟩ := hs
-  cases h1 with
-  | ini a f k _ =>
-    have := k.2.2 _ _ h.sg (by have := h.sg.nn; omega)
-    have := h2.2.1; simp only [St.ini] at this; omega
-  | nxt s₁ a f k k1 k2 =>
-    have l1 := k1.2.1
-    have l2 := h2.2.1
-    simp only [St.nx] at l2
-    have : s₁ = s := k.eq R h (by
-      rcases lt_trichotomy s₁.a s.a with c | c | c
-      · have := k1.2.2 _ _ h.sg c; omega
-      · exact c
-      · have := h2.2.2 _ _ k.sg c; simp only [St.nx] at this; omega)
-    subst this; exact ⟨k2, rfl⟩
-
-theorem go_ini (hs : Go X z (-1) s) : bt X (.nd s.f) ≠ bt X (.nd (rvl s.f)) ∧ s = St.ini X s.a s.f := by
-  obtain ⟨h1, h2⟩ := hs
-  cases h1 with
-  | ini a f _ k => exact ⟨k, rfl⟩
-  | nxt s₁ a f k k1 k2 =>
-    have l1 := k1.2.1
-    have := h2.2.2 _ _ k.sg (by have := k.sg.nn; omega)
-    simp only [St.nx] at this; omega
-
-/-- If a chain does not go on after `s`, it ends there. -/
-theorem fi_of (h : Ch X z s) (hn : ∀ s', ¬ Go X z s.a s') : Rd X z (s.v (Pi X z)) :=
-  Or.inl ⟨s, h, fun a f h1 h2 => hn _ ⟨Ch.nxt s a f h h1 h2, h1⟩, rfl⟩
-
-theorem ch_go (R : Rules S n) (h : Ch X z s) : ∃ s', Go X z (-1) s' := by
-  induction h with
-  | ini a f h h1 => exact ⟨_, Ch.ini a f h h1, h⟩
-  | nxt _ _ _ _ _ _ ih => exact ih
-
-theorem both (R : Rules S n) (hX : Cur S X) (hl : Cur S l) (nl : ¬ SL X l) :
-    ∃ v, Rd X (.nd l) v ∧ Rd X (.nd (rvl l)) v := by
-  have nl' : ¬ SL X (rvl l) := fun h => nl h.rvl_right
-  have o := off_nd nl
-  have o' := off_nd nl'
-  have hz : (Obj.nd l).ok := hl.1
-  have hz' : (Obj.nd (rvl l)).ok := hl.1.rvl
-  obtain ⟨a, c, a', c', T⟩ := tw_exists R hX hl nl
-  have b1 : bt X (.nd (shf l c)) = bt X (.nd l) := bt_shf R hX hl nl c
-  have b2 : bt X (.nd (rvl (shf l c))) = bt X (.nd (rvl l)) := by rw [rvl_shf]; exact bt_shf R hX hl.rvl nl' _
-  have b1' : bt X (.nd (shf (rvl l) c')) = bt X (.nd (rvl l)) := bt_shf R hX hl.rvl nl' c'
-  have b2' : bt X (.nd (rvl (shf (rvl l) c'))) = bt X (.nd l) := by rw [rvl_shf, rvl_rvl]; exact bt_shf R hX hl nl _
-  by_cases hb : bt X (.nd l) = bt X (.nd (rvl l))
-  swap
-  · -- `l` is the only signal of both ends
-    have key : ∀ l : ℤ → S.E, Cur S l → ¬ SL X l → bt X (.nd l) ≠ bt X (.nd (rvl l)) → ∀ a c t' a' l', Tw X (Pi X (.nd l)) t' a (shf l c) a' l' →
-        Rd X (.nd l) (bt X (.nd l) + bt X (.nd (rvl l))) := by
-      intro l hl nl hb a c t' a' l' T
-      have nl' : ¬ SL X (rvl l) := fun h => nl h.rvl_right
-      have hz : (Obj.nd l).ok := hl.1
-      have b1 : bt X (.nd (shf l c)) = bt X (.nd l) := bt_shf R hX hl nl c
-      have b2 : bt X (.nd (rvl (shf l c))) = bt X (.nd (rvl l)) := by rw [rvl_shf]; exact bt_shf R hX hl.rvl nl' _
-      have N : Nx X (Pi X (.nd l)) (-1) a (shf l c) := T.nx R (by have := T.sg.nn; omega) (fun U x h1 h2 h3 => by
-        have nU := sg_ne R hX hz (off_nd nl) h1 T.sg h3
-        obtain ⟨_, _, _, _, _, _, h⟩ := lag R hX hl nl h1.1 h1.2.1 (fun h' => nU (h'.trans (SL.shf l c))) h1.2.2.1
-        exact hb h.symm)
-      refine Or.inl ⟨_, Ch.ini a _ N (by rw [b1, b2]; exact hb), T.fi R rfl, ?_⟩
-      unfold St.v; rw [if_pos (T.ps rfl rfl)]; simp only [St.ini, b1, b2]
-    refine ⟨_, key l hl nl hb _ _ _ _ _ T, ?_⟩
-    have := key (rvl l) hl.rvl nl' (by rw [rvl_rvl]; exact fun h => hb h.symm) _ _ _ _ _ T.symm
+theorem Vl.rvl (h : Vl X V v) : Vl X (EB.rvl V) v := by
+  cases h with
+  | ini _ k =>
+    have := Vl.ini (X := X) (EB.rvl V) (fun W a h => k W a (by have := h.rvl; rwa [rvl_rvl] at this))
     rwa [rvl_rvl, add_comm] at this
-  rcases common (X := X) (z := .nd l) (z' := .nd (rvl l)) a (fun s h => (T.le R h.sg).1) with h | ⟨s, h1, h2, h3⟩
-  · -- the chains have no common line
-    have B : ∀ {z : Obj S}, z.ok → Off X z → ∀ s, Go X z (-1) s → s.B = 2 * bt X z := by
-      intro z hz o s hs
-      have g := hs.1.sg
-      have p := g.1.1.pos
-      rw [(go_ini hs).2, ← (front R hX hz o g.1 g.2.1 (by omega) g.2.2.1).2.2.2]; rfl
-    refine ⟨2 * bt X (.nd l), T.same R (r := -1) (B hz o) (fun s hs => by rw [B hz' o' s hs, hb]) (fun s hs e => ?_) (fun s hs e => ?_)
-      (fun s hs hN => ?_) (fun s hs hN => ?_) (fun s k1 k2 => h s k1.1 k2.1) (fun hn => Or.inr ⟨fun s hs => ?_, rfl⟩)
-      (fun hn => Or.inr ⟨fun s hs => ?_, by rw [hb]⟩)⟩
-    · have := (go_ini hs).1
-      rw [(T.le R hs.1.sg).2 e, b1, b2] at this; exact this hb
-    · have := (go_ini hs).1
-      rw [(T.symm.le R hs.1.sg).2 e, b1', b2'] at this; exact this hb.symm
-    · obtain ⟨k1, k2⟩ := go_ini hs
-      have := Ch.ini _ _ hN k1; rw [← k2] at this; exact ⟨this, hN⟩
-    · obtain ⟨k1, k2⟩ := go_ini hs
-      have := Ch.ini _ _ hN k1; rw [← k2] at this; exact ⟨this, hN⟩
-    · obtain ⟨s', h'⟩ := ch_go R hs; exact hn _ h'
-    · obtain ⟨s', h'⟩ := ch_go R hs; exact hn _ h'
-  · by_cases p1 : ps (Pi X (.nd l)) s <;> by_cases p2 : ps (Pi X (.nd (rvl l))) s
-    · refine ⟨s.v (Pi X (.nd l)), ?_⟩
-      have ev : s.v (Pi X (.nd (rvl l))) = s.v (Pi X (.nd l)) := by unfold St.v; rw [if_pos p1, if_pos p2]
-      have en : ∀ a f, s.nx (Pi X (.nd (rvl l))) a f = s.nx (Pi X (.nd l)) a f := fun a f => by unfold St.nx; simp only [if_pos p1, if_pos p2]
-      have el : ∀ t, Lk (Pi X (.nd (rvl l))) t s ↔ Lk (Pi X (.nd l)) t s := fun t => by unfold Lk; simp only [p1, p2]
-      refine T.same R (r := s.a) (fun s' hs => ?_) (fun s' hs => ?_) (fun s' hs e => ?_) (fun s' hs e => ?_)
-        (fun s' hs hN => ?_) (fun s' hs hN => ?_) (fun s' k1 k2 => by have := h3 s' k1.1 k2.1; have := k1.2.2.1; omega)
-        (fi_of h1) (fun hn => by rw [← ev]; exact fi_of h2 hn)
-      · rw [(go_nxt h1 hs R).2]; rfl
-      · rw [(go_nxt h2 hs R).2, ← ev]; rfl
-      · have := (go_nxt h1 hs R).1
-        rw [(T.le R hs.1.sg).2 e, T.bk] at this
-        rcases this with h | h
-        · exact h.1 p1
-        · exact h.1 h2.sg.2.2.1
-      · have := (go_nxt h2 hs R).1
-        rw [(T.symm.le R hs.1.sg).2 e, T.bk'] at this
-        rcases this with h | h
-        · exact h.1 p2
-        · exact h.1 h1.sg.2.2.1
-      · obtain ⟨k1, k2⟩ := go_nxt h1 hs R
-        have := Ch.nxt s _ _ h2 hN ((el _).mpr k1); rw [en, ← k2] at this; exact ⟨this, hN⟩
-      · obtain ⟨k1, k2⟩ := go_nxt h2 hs R
-        have := Ch.nxt s _ _ h1 hN ((el _).mp k1); rw [← en, ← k2] at this; exact ⟨this, hN⟩
-    · exact ⟨_, (T.symm.split R h2 h1 p2 p1).symm⟩
-    · exact ⟨_, T.split R h1 h2 p1 p2⟩
-    · refine ⟨s.v (Pi X (.nd l)), ?_⟩
-      have ev : s.v (Pi X (.nd (rvl l))) = s.v (Pi X (.nd l)) := by unfold St.v; rw [if_neg p1, if_neg p2]
-      have en : ∀ a f, s.nx (Pi X (.nd (rvl l))) a f = s.nx (Pi X (.nd l)) a f := fun a f => by unfold St.nx; simp only [if_neg p1, if_neg p2]
-      have el : ∀ t, Lk (Pi X (.nd (rvl l))) t s ↔ Lk (Pi X (.nd l)) t s := fun t => by unfold Lk; simp only [p1, p2]
-      refine T.same R (r := s.a) (fun s' hs => ?_) (fun s' hs => ?_) (fun s' hs e => ?_) (fun s' hs e => ?_)
-        (fun s' hs hN => ?_) (fun s' hs hN => ?_) (fun s' k1 k2 => by have := h3 s' k1.1 k2.1; have := k1.2.2.1; omega)
-        (fi_of h1) (fun hn => by rw [← ev]; exact fi_of h2 hn)
-      · rw [(go_nxt h1 hs R).2]; rfl
-      · rw [(go_nxt h2 hs R).2, ← ev]; rfl
-      · have := (go_nxt h1 hs R).1
-        rw [(T.le R hs.1.sg).2 e, T.bk] at this
-        rcases this with h | h
-        · exact p2 h.2
-        · exact p1 h.2
-      · have := (go_nxt h2 hs R).1
-        rw [(T.symm.le R hs.1.sg).2 e, T.bk'] at this
-        rcases this with h | h
-        · exact p1 h.2
-        · exact p2 h.2
-      · obtain ⟨k1, k2⟩ := go_nxt h1 hs R
-        have := Ch.nxt s _ _ h2 hN ((el _).mpr k1); rw [en, ← k2] at this; exact ⟨this, hN⟩
-      · obtain ⟨k1, k2⟩ := go_nxt h2 hs R
-        have := Ch.nxt s _ _ h1 hN ((el _).mp k1); rw [← en, ← k2] at this; exact ⟨this, hN⟩
+  | nx _ W a _ k m h => exact Vl.nx _ W a v k.rvl (fun W' a' h' => m W' a' (by have := h'.rvl; rwa [rvl_rvl] at this)) h
+
+theorem vl_exists (R : Rules S n) (hX : Cur S X) (hV : Cur S V) (nV : ¬ SL X V) : ∃ v, Vl X V v := by
+  have key : ∀ m : ℕ, ∀ V b, Cur S V → ¬ SL X V → Fr X (Pi X (.nd V)) V b → b.toNat = m → ∃ v, Vl X V v := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | _ m ih =>
+    intro V b hV nV F hm
+    rcases last_of (P := Pb X V) (Q := b) (fun U a h => (F.pb R hX hV nV h.1).le) with h | ⟨U, a, h1, h2⟩
+    · exact ⟨_, Vl.ini V h⟩
+    · have lt := F.pb R hX hV nV h1.1
+      have sU := h1.1.1
+      have F1 := fr_of R hX (z := .nd V) hV.1 (off_nd nV) sU
+      have F2 := fr_of R hX (z := .nd U) sU.1.1 (off_nd sU.2.1) F1.self.1
+      obtain ⟨v, hv⟩ := ih a.toNat (by have := sU.nn; omega) U a sU.1 sU.2.1 F2 rfl
+      exact ⟨v, Vl.nx V U a v h1 h2 hv⟩
+  obtain ⟨c, b, h, F⟩ := own_end R hX hV nV
+  have n1 : ¬ SL X (EB.shf V c) := fun h => nV (h.trans (SL.shf V c).symm)
+  have F' := fr_of R hX (z := .nd (EB.shf V c)) (hV.1.shf c) (off_nd n1) F.self.1
+  obtain ⟨v, hv⟩ := key _ _ b (hV.shf c) n1 F' rfl
+  exact ⟨v, (Vl.shf R hX hV nV c).mp hv⟩
+
+theorem rd_exists (R : Rules S n) (hX : Cur S X) (hz : z.ck) (o : Off X z) : ∃ v, Rd X z v := by
+  obtain ⟨Q, hQ⟩ := sg_bd R hX hz o
+  rcases last_of (P := Ps X (Pi X z)) (Q := Q) (fun U a h => hQ U a h.1) with h | ⟨U, a, h1, h2⟩
+  · exact ⟨_, Or.inr ⟨h, rfl⟩⟩
+  · obtain ⟨v, hv⟩ := vl_exists R hX h1.1.1 h1.1.2.1
+    exact ⟨v, Or.inl ⟨U, a, h1, fun W b hw lt => (not_lt_of_ge (h2 W b hw) lt).elim, hv⟩⟩
+
+/-- The reading of an end of `V` is the value of `V`. -/
+theorem rd_end (R : Rules S n) (hX : Cur S X) (hV : Cur S V) (nV : ¬ SL X V) : Rd X (.nd V) v ↔ Vl X V v := by
+  obtain ⟨c, b, h, F⟩ := own_end R hX hV nV
+  have ps : Ps X (Pi X (.nd V)) (EB.shf V c) b := by have := F.self; rwa [pi_shf R hX hV nV] at this
+  have mk : ∀ {v}, Vl X V v → Rd X (.nd V) v := fun hv => Or.inl ⟨_, b, ps, fun U a hU lt =>
+    (not_lt_of_ge (F.le U a (by rw [pi_shf R hX hV nV]; exact hU.1)).1 lt).elim, (Vl.shf R hX hV nV c).mpr hv⟩
+  refine ⟨fun hv => ?_, mk⟩
+  obtain ⟨v', hv'⟩ := vl_exists R hX hV nV
+  rw [hv.uniq R (mk hv')]; exact hv'
+
+theorem both (R : Rules S n) (hX : Cur S X) (hl : Cur S l) (nl : ¬ SL X l) : ∃ v, Rd X (.nd l) v ∧ Rd X (.nd (rvl l)) v := by
+  obtain ⟨v, hv⟩ := vl_exists R hX hl nl
+  exact ⟨v, (rd_end R hX hl nl).mpr hv, (rd_end R hX hl.rvl (nl_rvl nl)).mpr hv.rvl⟩
+
+/-! The value comes from the two ends of one signal. -/
+theorem Vl.src (R : Rules S n) (hX : Cur S X) (h : Vl X V v) (hV : Cur S V) (nV : ¬ SL X V) :
+    ∃ W, v = bt X (.nd W) + bt X (.nd (EB.rvl W)) ∧ (W = V ∨ ∃ a, Cs X V W a) := by
+  induction h with
+  | ini V _ => exact ⟨V, rfl, Or.inl rfl⟩
+  | nx V U a v k _ _ ih =>
+    have sU := k.1.1
+    obtain ⟨W, e, h⟩ := ih sU.1 sU.2.1
+    refine ⟨W, e, Or.inr ?_⟩
+    rcases h with rfl | ⟨b, h⟩
+    · exact ⟨a, k.1⟩
+    · have F := fr_of R hX (z := .nd V) hV.1 (off_nd nV) sU
+      have F' := fr_of R hX (z := .nd (EB.rvl V)) hV.1.rvl (off_nd (nl_rvl nV)) k.1.2
+      have lt := F.pb R hX sU.1 sU.2.1 h
+      exact ⟨b, (F.sg W b lt.le).mp h.1, (F'.sg W b lt.le).mp h.1⟩
+
+theorem rd_ini (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (h : Rd X z v) :
+    v = 2 * bt X z ∨ ∃ W a, Sg X (Pi X z) W a ∧ bt X (.nd W) = bt X z ∧ v = bt X z + bt X (.nd (rvl W)) := by
+  rcases h with ⟨U, a, h1, _, h2⟩ | ⟨_, rfl⟩
+  · obtain ⟨W, e, h3⟩ := h2.src R hX h1.1.1 h1.1.2.1
+    have hW : ∃ b, Sg X (Pi X z) W b := by
+      rcases h3 with rfl | ⟨b, h3⟩
+      · exact ⟨a, h1.1⟩
+      · have F := fr_of R hX hz o h1.1
+        exact ⟨b, (F.sg W b (F.pb R hX h1.1.1 h1.1.2.1 h3).le).mp h3.1⟩
+    obtain ⟨b, hW⟩ := hW
+    have p := hW.1.1.pos
+    have e1 := (front R hX hz o hW.1 hW.2.1 (by omega) hW.2.2.1).2.2.2
+    exact Or.inr ⟨W, b, hW, e1, by rw [e, e1]⟩
+  · exact Or.inl rfl
+
+/-! Later signals inherit the value. -/
+theorem inh (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) {T : ℤ → S.E} (hv : Vl X T v) (Good : (ℤ → S.E) → ℤ → Prop)
+    (H : ∀ V b, Sg X (Pi X z) V b → s < b → Good V b → Pb X V T s ∧ ∀ U c, Pb X V U c → s < c → Good U c) :
+    ∀ V b, Sg X (Pi X z) V b → s < b → Good V b → Vl X V v := by
+  have key : ∀ m : ℕ, ∀ V b, b.toNat = m → Sg X (Pi X z) V b → s < b → Good V b → Vl X V v := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | _ m ih =>
+    intro V b hm hV hb hG
+    obtain ⟨h1, h2⟩ := H V b hV hb hG
+    have F := fr_of R hX hz o hV
+    rcases last_of (P := Pb X V) (Q := b) (fun U a h => (F.pb R hX hV.1 hV.2.1 h.1).le) with h | ⟨U, c, h3, h4⟩
+    · exact (h T s h1).elim
+    · have lt := F.pb R hX hV.1 hV.2.1 h3.1
+      refine Vl.nx V U c v h3 h4 ?_
+      rcases lt_or_eq_of_le (h4 T s h1) with e | e
+      · exact ih c.toNat (by have := h3.1.1.nn; omega) U c rfl ((F.sg U c lt.le).mp h3.1.1) e (h2 U c h3 e)
+      · subst e; rw [sg_eq R h3.1.1 h1.1.1]; exact hv
+  exact fun V b => key _ V b rfl
+
+theorem inh_rd (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) {T : ℤ → S.E} (hv : Vl X T v) (hp : Ps X (Pi X z) T s)
+    (Good : (ℤ → S.E) → ℤ → Prop) (H0 : ∀ V b, Ps X (Pi X z) V b → s < b → Good V b)
+    (H : ∀ V b, Sg X (Pi X z) V b → s < b → Good V b → Pb X V T s ∧ ∀ U c, Pb X V U c → s < c → Good U c) : Rd X z v := by
+  exact Or.inl ⟨T, s, hp, fun V b hV hb =>
+    inh R hX hz o hv Good H V b hV.1 hb (H0 V b hV hb), hv⟩
+
+theorem Rd.last (R : Rules S n) (hX : Cur S X) (hz : z.ck) (o : Off X z) (h : Rd X z v) :
+    (∃ U a, Ps X (Pi X z) U a ∧ (∀ W b, Ps X (Pi X z) W b → b ≤ a) ∧ Vl X U v) ∨
+      ((∀ U a, ¬ Ps X (Pi X z) U a) ∧ v = 2 * bt X z) := by
+  obtain ⟨Q, hQ⟩ := sg_bd R hX hz o
+  rcases h with ⟨U, a, p, m, k⟩ | h
+  · rcases last_of (P := Ps X (Pi X z)) (Q := Q) (fun W b h => hQ W b h.1) with no | ⟨W, b, w, l⟩
+    · exact (no _ _ p).elim
+    refine Or.inl ⟨W, b, w, l, ?_⟩
+    rcases lt_or_eq_of_le (l _ _ p) with e | e
+    · exact m W b w e
+    · subst e; rw [sg_eq R w.1 p.1]; exact k
+  · exact Or.inr h
 
 end EB

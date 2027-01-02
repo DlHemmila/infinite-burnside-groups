@@ -6,7 +6,7 @@ variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
 
 /-- `f` carries a signal on `t` that starts at the place `a`. -/
 def Sg (X : ℤ → S.E) (t : ℤ → Option S.E) (f : ℤ → S.E) (a : ℤ) : Prop :=
-  Cur S f ∧ ¬ SL X f ∧ On t f a (a + 34 * per f) ∧ t (a - 1) ≠ some (f (a - 1))
+  Cur S f ∧ ¬ SL X f ∧ On t f a (a + 27 * per f) ∧ t (a - 1) ≠ some (f (a - 1))
 
 variable {X : ℤ → S.E} {t t' : ℤ → Option S.E} {f f' : ℤ → S.E} {a a' e : ℤ} {z z' : Obj S}
 
@@ -19,7 +19,7 @@ theorem sg_two (R : Rules S n) (h : Sg X t f a) (h' : Sg X t f' a') (hl : a < a'
   by_contra hc
   have pf := h.1.1.pos
   have pf' := h'.1.1.pos
-  have : f = f' := on_eq R h.1 h'.1 (x := a') (y := min e (a' + 34 * per f')) (he.mono (by omega) (by omega))
+  have : f = f' := on_eq R h.1 h'.1 (x := a') (y := min e (a' + 27 * per f')) (he.mono (by omega) (by omega))
     (h'.2.2.1.mono le_rfl (by omega)) (by omega)
   subst this
   exact h'.2.2.2 (he _ (by omega) (by omega))
@@ -27,11 +27,11 @@ theorem sg_two (R : Rules S n) (h : Sg X t f a) (h' : Sg X t f' a') (hl : a < a'
 theorem sg_eq (R : Rules S n) (h : Sg X t f a) (h' : Sg X t f' a) : f = f' := by
   have pf := h.1.1.pos
   have pf' := h'.1.1.pos
-  exact on_eq R h.1 h'.1 (x := a) (y := min (a + 34 * per f) (a + 34 * per f')) (h.2.2.1.mono le_rfl (by omega))
+  exact on_eq R h.1 h'.1 (x := a) (y := min (a + 27 * per f) (a + 27 * per f')) (h.2.2.1.mono le_rfl (by omega))
     (h'.2.2.1.mono le_rfl (by omega)) (by omega)
 
 /-- Signals depend only on the part that has been read. -/
-theorem Sg.loc (h : Sg X t f a) (he : a + 34 * per f ≤ e) (ht : ∀ q < e, t' q = t q) : Sg X t' f a := by
+theorem Sg.loc (h : Sg X t f a) (he : a + 27 * per f ≤ e) (ht : ∀ q < e, t' q = t q) : Sg X t' f a := by
   have := h.1.1.pos
   exact ⟨h.1, h.2.1, fun q hq hq' => by rw [ht q (by omega)]; exact h.2.2.1 q hq hq', by rw [ht _ (by omega)]; exact h.2.2.2⟩
 
@@ -89,6 +89,21 @@ theorem front (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (hf : Cur
   · rw [Pi_nn (by omega), cc.1, k1.2 _ (by omega)]; congr 2; ring
   · exact cl.bt R hX.1 hz o hk (off_nd hne) cc (by omega) (Or.inl (by have := ray R hX hz o hf hne hb; omega))
 
+/-- The two rays of `X` do not both contain an arc of the common end. -/
+theorem no_arc (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (hf : Lin S f) (h0 : 0 ≤ a)
+    (h : On (Pi X z) f a (a + 7 * per f)) (c1 : cw X z + (a + 7 * per f) ≤ Lv X z) (c2 : cw (rvl X) z + (a + 7 * per f) ≤ Lv (rvl X) z) : False := by
+  have l1 := Lv_spec R hX.1 hz o
+  have l2 := Lv_spec R hX.1.rvl hz o.rvl
+  have e1 : ∀ q, a ≤ q → q < a + 7 * per f → f q = X (q + cw X z) := fun q h1 h2 => by
+    have e := h q h1 h2
+    rw [Pi_nn (by omega), l1.1 _ (by omega)] at e
+    rw [← Option.some.inj e]; congr 1; ring
+  have e2 : ∀ q, a ≤ q → q < a + 7 * per f → f q = rvl X (q + cw (rvl X) z) := fun q h1 h2 => by
+    have e := h q h1 h2
+    rw [← Pi_rvl R hX.1 hz o, Pi_nn (by omega), l2.1 _ (by omega)] at e
+    rw [← Option.some.inj e]; congr 1; ring
+  exact R.norev' hf hX.1 rfl e1 e2
+
 /-- With an arc only: the two ends of `X` cannot both go on to its end, so the position is the same. -/
 theorem front7 (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (hf : Cur S f) (hne : ¬ SL X f)
     (h : On (Pi X z) f a (a + 7 * per f)) : bt X (.nd f) = bt X z := by
@@ -109,19 +124,7 @@ theorem front7 (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (hf : Cu
   refine cl.bt R hX.1 hz o hk (off_nd hne) cc (by omega) ?_
   by_contra hc
   push_neg at hc
-  -- the arc would lie on `X` in both directions
-  have C := cw_spec R hX.1 hz o
-  have l1 := Lv_spec R hX.1 hz o
-  have l2 := Lv_spec R hX.1.rvl hz o.rvl
-  have e1 : ∀ q, a ≤ q → q < y → f q = X (q + cw X z) := fun q h1 h2 => by
-    have e := h q h1 h2
-    rw [Pi_nn (by omega), l1.1 _ (by omega)] at e
-    rw [← Option.some.inj e]; congr 1; ring
-  have e2 : ∀ q, a ≤ q → q < y → f q = rvl X (q + cw (rvl X) z) := fun q h1 h2 => by
-    have e := h q h1 h2
-    rw [← Pi_rvl R hX.1 hz o, Pi_nn (by omega), l2.1 _ (by omega)] at e
-    rw [← Option.some.inj e]; congr 1; ring
-  exact R.norev' hf.1 hX.1 hy e1 e2
+  exact no_arc R hX hz o hf.1 h0 h (by omega) (by omega)
 
 /-- Two signals of `z` lie on different lines. -/
 theorem sg_ne (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (h : Sg X (Pi X z) f a) (h' : Sg X (Pi X z) f' a')
@@ -147,10 +150,10 @@ theorem sg_ne (R : Rules S n) (hX : Cur S X) (hz : z.ok) (o : Off X z) (h : Sg X
   rw [Pi_nn (by omega), show cw X z + (a' - 1) = cw X z + a' - 1 by ring]
   unfold pth; rw [this]; simp only [shf_apply]; congr 2; ring
 
-/-- The common ends of the two ends of `V` agree for a while, if there is a signal on them. -/
+/-- The common ends of the two ends of `V` agree for a while, if there is a signal `U` on them: for at least 8 of its 27 laps, and for 15 if `V` has no larger period. -/
 theorem lag (R : Rules S n) (hX : Cur S X) {V U : ℤ → S.E} (hV : Cur S V) (nV : ¬ SL X V) (hU : Cur S U) (nU : ¬ SL X U)
-    (hne : ¬ SL U V) (h : On (Pi X (.nd V)) U a (a + 34 * per U)) :
-    ∃ b, a + 15 * per U ≤ b ∧ Cl X (.nd V) (.nd (rvl V)) b ∧ (∀ q < b, Pi X (.nd (rvl V)) q = Pi X (.nd V) q) ∧
+    (hne : ¬ SL U V) (h : On (Pi X (.nd V)) U a (a + 27 * per U)) :
+    ∃ b, a + 8 * per U ≤ b ∧ (per V ≤ per U → a + 15 * per U ≤ b) ∧ Cl X (.nd V) (.nd (rvl V)) b ∧ (∀ q < b, Pi X (.nd (rvl V)) q = Pi X (.nd V) q) ∧
       Pi X (.nd (rvl V)) b ≠ Pi X (.nd V) b ∧
       (∀ W x y, Cur S W → ¬ SL W V → b ≤ x → On (Pi X (.nd V)) W (x + 1 - 4 * per W) y → y ≤ x + 19 * per W ∧ (per V ≤ per W → y ≤ x + 12 * per W)) ∧
       bt X (.nd (rvl V)) = bt X (.nd V) := by
@@ -171,17 +174,21 @@ theorem lag (R : Rules S n) (hX : Cur S X) {V U : ℤ → S.E} (hV : Cur S V) (n
       On (pth (rvl X) (.nd V)) (shf W (-w')) (w' + x) (w' + y) := fun W x y hxy h =>
     ⟨h.pth hxy, On.pth (X := rvl X) (by rw [Pi_rvl R hX.1 hz o]; exact h) hxy⟩
   have ns : ∀ W c, ¬ SL W V → ¬ SL (shf W c) V := fun W c h h' => h ((SL.shf W c).trans h')
-  have g1 : w + a + 15 * per U ≤ b₁ := by
-    by_contra hc
-    have := (after_s R (u := .nd (rvl X)) hX.1.rvl hV (hU.shf (-w)) oX (ns _ _ hne) d1 (y := w + (a + 15 * per U) - 1) (by omega)
-      ((pr U a _ (by omega) h).1.mono (by rw [per_shf]; omega) le_rfl)).1
-    rw [per_shf] at this; omega
-  have g2 : w' + a + 15 * per U ≤ b₂ := by
-    by_contra hc
-    have := (after_s R (u := .nd (rvl (rvl X))) hX.1.rvl.rvl hV (hU.shf (-w')) oX' (ns _ _ hne) d2 (y := w' + (a + 15 * per U) - 1) (by omega)
-      ((pr U a _ (by omega) h).2.mono (by rw [per_shf]; omega) le_rfl)).1
-    rw [per_shf] at this; omega
-  have hb : On (Pi X (.nd V)) U a (a + 15 * per U) := h.mono le_rfl (by omega)
+  -- the separation seen from one end of `X`
+  have far : ∀ {u : Obj S} {v b' : ℤ}, u.ok → Off V u → Dif (T u (.nd V)) (T u (.nd (rvl V))) b' →
+      On (T u (.nd V)) (shf U (-v)) (v + a) (v + (a + 27 * per U)) → v + a + 8 * per U ≤ b' ∧ (per V ≤ per U → v + a + 15 * per U ≤ b') := by
+    intro u v b' hu ou d h
+    constructor
+    · by_contra hc
+      have := (after_s R hu hV (hU.shf (-v)) ou (ns _ _ hne) d (y := v + a + 8 * per U - 1) (by omega) (h.mono (by rw [per_shf]; omega) le_rfl)).1
+      rw [per_shf] at this; omega
+    · intro hp
+      by_contra hc
+      have := (after_s R hu hV (hU.shf (-v)) ou (ns _ _ hne) d (y := v + a + 15 * per U - 1) (by omega) (h.mono (by rw [per_shf]; omega) le_rfl)).2
+        (by rw [per_shf]; exact hp)
+      rw [per_shf] at this; omega
+  have g1 := far (u := .nd (rvl X)) hX.1.rvl oX d1 (pr U a _ (by omega) h).1
+  have g2 := far (u := .nd (rvl (rvl X))) hX.1.rvl.rvl oX' d2 (pr U a _ (by omega) h).2
   have hb7 : On (Pi X (.nd V)) U a (a + 7 * per U) := h.mono le_rfl (by omega)
   set m := min (b₁ - w) (b₂ - w') with hm
   have cl : Cl X (.nd V) (.nd (rvl V)) m := ⟨fun q hq => (d1.1 q (by omega)).symm, fun q hq => (d2.1 q (by omega)).symm⟩
@@ -204,7 +211,7 @@ theorem lag (R : Rules S n) (hX : Cur S X) {V U : ℤ → S.E} (hV : Cur S V) (n
       refine n2 ?_
       rw [Pi_nn (by omega), Pi_nn (by omega), c1]
       exact (d1.1 _ (by omega)).symm
-  refine ⟨m, by omega, cl, pi, by rw [show m = b₁ - w by omega]; exact n1, fun W x y hW hWV hx hon => ?_, ?_⟩
+  refine ⟨m, by omega, fun hp => by have := g1.2 hp; have := g2.2 hp; omega, cl, pi, by rw [show m = b₁ - w by omega]; exact n1, fun W x y hW hWV hx hon => ?_, ?_⟩
   · have pW := hW.1.pos
     by_cases hxy : x < y
     · have h1 := (pr W (x + 1 - 4 * per W) y (by omega) hon).1
@@ -213,7 +220,9 @@ theorem lag (R : Rules S n) (hX : Cur S X) {V U : ℤ → S.E} (hV : Cur S V) (n
       rw [per_shf] at e1
       exact ⟨by have := e1.1; omega, fun hp => by have := e1.2 hp; omega⟩
     · exact ⟨by omega, fun _ => by omega⟩
-  · exact cl.bt R hX.1 hz o hz' o' ⟨c1, c2⟩ (by omega) (Or.inl (by have := ray R hX hz o hU nU hb; omega))
+  · have back : On (Pi X (.nd (rvl V))) U a (a + 7 * per U) := fun q l u => by
+      rw [pi q (by omega)]; exact hb7 q l u
+    exact (front7 R hX hz' o' hU nU back).symm.trans (front7 R hX hz o hU nU hb7)
 
 /-- Points and ends of current lines. -/
 def Obj.ck : Obj S → Prop

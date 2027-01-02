@@ -4,7 +4,8 @@ import InfiniteBurnside.Even.Circ
 namespace EB
 namespace Rot
 open Relation
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
 
 theorem pow_D {f u : G} (h : f * u⁻¹ ∈ R.D) (k : ℕ) : f ^ k * (u ^ k)⁻¹ ∈ R.D := by
   induction k with
@@ -16,13 +17,14 @@ theorem pow_D {f u : G} (h : f * u⁻¹ ∈ R.D) (k : ℕ) : f ^ k * (u ^ k)⁻�
     rw [e]; exact h1
 
 /-- Close points are close on every circle. -/
-theorem cd_close {X y y' : O} (hX : R.L X) (hy : ¬ R.L y) (hy' : ¬ R.L y') (h : ∀ Z, R.L Z → R.d Z y y' ≤ 40) :
-    R.cd X y y' ≤ 40 := by
-  have hN := R.hN
+theorem cd_close {X y y' : O} (hX : R.L X) (hy : ¬ R.L y) (hy' : ¬ R.L y') (h : ∀ Z, R.L Z → R.d Z y y' ≤ err) :
+    R.cd X y y' ≤ err := by
+  have hN := R.two_strong_lt
+  have := cfg.separation
   obtain ⟨δ, h1, h2, _⟩ := R.exists_tight X y
   have n1 : R.Nq X y := R.nq_pt hX hy
   have n2 : R.Nq X y' := R.nq_pt hX hy'
-  have h3 : ∀ Z, R.L Z → R.d Z (δ • y) (δ • y') ≤ 40 := fun Z hZ => by
+  have h3 : ∀ Z, R.L Z → R.d Z (δ • y) (δ • y') ≤ err := fun Z hZ => by
     have hZ' := R.L_smul δ⁻¹ Z hZ
     have := R.d_smul δ hZ' (a := y) (b := y') (fun h => hy (h ▸ hZ')) (fun h => hy' (h ▸ hZ'))
     rw [smul_inv_smul] at this; rw [this]; exact h _ hZ'
@@ -40,15 +42,18 @@ theorem cd_close {X y y' : O} (hX : R.L X) (hy : ¬ R.L y) (hy' : ¬ R.L y') (h 
   exact (cn_abs _ _).trans (h3 X hX)
 
 /-- `U` lies on the side of `y`, seen from `V`. -/
-def Sd (y y' U V : O) : Prop := R.cd V U y ≤ 40 ∧ R.cd U V y' ≤ 40
+def Sd (y y' U V : O) : Prop := R.cd V U y ≤ err ∧ R.cd U V y' ≤ err
 
+/-- Both distances exceed twice the weak trigger. This does not follow
+from exceeding the strong trigger in the quarter-lap configuration. -/
 theorem sd_dich {y y' U V : O} (hU : R.L U) (hV : R.L V) (h : R.Nq U V) (uy : R.Nq U y) (uy' : R.Nq U y') (vy : R.Nq V y) (vy' : R.Nq V y')
-    (u : 155 ≤ R.cd U y y') (v : 155 ≤ R.cd V y y') : R.Sd y y' U V ∨ R.Sd y y' V U := by
+    (u : 2 * θ + 1 ≤ R.cd U y y') (v : 2 * θ + 1 ≤ R.cd V y y') : R.Sd y y' U V ∨ R.Sd y y' V U := by
+  have := cfg.weak
   have t1 := R.cd_tri V y U y'
   have t2 := R.cd_tri U y V y'
   rw [R.cd_comm V y U] at t1
   rw [R.cd_comm U y V] at t2
-  by_cases c : 62 < R.cd V U y
+  by_cases c : θ < R.cd V U y
   · right
     have w1 := R.cd_w hV hU h.symm vy uy c
     have w2 := R.cd_w hU hV h uy' vy' (by omega)
@@ -58,21 +63,22 @@ theorem sd_dich {y y' U V : O} (hU : R.L U) (hV : R.L V) (h : R.Nq U V) (uy : R.
     have w2 := R.cd_w hU hV h uy vy (by omega)
     exact ⟨w2, w1⟩
 
-theorem sd_trans {y y' U V W : O} (hU : R.L U) (hV : R.L V) (hW : R.L W) (h1 : R.Nq U V) (h2 : R.Nq V W)
-    (uy : R.Nq U y) (uy' : R.Nq U y') (wy : R.Nq W y) (wy' : R.Nq W y')
-    (u : 155 ≤ R.cd U y y') (v : 155 ≤ R.cd V y y') (w : 155 ≤ R.cd W y y') (a : R.Sd y y' U V) (b : R.Sd y y' V W) :
-    R.Nq U W ∧ R.Sd y y' U W := by
+private theorem sd_gap {y y' U V W : O} (a : R.Sd y y' U V) (b : R.Sd y y' V W) :
+    R.cd V y y' ≤ R.cd V U W + 2 * err := by
   have t1 := R.cd_tri V y U y'
   have t2 := R.cd_tri V U W y'
   rw [R.cd_comm V y U] at t1
   have a1 := a.1; have b2 := b.2
-  have n : R.Nq U W := by
-    intro δ hδ h3
-    have e : R.cd V U W = 0 := by
-      rw [← h3, R.cd_left hV h2 hδ]; unfold cd; rw [sub_self]; exact cn_zero.mpr (dvd_zero _)
-    omega
+  omega
+
+/-- Put the vertex with the stronger bound in the middle of the cycle. -/
+private theorem sd_no_cycle {y y' U V W : O} (hU : R.L U) (hV : R.L V)
+    (h1 : R.Nq U V) (h2 : R.Nq V W) (n : R.Nq U W)
+    (u : 2 * θ + 1 ≤ R.cd U y y') (v : θ + 1 + 2 * err ≤ R.cd V y y')
+    (a : R.Sd y y' U V) (b : R.Sd y y' V W) (c : R.Sd y y' W U) : False := by
+  have := cfg.cycle
+  have gap := R.sd_gap a b
   have w1 := R.cd_w hV hU h1.symm h2 n (by omega)
-  refine ⟨n, (R.sd_dich hU hW n uy uy' wy wy' u w).resolve_right (fun c => ?_)⟩
   have t3 := R.cd_tri U W V y'
   rw [R.cd_comm U W V] at t3
   have t4 := R.cd_tri U y W y'
@@ -80,21 +86,43 @@ theorem sd_trans {y y' U V W : O} (hU : R.L U) (hV : R.L V) (hW : R.L W) (h1 : R
   have a2 := a.2; have c1 := c.1
   omega
 
+theorem sd_trans {y y' U V W : O} (hU : R.L U) (hV : R.L V) (hW : R.L W) (h1 : R.Nq U V) (h2 : R.Nq V W)
+    (uy : R.Nq U y) (uy' : R.Nq U y') (wy : R.Nq W y) (wy' : R.Nq W y')
+    (u : 2 * θ + 1 ≤ R.cd U y y') (v : 2 * θ + 1 ≤ R.cd V y y') (w : 2 * θ + 1 ≤ R.cd W y y')
+    (strong : θ + 1 + 2 * err ≤ R.cd U y y' ∨ θ + 1 + 2 * err ≤ R.cd V y y' ∨ θ + 1 + 2 * err ≤ R.cd W y y')
+    (a : R.Sd y y' U V) (b : R.Sd y y' V W) : R.Nq U W ∧ R.Sd y y' U W := by
+  have := cfg.weak
+  have n : R.Nq U W := by
+    intro δ hδ h3
+    have e : R.cd V U W = 0 := by
+      rw [← h3, R.cd_left hV h2 hδ]; unfold cd; rw [sub_self]; exact cn_zero.mpr (dvd_zero _)
+    have := R.sd_gap a b
+    omega
+  refine ⟨n, (R.sd_dich hU hW n uy uy' wy wy' u w).resolve_right (fun c => ?_)⟩
+  rcases strong with hu | hv | hw
+  · exact R.sd_no_cycle hW hU n.symm h1 h2.symm w hu c a b
+  · exact R.sd_no_cycle hU hV h1 h2 n u hv a b c
+  · exact R.sd_no_cycle hV hW h2 n.symm h1.symm v hw b c a
+
 /-- A long line between two small orbits of `f` is preserved by `f`. -/
 theorem circle_fix {X y y' : O} {f : G} (hX : R.L X) {m : ℕ} (hm : 0 < m) (hf : f ^ m = 1)
     (ny : ∀ k : ℕ, R.Nq (f ^ k • X) y) (ny' : ∀ k : ℕ, R.Nq (f ^ k • X) y')
-    (ha : ∀ k : ℕ, 155 ≤ R.cd (f ^ k • X) y y') (hb : ∀ k : ℕ, R.cd (f ^ k • X) y (f • y) ≤ 40) : ∃ δ ∈ R.D, (δ * f) • X = X := by
+    (base : N - err ≤ R.cd X y y')
+    (ha : ∀ k : ℕ, 2 * θ + 1 ≤ R.cd (f ^ k • X) y y') (hb : ∀ k : ℕ, R.cd (f ^ k • X) y (f • y) ≤ err) : ∃ δ ∈ R.D, (δ * f) • X = X := by
   by_contra hc
   push_neg at hc
   have n1 : R.Nq X (f • X) := fun δ hδ h => hc δ hδ (by rw [mul_smul]; exact h)
   have nk : ∀ k : ℕ, R.Nq (f ^ k • X) (f ^ (k + 1) • X) := fun k => by
     have := Nq.smul R n1 (f ^ k); rwa [← mul_smul, ← pow_succ] at this
   have hL : ∀ k : ℕ, R.L (f ^ k • X) := fun k => R.L_smul _ _ hX
-  have bad : ∀ {U}, 155 ≤ R.cd U y y' → ¬ (R.cd U U y ≤ 40 ∧ R.cd U U y' ≤ 40) := fun {U} h h1 => by
+  have := cfg.cycle
+  have bad : ∀ {U}, 2 * θ + 1 ≤ R.cd U y y' → ¬ (R.cd U U y ≤ err ∧ R.cd U U y' ≤ err) := fun {U} h h1 => by
     have := R.cd_tri U y U y'; rw [R.cd_comm U y U] at this; omega
   have z1 : R.Nq X y := by simpa using ny 0
   have z2 : R.Nq X y' := by simpa using ny' 0
-  have z3 : 155 ≤ R.cd X y y' := by simpa using ha 0
+  have hN := R.lifts_lt
+  have strong : θ + 1 + 2 * err ≤ R.cd X y y' := by omega
+  have z3 : 2 * θ + 1 ≤ R.cd X y y' := by omega
   -- the relation is preserved by `f`
   have eqv : ∀ {k l : ℕ}, R.Nq (f ^ k • X) (f ^ l • X) → R.Nq (f ^ (k + 1) • X) (f ^ (l + 1) • X) →
       R.Sd y y' (f ^ k • X) (f ^ l • X) → R.Sd y y' (f ^ (k + 1) • X) (f ^ (l + 1) • X) := by
@@ -117,7 +145,7 @@ theorem circle_fix {X y y' : O} {f : G} (hX : R.L X) {m : ℕ} (hm : 0 < m) (hf 
       intro k
       induction k with
       | zero => exact ⟨by simpa using n1, by simpa using h⟩
-      | succ k ih => exact R.sd_trans hX (hL _) (hL _) ih.1 (nk _) z1 z2 (ny _) (ny' _) z3 (ha _) (ha _) ih.2 (s1 _)
+      | succ k ih => exact R.sd_trans hX (hL _) (hL _) ih.1 (nk _) z1 z2 (ny _) (ny' _) z3 (ha _) (ha _) (Or.inl strong) ih.2 (s1 _)
     have := (s2 (m - 1)).2
     rw [Nat.sub_add_cancel hm, hf, one_smul] at this
     exact bad z3 this
@@ -130,7 +158,7 @@ theorem circle_fix {X y y' : O} {f : G} (hX : R.L X) {m : ℕ} (hm : 0 < m) (hf 
       intro k
       induction k with
       | zero => exact ⟨by simpa using n1.symm, by simpa using h⟩
-      | succ k ih => exact R.sd_trans (hL _) (hL _) hX (nk _).symm ih.1 (ny _) (ny' _) z1 z2 (ha _) (ha _) z3 (s1 _) ih.2
+      | succ k ih => exact R.sd_trans (hL _) (hL _) hX (nk _).symm ih.1 (ny _) (ny' _) z1 z2 (ha _) (ha _) z3 (Or.inr (Or.inr strong)) (s1 _) ih.2
     have := (s2 (m - 1)).2
     rw [Nat.sub_add_cancel hm, hf, one_smul] at this
     exact bad z3 this
@@ -150,15 +178,16 @@ theorem d_inv (g : G) {X a b : O} (hX : R.L X) (ha : g • a ≠ X) (hb : g • 
   rwa [smul_inv_smul] at this
 
 /-! The lines that are almost half a turn long -/
-def La (a b : O) : Set O := {Z | R.L Z ∧ Z ≠ a ∧ Z ≠ b ∧ N - 40 ≤ R.d Z a b}
+def La (a b : O) : Set O := {Z | R.L Z ∧ Z ≠ a ∧ Z ≠ b ∧ N - err ≤ R.d Z a b}
 theorem La_fin (a b : O) : (R.La a b).Finite :=
-  (R.pf a b).subset (fun X h => ⟨h.1, h.2.1, h.2.2.1, by have := h.2.2.2; have := R.hN; unfold d at *; omega⟩)
+  (R.pf a b).subset (fun X h => ⟨h.1, h.2.1, h.2.2.1, by have := h.2.2.2; have := R.two_strong_lt; have := cfg.separation; unfold d at *; omega⟩)
 theorem La_comm (a b : O) : R.La a b = R.La b a := by
   ext Z
   exact ⟨fun ⟨h1, h2, h3, h4⟩ => ⟨h1, h3, h2, by rw [R.d_comm]; exact h4⟩, fun ⟨h1, h2, h3, h4⟩ => ⟨h1, h3, h2, by rw [R.d_comm]; exact h4⟩⟩
 
-theorem La_sub {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 154 < R.d X a b) : R.La a X ⊆ R.La a b := by
-  have hN := R.hN
+theorem La_sub {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : τ < R.d X a b) : R.La a X ⊆ R.La a b := by
+  have hN := R.two_strong_lt
+  have := cfg.separation
   rintro Z ⟨h1, h2, h3, h4⟩
   have hb : Z ≠ b := by
     rintro rfl
@@ -168,7 +197,8 @@ theorem La_sub {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 154
   exact ⟨h1, h2, hb, by unfold d at *; rw [this]; exact h4⟩
 
 theorem La_lt {a b X : O} (h : X ∈ R.La a b) : (R.La a X).ncard < (R.La a b).ncard ∧ (R.La X b).ncard < (R.La a b).ncard := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
+  have := cfg.separation
   have one : ∀ {a b : O}, X ∈ R.La a b → (R.La a X).ncard < (R.La a b).ncard := fun {a b} h =>
     Set.ncard_lt_ncard ⟨R.La_sub h.1 h.2.1.symm h.2.2.1.symm (by have := h.2.2.2; omega), fun hc => (hc h).2.2.1 rfl⟩ (R.La_fin a b)
   refine ⟨one h, ?_⟩
@@ -176,7 +206,8 @@ theorem La_lt {a b X : O} (h : X ∈ R.La a b) : (R.La a X).ncard < (R.La a b).n
 
 /-- The first long line. -/
 theorem La_first {a b : O} (h : R.La a b ≠ ∅) : ∃ X ∈ R.La a b, R.La a X = ∅ := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
+  have := cfg.separation
   obtain ⟨X, hX⟩ := Set.nonempty_iff_ne_empty.mpr h
   induction hm : (R.La a X).ncard using Nat.strong_induction_on generalizing X with
   | _ m ih =>
@@ -185,7 +216,7 @@ theorem La_first {a b : O} (h : R.La a b ≠ ∅) : ∃ X ∈ R.La a b, R.La a X
   obtain ⟨Z, hZ⟩ := Set.nonempty_iff_ne_empty.mpr c
   exact ih _ (by rw [← hm]; exact (R.La_lt hZ).1) Z (R.La_sub hX.1 hX.2.1.symm hX.2.2.1.symm (by have := hX.2.2.2; omega) hZ) rfl
 
-theorem La_none {a b : O} (h : R.La a b = ∅) {Z : O} (hZ : R.L Z) (h1 : Z ≠ a) (h2 : Z ≠ b) : R.d Z a b < N - 40 := by
+theorem La_none {a b : O} (h : R.La a b = ∅) {Z : O} (hZ : R.L Z) (h1 : Z ≠ a) (h2 : Z ≠ b) : R.d Z a b < N - err := by
   by_contra hc
   have : Z ∈ (∅ : Set O) := h ▸ (⟨hZ, h1, h2, by omega⟩ : Z ∈ R.La a b)
   exact this
@@ -222,12 +253,12 @@ section lifts
 variable (hh : R.Half) {ι : Type}
 
 /-- How an element acts on the readings of a line that it preserves. -/
-theorem act_line {X : O} {u : G} (hX : R.L X) (hu : u • X = X) : ∃ ε c : ℤ, (ε = 1 ∨ ε = -1) ∧ ∀ z, z ≠ X → R.p X (u • z) = ε * R.p X z + 2 * c := by
+theorem act_line {X : O} {u : G} (hX : R.L X) (hu : u • X = X) : ∃ ε c : ℤ, (ε = 1 ∨ ε = -1) ∧ ∀ z, z ≠ X → R.p X (u • z) = ε * R.p X z + lap * c := by
   obtain ⟨ε, k, h1, h2⟩ := R.eqv u X hX
   rw [hu] at h2; exact ⟨ε, k, h1, h2⟩
 
-theorem tr_pow {X z : O} {u : G} (hu : u • X = X) {c : ℤ} (h : ∀ z, z ≠ X → R.p X (u • z) = R.p X z + 2 * c) (hz : z ≠ X) (m : ℕ) :
-    R.p X (u ^ m • z) = R.p X z + 2 * (m * c) := by
+theorem tr_pow {X z : O} {u : G} (hu : u • X = X) {c : ℤ} (h : ∀ z, z ≠ X → R.p X (u • z) = R.p X z + lap * c) (hz : z ≠ X) (m : ℕ) :
+    R.p X (u ^ m • z) = R.p X z + lap * (m * c) := by
   have ne : ∀ m : ℕ, u ^ m • z ≠ X := by
     intro m
     induction m with
@@ -237,12 +268,13 @@ theorem tr_pow {X z : O} {u : G} (hu : u • X = X) {c : ℤ} (h : ∀ z, z ≠ 
   | zero => simp
   | succ m ih => rw [pow_succ', mul_smul, h _ (ne m), ih]; push_cast; ring
 
-theorem tr_fin {X z : O} {u : G} (hu : u • X = X) {c : ℤ} (h : ∀ z, z ≠ X → R.p X (u • z) = R.p X z + 2 * c) (hz : z ≠ X)
+theorem tr_fin {X z : O} {u : G} (hu : u • X = X) {c : ℤ} (h : ∀ z, z ≠ X → R.p X (u • z) = R.p X z + lap * c) (hz : z ≠ X)
     (hf : ∃ m : ℕ, 0 < m ∧ u ^ m = 1) : c = 0 := by
   obtain ⟨m, hm, h1⟩ := hf
   have := R.tr_pow hu h hz m
   rw [h1, one_smul] at this
-  have h2 : (m : ℤ) * c = 0 := by linarith
+  have hl : (lap : ℤ) ≠ 0 := by have := cfg.lap_pos; omega
+  have h2 : (m : ℤ) * c = 0 := (mul_eq_zero.mp (show (lap : ℤ) * (m * c) = 0 by linarith)).resolve_left hl
   rcases mul_eq_zero.mp h2 with h3 | h3
   · omega
   · exact h3
@@ -251,9 +283,9 @@ include hh in
 /-- Conjugation by a power of the half-turn corrects all lifts at once. -/
 theorem adjust {X w : O} {f : ι → G} {w' : ι → O} {k : ι → ℤ} (hX : R.L X) (hfX : ∀ i, f i • X = X) (hw : w ≠ X)
     (hfin : ∀ i, ∃ m : ℕ, 0 < m ∧ f i ^ m = 1) (hfin2 : ∀ i j, ∃ m : ℕ, 0 < m ∧ (f i * (f j)⁻¹) ^ m = 1)
-    (h1 : ∀ i, R.p X (f i • w) = R.p X (w' i) + 2 * (N * k i)) (h2 : ∀ i, (R.p X (w' i) - R.p X w).natAbs ≤ 40) :
+    (h1 : ∀ i, R.p X (f i • w) = R.p X (w' i) + 2 * (N * k i)) (h2 : ∀ i, (R.p X (w' i) - R.p X w).natAbs ≤ err) :
     ∃ h : G, h • X = X ∧ ∀ i, h * f i * h⁻¹ = R.ρ X ^ (- k i) * f i := by
-  have hN := R.hN
+  have hN := R.lifts_lt
   choose ε c hε hc using fun i => R.act_line hX (hfX i)
   have inv_ne : ∀ {u : G} {z}, u • X = X → z ≠ X → u⁻¹ • z ≠ X := fun {u z} hu hz h => hz (by rw [← hu, ← h, smul_inv_smul])
   -- translations are trivial
@@ -268,7 +300,7 @@ theorem adjust {X w : O} {f : ι → G} {w' : ι → O} {k : ι → ℤ} (hX : R
     · omega
   -- all reflections have the same center
   have a2 : ∀ i j, ε i = -1 → ε j = -1 → c i = c j := fun i j hi hj => by
-    have h3 : ∀ z, z ≠ X → R.p X ((f i * (f j)⁻¹) • z) = R.p X z + 2 * (c i - c j) := fun z hz => by
+    have h3 : ∀ z, z ≠ X → R.p X ((f i * (f j)⁻¹) • z) = R.p X z + lap * (c i - c j) := fun z hz => by
       have n1 := inv_ne (hfX j) hz
       have e1 := hc j _ n1
       rw [smul_inv_smul] at e1
@@ -334,9 +366,11 @@ theorem adjust {X w : O} {f : ι → G} {w' : ι → O} {k : ι → ℤ} (hX : R
 include hh in
 theorem conj_line (e : ℕ) : ∀ (f f' : ι → G) (X y' : O), (R.La X y').ncard = e → R.L X → R.Tight X y' → ¬ R.L y' →
     (∀ g : G, g • y' = y' → g = 1) → (∀ i, f i • X = X) → (∀ i, f i * (f' i)⁻¹ ∈ R.D) → (∀ i, ∃ m : ℕ, 0 < m ∧ f i ^ m = 1) →
-    (∀ i j, ∃ m : ℕ, 0 < m ∧ (f i * (f j)⁻¹) ^ m = 1) → (∀ i (k : ℕ) X, R.L X → R.d X y' (f' i ^ k • y') ≤ 40) →
+    (∀ i j, ∃ m : ℕ, 0 < m ∧ (f i * (f j)⁻¹) ^ m = 1) → (∀ i (k : ℕ) X, R.L X → R.d X y' (f' i ^ k • y') ≤ err) →
     ∃ b : G, ∀ i, b * f i * b⁻¹ = f' i := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
+  have := cfg.separation
+  have := R.lifts_lt
   induction e using Nat.strong_induction_on with
   | _ e ih =>
   intro f f' X y' hE hX ht hy' free hfX hD hfin hfin2 s'
@@ -367,7 +401,7 @@ theorem conj_line (e : ℕ) : ∀ (f f' : ι → G) (X y' : O), (R.La X y').ncar
     have dY := hY.2.2.2
     have hx' := ht Y hY.1 hY.2.1 hY.2.2.1
     have t := (R.glue_tight hY.1 hY.2.1.symm hY.2.2.1.symm (by omega) hx').mp ht
-    have c0 : N - 40 ≤ R.cd Y X y' := by
+    have c0 : N - err ≤ R.cd Y X y' := by
       rw [R.cd_tight hY.1 t.1.symm t.2 hY.2.1.symm hY.2.2.1.symm, cn_small (by unfold d at hx'; exact hx')]
       unfold d at dY; exact dY
     have fk : ∀ i (k : ℕ), f i ^ k • X = X := fun i k => by
@@ -378,11 +412,11 @@ theorem conj_line (e : ℕ) : ∀ (f f' : ι → G) (X y' : O), (R.La X y').ncar
     have fix : ∀ i, ∃ δ ∈ R.D, (δ * f i) • Y = Y := fun i => by
       obtain ⟨m, hm, hm'⟩ := hfin i
       have nYk : ∀ k : ℕ, R.Nq (f i ^ k • Y) X := fun k => by have := Nq.smul R nY (f i ^ k); rwa [fk] at this
-      refine R.circle_fix (y := X) (y' := y') hY.1 hm hm' nYk (fun k => R.nq_pt (R.L_smul _ _ hY.1) hy') (fun k => ?_) (fun k => ?_)
+      refine R.circle_fix (y := X) (y' := y') hY.1 hm hm' nYk (fun k => R.nq_pt (R.L_smul _ _ hY.1) hy') c0 (fun k => ?_) (fun k => ?_)
       · have hV := R.L_smul (f i ^ k) Y hY.1
         have h1 := R.cd_smul (f i ^ k) hY.1 nY (R.nq_pt hY.1 hy')
         rw [fk] at h1
-        have h3 : R.cd (f i ^ k • Y) y' (f i ^ k • y') ≤ 40 := by
+        have h3 : R.cd (f i ^ k • Y) y' (f i ^ k • y') ≤ err := by
           have h1 := R.cd_close hV hy' (ny' (f' i ^ k)) (fun Z hZ => s' i k Z hZ)
           have h2 : f i ^ k • y' = (f i ^ k * (f' i ^ k)⁻¹) • (f' i ^ k • y') := by rw [mul_smul, inv_smul_smul]
           rw [h2, R.cd_right hV (R.nq_pt hV (ny' _)) (R.pow_D (hD i) k)]; exact h1
@@ -421,13 +455,15 @@ include hh in
 theorem conj_lifts (f f' : ι → G) {y y' : O} (hy : ¬ R.L y) (hy' : ¬ R.L y')
     (free : ∀ g : G, g • y' = y' → g = 1) (hD : ∀ i, f i * (f' i)⁻¹ ∈ R.D) (hfin : ∀ i, ∃ m : ℕ, 0 < m ∧ f i ^ m = 1)
     (hfin2 : ∀ i j, ∃ m : ℕ, 0 < m ∧ (f i * (f j)⁻¹) ^ m = 1)
-    (s : ∀ i (k : ℕ) X, R.L X → R.d X y (f i ^ k • y) ≤ 40) (s' : ∀ i (k : ℕ) X, R.L X → R.d X y' (f' i ^ k • y') ≤ 40) :
+    (s : ∀ i (k : ℕ) X, R.L X → R.d X y (f i ^ k • y) ≤ err) (s' : ∀ i (k : ℕ) X, R.L X → R.d X y' (f' i ^ k • y') ≤ err) :
     ∃ b : G, ∀ i, b * f i * b⁻¹ = f' i := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
+  have := cfg.separation
+  have := R.lifts_lt
   have npt : ∀ {X z : O}, R.L X → ¬ R.L z → X ≠ z := fun h h1 h2 => h1 (h2 ▸ h)
   -- first with a tight pair
   suffices H : ∀ (f' : ι → G) (y' : O), R.Tight y y' → ¬ R.L y' → (∀ g : G, g • y' = y' → g = 1) → (∀ i, f i * (f' i)⁻¹ ∈ R.D) →
-      (∀ i (k : ℕ) X, R.L X → R.d X y' (f' i ^ k • y') ≤ 40) → ∃ b : G, ∀ i, b * f i * b⁻¹ = f' i by
+      (∀ i (k : ℕ) X, R.L X → R.d X y' (f' i ^ k • y') ≤ err) → ∃ b : G, ∀ i, b * f i * b⁻¹ = f' i by
     obtain ⟨δ, d1, d2, _⟩ := R.exists_tight y y'
     obtain ⟨b, hb⟩ := H (fun i => δ * f' i * δ⁻¹) (δ • y') d2 (fun h => hy' ((R.L_smul_iff _ y').mp h))
       (fun g hg => by
@@ -473,18 +509,18 @@ theorem conj_lifts (f f' : ι → G) {y y' : O} (hy : ¬ R.L y) (hy' : ¬ R.L y'
     have dX := hX.2.2.2
     have hx' := ht X hX.1 hX.2.1 hX.2.2.1
     have t := (R.glue_tight hX.1 hX.2.1.symm hX.2.2.1.symm (by omega) hx').mp ht
-    have c0 : N - 40 ≤ R.cd X y y' := by
+    have c0 : N - err ≤ R.cd X y y' := by
       rw [R.cd_tight hX.1 t.1.symm t.2 hX.2.1.symm hX.2.2.1.symm, cn_small (by unfold d at hx'; exact hx')]
       unfold d at dX; exact dX
     have fix : ∀ i, ∃ δ ∈ R.D, (δ * f i) • X = X := fun i => by
       obtain ⟨m, hm, hm'⟩ := hfin i
-      have cl : ∀ (V : O) (k : ℕ), R.L V → R.cd V y (f i ^ k • y) ≤ 40 := fun V k hV => R.cd_close hV hy (ny _) (fun Z hZ => s i k Z hZ)
-      have cl' : ∀ (V : O) (k : ℕ), R.L V → R.cd V y' (f i ^ k • y') ≤ 40 := fun V k hV => by
+      have cl : ∀ (V : O) (k : ℕ), R.L V → R.cd V y (f i ^ k • y) ≤ err := fun V k hV => R.cd_close hV hy (ny _) (fun Z hZ => s i k Z hZ)
+      have cl' : ∀ (V : O) (k : ℕ), R.L V → R.cd V y' (f i ^ k • y') ≤ err := fun V k hV => by
         have h1 := R.cd_close hV hy' (ny' (f' i ^ k)) (fun Z hZ => s' i k Z hZ)
         have h2 : f i ^ k • y' = (f i ^ k * (f' i ^ k)⁻¹) • (f' i ^ k • y') := by rw [mul_smul, inv_smul_smul]
         rw [h2, R.cd_right hV (R.nq_pt hV (ny' _)) (R.pow_D (hD i) k)]; exact h1
       refine R.circle_fix (y := y) (y' := y') hX.1 hm hm' (fun k => R.nq_pt (R.L_smul _ _ hX.1) hy) (fun k => R.nq_pt (R.L_smul _ _ hX.1) hy')
-        (fun k => ?_) (fun k => by simpa using cl _ 1 (R.L_smul _ _ hX.1))
+        c0 (fun k => ?_) (fun k => by simpa using cl _ 1 (R.L_smul _ _ hX.1))
       have hV := R.L_smul (f i ^ k) X hX.1
       have h1 := R.cd_smul (f i ^ k) hX.1 (R.nq_pt hX.1 hy) (R.nq_pt hX.1 hy')
       have h2 := cl _ k hV
@@ -527,9 +563,9 @@ theorem cr_tr {X z : O} {u : G} (hX : R.L X) (hu : u • X = X) {j : ℤ} (hj : 
   rwa [e] at this
 
 /-- An element of finite order with a small orbit does not rotate any circle. -/
-theorem no_rot {X y : O} {f u : G} (hX : R.L X) (hy : ¬ R.L y) (hfu : f * u⁻¹ ∈ R.D) (hu : u • X = X) {j : ℤ}
-    (hj : ∀ z, z ≠ X → R.p X (u • z) = R.p X z + 2 * j) (s : ∀ (k : ℕ) Z, R.L Z → R.d Z y (f ^ k • y) ≤ 40) : (N : ℤ) ∣ j := by
-  have hN := R.hN
+theorem no_rot_units {X y : O} {f u : G} (hX : R.L X) (hy : ¬ R.L y) (hfu : f * u⁻¹ ∈ R.D) (hu : u • X = X) {j : ℤ}
+    (hj : ∀ z, z ≠ X → R.p X (u • z) = R.p X z + 2 * j) (s : ∀ (k : ℕ) Z, R.L Z → R.d Z y (f ^ k • y) ≤ err) : (N : ℤ) ∣ j := by
+  have hN := R.lifts_lt
   have npt : ∀ g : G, ¬ R.L (g • y) := fun g h => hy ((R.L_smul_iff _ y).mp h)
   have h1 : ∀ k : ℕ, (2 * N : ℤ) ∣ R.cr X (u ^ k • y) - (R.cr X y + 2 * (k * j)) := by
     intro k
@@ -541,7 +577,7 @@ theorem no_rot {X y : O} {f u : G} (hX : R.L X) (hy : ¬ R.L y) (hfu : f * u⁻�
       have e : R.cr X (u ^ (k + 1) • y) - (R.cr X (u ^ k • y) + 2 * j) + (R.cr X (u ^ k • y) - (R.cr X y + 2 * (k * j))) =
         R.cr X (u ^ (k + 1) • y) - (R.cr X y + 2 * ((k + 1 : ℕ) * j)) := by push_cast; ring
       rwa [e] at this
-  have h2 : ∀ k : ℕ, cn N (2 * (k * j)) ≤ 40 := by
+  have h2 : ∀ k : ℕ, cn N (2 * (k * j)) ≤ err := by
     intro k
     have a1 := R.cd_close hX hy (npt (f ^ k)) (s k)
     have e : f ^ k • y = (f ^ k * (u ^ k)⁻¹) • (u ^ k • y) := by rw [mul_smul, inv_smul_smul]
@@ -558,16 +594,16 @@ theorem no_rot {X y : O} {f u : G} (hX : R.L X) (hy : ¬ R.L y) (hfu : f * u⁻�
   have c0 : c ≠ 0 := fun h0 => hc (by
     obtain ⟨t, ht⟩ := dvd2 (cn_zero.mp h0)
     exact ⟨t, by linarith⟩)
-  have hk := Nat.div_add_mod 40 c
-  have hk2 := Nat.mod_lt 40 (Nat.pos_of_ne_zero c0)
-  have c2 := h2 (40 / c + 1)
+  have hk := Nat.div_add_mod err c
+  have hk2 := Nat.mod_lt err (Nat.pos_of_ne_zero c0)
+  have c2 := h2 (err / c + 1)
   have hs : ∃ s : ℤ, (s = 1 ∨ s = -1) ∧ 2 * j = s * c + 2 * (N * m) := by
     rcases Int.natAbs_eq (2 * j - 2 * (N * m)) with h | h
     · exact ⟨1, Or.inl rfl, by rw [hm]; linarith⟩
     · exact ⟨-1, Or.inr rfl, by rw [hm]; linarith⟩
   obtain ⟨s, hs, hj2⟩ := hs
-  set q := 40 / c + 1 with hq
-  have b1 : q * c = c * (40 / c) + c := by rw [hq]; ring
+  set q := err / c + 1 with hq
+  have b1 : q * c = c * (err / c) + c := by rw [hq]; ring
   have e3 : cn N (2 * (q * j)) = q * c := by
     have : cn N (2 * (q * j)) = cn N (s * (q * c : ℕ)) := by
       apply cn_congr
@@ -581,7 +617,7 @@ theorem no_rot {X y : O} {f u : G} (hX : R.L X) (hy : ¬ R.L y) (hfu : f * u⁻�
   omega
 
 /-- A rotation of a circle preserves no other circle. -/
-theorem rot_uniq {X Y : O} {u δ : G} (hX : R.L X) (hu : u • X = X) {j : ℤ} (hj : ∀ z, z ≠ X → R.p X (u • z) = R.p X z + 2 * j)
+theorem rot_uniq_units {X Y : O} {u δ : G} (hX : R.L X) (hu : u • X = X) {j : ℤ} (hj : ∀ z, z ≠ X → R.p X (u • z) = R.p X z + 2 * j)
     (hδ : δ ∈ R.D) (hY : (δ * u) • Y = Y) (h : R.Nq X Y) : (N : ℤ) ∣ j := by
   have h1 := R.cr_tr hX hu hj h
   have e : u • Y = δ⁻¹ • Y := by rw [mul_smul] at hY; rw [eq_inv_smul_iff]; exact hY
@@ -592,5 +628,31 @@ theorem rot_uniq {X Y : O} {u δ : G} (hX : R.L X) (hu : u • X = X) {j : ℤ} 
   obtain ⟨t, ht⟩ := dvd2 h2
   exact ⟨t, by linarith⟩
 
+/-! The preceding divisibility tests use a shift of twice an integer.
+In quarter-laps a shift by `j` whole laps has that form with integer `2*j`. -/
+section quarters
+variable {n : ℕ} [RotParams τ θ err cut 4] (S : Rot G O (2 * n) τ θ err cut 4)
+
+private theorem cancel_two {j : ℤ} (h : ((2 * n : ℕ) : ℤ) ∣ 2 * j) : (n : ℤ) ∣ j := by
+  obtain ⟨k, hk⟩ := h
+  push_cast at hk
+  exact ⟨k, by linarith⟩
+
+/-- A small orbit rules out a nontrivial shift in whole laps modulo `n`. -/
+theorem no_rot {X y : O} {f u : G} (hX : S.L X) (hy : ¬ S.L y)
+    (hfu : f * u⁻¹ ∈ S.D) (hu : u • X = X) {j : ℤ}
+    (hj : ∀ z, z ≠ X → S.p X (u • z) = S.p X z + 4 * j)
+    (s : ∀ (k : ℕ) Z, S.L Z → S.d Z y (f ^ k • y) ≤ err) : (n : ℤ) ∣ j :=
+  cancel_two (S.no_rot_units hX hy hfu hu (j := 2 * j)
+    (fun z hz => by rw [hj z hz]; ring) s)
+
+/-- A shift preserving another circle is trivial modulo the exponent. -/
+theorem rot_uniq {X Y : O} {u δ : G} (hX : S.L X) (hu : u • X = X) {j : ℤ}
+    (hj : ∀ z, z ≠ X → S.p X (u • z) = S.p X z + 4 * j)
+    (hδ : δ ∈ S.D) (hY : (δ * u) • Y = Y) (h : S.Nq X Y) : (n : ℤ) ∣ j :=
+  cancel_two (S.rot_uniq_units hX hu (j := 2 * j)
+    (fun z hz => by rw [hj z hz]; ring) hδ hY h)
+
+end quarters
 end Rot
 end EB

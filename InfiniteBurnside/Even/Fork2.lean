@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Fork1
 
 /-! Keeping the part before a piece: reduction to a tight pair, and comparison of the chains. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem pt_ne {a : G} {X : OO S} (hX : (rot R hn).L X) : (.inl a : OO S) ≠ X := by
   rintro rfl; exact point_L R hn a hX
@@ -39,7 +39,7 @@ theorem first_seg {u v : OO S} (ht : (rot R hn).Tight u v) (huv : u ≠ v) : ∃
     exact ⟨v, huv, Or.inl rfl, h, ⟨[], by rw [RR_none R hn h, List.append_nil]⟩, rfl⟩
 
 /-- An old piece of a joint path, inside the maximal common part. -/
-theorem jt_decomp (R : Rules S n) (hn : 311 < n) {u v : OO S} (huv : u ≠ v) {A B : List (NE S)} {W : List S.E} (wne : W ≠ [])
+theorem jt_decomp (R : Rules S n) (hn : 239 < n) {u v : OO S} (huv : u ≠ v) {A B : List (NE S)} {W : List S.E} (wne : W ≠ [])
     (h : jt (rot R hn) u v = A ++ W.map NE.old ++ B) :
     ∃ C D, Mx u v (C ++ W ++ D) ∧ A = lft u ((rot R hn).cp u v) (C ++ W ++ D) ++ C.map NE.old := by
   by_cases h2 : ∃ l, Mx u v l

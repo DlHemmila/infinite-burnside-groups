@@ -1,17 +1,17 @@
 import InfiniteBurnside.Even.Win
 
-/-! Strong pieces of a later line: 34 laps of a current line, with their starts. They repeat with every lap. -/
+/-! Strong pieces of a later line: 27 laps of a current line, with their starts. They repeat with every lap. -/
 namespace EB
 open Classical
 variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
-variable {X Y Z V f f' : ℤ → S.E} {b : Obj S} {s : St S} {a a' : ℤ} {r : ℕ}
+variable {X Y Z V f f' : ℤ → S.E} {b : Obj S} {a a' : ℤ} {r : ℕ}
 
-def Str (Y f : ℤ → S.E) (a : ℤ) : Prop := Cur S f ∧ (∀ q, a ≤ q → q < a + 34 * per f → Y q = f q) ∧ Y (a - 1) ≠ f (a - 1)
+def Str (Y f : ℤ → S.E) (a : ℤ) : Prop := Cur S f ∧ (∀ q, a ≤ q → q < a + 27 * per f → Y q = f q) ∧ Y (a - 1) ≠ f (a - 1)
 
 theorem Str.uniq (R : Rules S n) (h : Str Y f a) (h' : Str Y f' a) : f = f' := by
   have p := h.1.1.pos
   have p' := h'.1.1.pos
-  exact cur_eq R h.1 h'.1 (a := a) (b := min (a + 34 * per f) (a + 34 * per f'))
+  exact cur_eq R h.1 h'.1 (a := a) (b := min (a + 27 * per f) (a + 27 * per f'))
     (fun q h1 h2 => (h.2.1 q h1 (by omega)).symm.trans (h'.2.1 q h1 (by omega))) (by omega)
 
 /-- The translate by `k` laps of `Y`. -/

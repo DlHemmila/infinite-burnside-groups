@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Lift
 
 /-! Lines of the quotient without ties come from later lines. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem Cn.smul {l : List S.E} (h : Cn l) (g : G) : Cn (l.map (fun e => g • e)) := by
   induction l with
@@ -138,10 +138,10 @@ theorem seg_Cn {Y : ℤ → S.E} (h : ∀ i, S.src (Y (i + 1)) = S.src (S.inv (Y
       exact ⟨h c, this⟩
 
 /-- A run of `ℓ` places puts readings far apart. -/
-theorem far_of_run (R : Rules S n) (hn : 311 < n) {u v : OO S} {f : ℤ → S.E} (hf : Cur S f) {X : Ln S} (hX : SL (rp X) f)
+theorem far_of_run (R : Rules S n) (hn : 239 < n) {u v : OO S} {f : ℤ → S.E} (hf : Cur S f) {X : Ln S} (hX : SL (rp X) f)
     (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v) {x c K : ℤ} (hK : 7 ≤ K)
     (h : ∀ q, x ≤ q → q < x + K * per f → T (toO u) (toO v) q = some (f (q + c))) :
-    2 * K - 68 ≤ (rot R hn).d (.inr X) u v := by
+    4 * K - 136 ≤ (rot R hn).d (.inr X) u v := by
   have hp := hf.1.pos
   have hKr : 7 * (per f : ℤ) ≤ K * per f := mul_le_mul_of_nonneg_right hK (by omega)
   have ho : ∀ w : OO S, w ≠ .inr X → Off f (toO w) := by
@@ -174,19 +174,20 @@ theorem far_of_run (R : Rules S n) (hn : 311 < n) {u v : OO S} {f : ℤ → S.E}
     · rw [h, key _ k (rp_cur X) (fun w hw => off_ne hw) u hu, key _ k (rp_cur X) (fun w hw => off_ne hw) v hv]; congr 1; ring
     · rw [h, key _ k (rp_cur X).rvl (fun w hw => (off_ne hw).rvl) u hu, key _ k (rp_cur X).rvl (fun w hw => (off_ne hw).rvl) v hv, vv_rvl R (rp_cur X) (toO_ck u) (off_ne hu), vv_rvl R (rp_cur X) (toO_ck v) (off_ne hv)]; omega
   have hpX : per f = per (rp X) := per_SL hX
-  have e : (rot R hn).d (.inr X) u v = (rd (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rd (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))).natAbs := rfl
+  have e : (rot R hn).d (.inr X) u v = (rq (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rq (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))).natAbs := rfl
   rw [e]
-  have n1 := rn_near (vv (rp X) (toO u) - (origins S).choose X) (rp_cur X).1.pos
-  have n2 := rn_near (vv (rp X) (toO v) - (origins S).choose X) (rp_cur X).1.pos
+  have n1 := rn_near (2 * (vv (rp X) (toO u) - (origins S).choose X)) (rp_cur X).1.pos
+  have n2 := rn_near (2 * (vv (rp X) (toO v) - (origins S).choose X)) (rp_cur X).1.pos
   rw [hpX] at hv0 hp
-  set α := rd (vv (rp X) (toO u) - (origins S).choose X) (per (rp X))
-  set β := rd (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))
+  change (2 * (_ * rq _ _) - _).natAbs ≤ _ at n1 n2
+  set α := rq (vv (rp X) (toO u) - (origins S).choose X) (per (rp X))
+  set β := rq (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))
   set r := per (rp X)
   by_contra hc
-  have h1 : (r : ℤ) * (α - β).natAbs ≤ r * (2 * K - 69) := mul_le_mul_of_nonneg_left (by omega) (by omega)
+  have h1 : (r : ℤ) * (α - β).natAbs ≤ r * (4 * K - 137) := mul_le_mul_of_nonneg_left (by omega) (by omega)
   have h2 : (r : ℤ) * (α - β).natAbs = (r * α - r * β).natAbs := by
     rw [← mul_sub, Int.natAbs_mul, Int.natAbs_natCast]; push_cast; rfl
-  have h3 : (r : ℤ) * (2 * K - 69) * 2 = (4 * K - 132) * r - 6 * r := by ring
+  have h3 : (r : ℤ) * (4 * K - 137) = (4 * K - 132) * r - 5 * r := by ring
   omega
 
 end EB

@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.Inh1
 /-! The structure of finite subgroups passes to the quotient. -/
 namespace EB
 variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
-variable (R : Rules S n) (hn : 311 < n) (h4 : 4 ∣ n) (b : Brn G n) (hs : SmallAll S)
+variable (R : Rules S n) (hn : 239 < n) (h4 : 4 ∣ n) (b : Brn G n) (hs : SmallAll S)
 
 /-- Complete finite subgroups of the quotient: the old ones, and the stabilizers of the new circles. -/
 def CpQ (C : Subgroup (QQ R hn)) (θ : QQ R hn → DihedralGroup n) (r : ℕ) : Prop :=

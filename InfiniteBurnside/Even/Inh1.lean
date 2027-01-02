@@ -7,7 +7,7 @@ variable {G : Type} [Group G] {S : PathSys G} {n : ℕ}
 /-- Every finite subgroup has a point whose way to all its images contains no block. -/
 def SmallAll (S : PathSys G) : Prop := ∀ F : Subgroup G, Finite F → ∃ y : G, ∀ g ∈ F, NB S y (g * y)
 
-variable (R : Rules S n) (hn : 311 < n) (h4 : 4 ∣ n) (b : Brn G n) (hs : SmallAll S)
+variable (R : Rules S n) (hn : 239 < n) (h4 : 4 ∣ n) (b : Brn G n) (hs : SmallAll S)
 
 theorem mk_D {g g' : G} (h : (g : QQ R hn) = g') : g * g'⁻¹ ∈ (rot R hn).D := by
   obtain ⟨δ, h1, h2⟩ := (Orb.qeq (KD R hn)).mp h.symm
@@ -22,7 +22,7 @@ theorem fin_inj {F : Subgroup G} (hF : Finite F) {f f' : G} (h1 : f ∈ F) (h2 :
   exact mul_inv_eq_one.mp ((rot R hn).D_tf (point_L R hn 1) (mk_D R hn h) hm h3)
 
 include hs in
-theorem small_close {F : Subgroup G} (hF : Finite F) : ∃ y : G, ∀ g ∈ F, ∀ X, (rot R hn).L X → (rot R hn).d X (.inl y) (g • .inl y) ≤ 40 := by
+theorem small_close {F : Subgroup G} (hF : Finite F) : ∃ y : G, ∀ g ∈ F, ∀ X, (rot R hn).L X → (rot R hn).d X (.inl y) (g • .inl y) ≤ 77 := by
   obtain ⟨y, hy⟩ := hs F hF
   exact ⟨y, fun g hg X hX => (hy g hg).close R hn hX⟩
 
@@ -62,7 +62,7 @@ theorem D_stab {X : OO S} {δ : G} (hδ : δ ∈ (rot R hn).D) (h : δ • X = X
   · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1; exact ⟨k, hk.symm⟩
 
 theorem ρ_tr {X : OO S} (hX : (rot R hn).L X) (k : ℤ) : Rot.Tr (rot R hn) X ((rot R hn).ρ X ^ k) (n * k) :=
-  ⟨(rot R hn).H_fix hX (Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _), fun z hz => by rw [(rot R hn).p_pow hX hz]; ring⟩
+  ⟨(rot R hn).H_fix hX (Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _), fun z hz => by rw [(rot R hn).p_pow hX hz]; push_cast; ring⟩
 
 theorem ρ_mk {X : OO S} (hX : (rot R hn).L X) (k : ℤ) : (rot R hn).ρ X ^ k ∈ (rot R hn).D :=
   (rot R hn).H_le_D hX (Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _)

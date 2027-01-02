@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Line
 import InfiniteBurnside.Even.Realize
 /-! Concrete path readings give the whole lap hypothesis. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem acts_trivially {X : Ln S} {u : G} (h : u ∈ (rot R hn).Kx (.inr X)) :
     ∀ i, u • rp X i = rp X i := by

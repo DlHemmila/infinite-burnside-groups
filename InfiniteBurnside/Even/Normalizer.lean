@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.TwoCircles
 /-! An infinite order element cannot normalize a finite subgroup
 which fails to lift. This works at every rank. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem AtCircle.finite_order {X : Ln S} {z : QQ R hn} (mem : AtCircle R hn X z) :
     IsOfFinOrder z := by

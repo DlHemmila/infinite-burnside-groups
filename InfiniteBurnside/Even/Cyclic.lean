@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Section
 /-! In the first quotient the old group is torsion-free. The
 stabilizer of a line upstairs consists of integral shifts alone. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {X : Ln S} {u : G}
 
 def TFree (G : Type) [Group G] : Prop := ∀ u : G, IsOfFinOrder u → u = 1
@@ -53,7 +53,7 @@ theorem shift_stays (X : Ln S) (j : ℤ) : sh (rp X) ^ j • X = X := by
 
 /-- Translation readings for arbitrary integral powers of the primitive shift. -/
 theorem shift_reading (X : Ln S) (j : ℤ) (z : OO S) (hz : z ≠ .inr X) :
-    (rot R hn).p (.inr X) (sh (rp X) ^ j • z) = (rot R hn).p (.inr X) z + 2*j := by
+    (rot R hn).p (.inr X) (sh (rp X) ^ j • z) = (rot R hn).p (.inr X) z + 4*j := by
   have hX := rp_cur X
   have hp := hX.1.pos
   have e0 : mv (sh (rp X) ^ j) (-(j * per (rp X))) (rp X) = rp X := by
@@ -66,9 +66,9 @@ theorem shift_reading (X : Ln S) (j : ℤ) (z : OO S) (hz : z ≠ .inr X) :
     rw [hU,smul_left_cancel _ (h1.trans (shift_stays X j).symm)]))
   have e2 := vv_mv R hX (toO_ck z) (off_ne hz) (sh (rp X) ^ j) (-(j * per (rp X)))
   rw [e0] at e2
-  show rd _ _ = rd _ _ + _
+  show rq _ _ = rq _ _ + _
   rw [e1,e2,show vv (rp X) (toO z) - 4 * -(j * per (rp X)) - (origins S).choose X =
-    vv (rp X) (toO z) - (origins S).choose X + 4 * (per (rp X) * j) by ring,rd_add _ _ hp]
+    vv (rp X) (toO z) - (origins S).choose X + 4 * (per (rp X) * j) by ring,rq_add _ _ hp]
 
 /-- Uniqueness is in the quotient of the set of lines by the filling kernel. -/
 theorem one_circle (tf : TFree G) {z : QQ R hn} (ne : z ≠ 1)

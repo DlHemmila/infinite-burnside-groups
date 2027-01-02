@@ -1,9 +1,9 @@
 import InfiniteBurnside.Even.Clearance
 /-! Project lines directly in the absence of long current runs. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
-theorem noLong_seg {Y : ℤ → S.E} (h : ¬Has Y 129) (c : ℤ) (m : ℕ) :
+theorem noLong_seg {Y : ℤ → S.E} (h : ¬Has Y 94) (c : ℤ) (m : ℕ) :
     NoLong S (seg Y c m) := by
   intro f hf d p
   obtain ⟨i,onF⟩ := infix_at p
@@ -37,7 +37,7 @@ theorem project_shift {Y : ℤ → S.E} {g : G} {s : ℤ}
   rw [← h]
   rfl
 
-/-- A sufficiently long segment with no 129-lap current subsegment
+/-- A sufficiently long segment with no 94-lap current subsegment
 occurs with unchanged edge sequence in the new system. -/
 theorem project_piece {Y : ℤ → S.E} (hY : Lin S Y) (c : ℤ) {m : ℕ}
     (long : 15 * per Y ≤ m) (small : NoLong S (seg Y c m)) :
@@ -74,7 +74,7 @@ theorem project_piece {Y : ℤ → S.E} (hY : Lin S Y) (c : ℤ) {m : ℕ}
   refine ⟨(U.map NE.old).map (Orb.mk _),(V.map NE.old).map (Orb.mk _),?_⟩
   simp only [mid,lft,rgt,List.nil_append,List.append_nil,List.map_append]
 
-theorem project_line {Y : ℤ → S.E} (hY : Lin S Y) (small : ¬ Has Y 129) :
+theorem project_line {Y : ℤ → S.E} (hY : Lin S Y) (small : ¬ Has Y 94) :
     Lin (newS R hn) (project R hn Y) where
   shift := by
     obtain ⟨s,hs,g,move⟩ := hY.shift
@@ -89,10 +89,10 @@ def Translates (S : PathSys G) (g : G) : Prop :=
   ∃ f : ℤ → S.E, Lin S f ∧ ∃ s : ℤ, 0 < s ∧ ∀ i, g • f i = f (i+s)
 
 /-- If a power survives but no axis does, *every* old axis of
-*every* representative contains a current run of at least 129 laps. -/
+*every* representative contains a current run of at least 94 laps. -/
 theorem bad_lifts {q : QQ R hn} (bad : ¬ Translates (newS R hn) q)
     {g : G} (lift : (g : QQ R hn) = q) {Y : ℤ → S.E} (hY : Lin S Y) {s : ℤ}
-    (p : 0 < s) (shift : ∀ i, g • Y i = Y (i+s)) : Has Y 129 := by
+    (p : 0 < s) (shift : ∀ i, g • Y i = Y (i+s)) : Has Y 94 := by
   by_contra no
   subst q
   exact bad ⟨_,project_line R hn hY no,s,p,project_shift R hn shift⟩

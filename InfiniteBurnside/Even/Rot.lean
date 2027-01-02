@@ -8,28 +8,73 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
-/-! Rotations. All readings are integers and count half-laps; `N` half-laps are half a turn.
-Only the properties (S), (W), (F) of readings are used. -/
+/-! Integer readings. The default unit is a quarter-lap, so for exponent
+`n` the half-turn is `N = 2 * n`. A full turn always adds `2 * N`. -/
 namespace EB
 
-structure Rot (G O : Type) [Group G] [MulAction G O] (N : ℕ) where
+/-- Numerical hypotheses. The parameters are indices so that in applications
+`omega` sees literal bounds without unfolding record projections.
+`cut` is strictly below the half-turn. The energy cutoff is `τ + θ`. -/
+class RotParams (τ θ err cut lap : ℕ) : Prop where
+  lap_pos : 0 < lap
+  weak : err ≤ θ
+  separation : θ + err < τ
+  fork : 2 * τ ≤ cut
+  gain : τ + 2 * (τ + θ) < 2 * (cut + 1)
+  cycle : 3 * err ≤ 2 * θ
+  lifts : 2 * θ + 3 * err ≤ cut
+
+local notation "strong240" => 239
+local notation "weak240" => 121
+local notation "error240" => 77
+local notation "cut240" => 479
+local notation "lap240" => 4
+
+instance params240 : RotParams strong240 weak240 error240 cut240 lap240 := by
+  constructor <;> decide
+
+/-- Original half-lap configuration, with `N = n`. -/
+instance params256 : RotParams 126 62 40 255 2 := by
+  constructor <;> decide
+
+structure Rot (G O : Type) [Group G] [MulAction G O] (N : ℕ)
+    (τ : ℕ := strong240) (θ : ℕ := weak240) (err : ℕ := error240)
+    (cut : ℕ := cut240) (lap : ℕ := lap240) [RotParams τ θ err cut lap] where
   L : O → Prop
   p : O → O → ℤ
   ρ : O → G
   L_smul : ∀ (g : G) (X : O), L X → L (g • X)
   eqv : ∀ (g : G) (X : O), L X → ∃ ε k : ℤ, (ε = 1 ∨ ε = -1) ∧
-    ∀ z, z ≠ X → p (g • X) (g • z) = ε * p X z + 2 * k
-  ps : ∀ U X z, L U → L X → U ≠ X → z ≠ U → z ≠ X → 154 < (p U X - p U z).natAbs → p X z = p X U
-  pw : ∀ U X z, L U → L X → U ≠ X → z ≠ U → z ≠ X → 62 < (p U X - p U z).natAbs →
-    (p X U - p X z).natAbs ≤ 40
-  pf : ∀ a b, {U | L U ∧ U ≠ a ∧ U ≠ b ∧ 154 < (p U a - p U b).natAbs}.Finite
+    ∀ z, z ≠ X → p (g • X) (g • z) = ε * p X z + lap * k
+  ps : ∀ U X z, L U → L X → U ≠ X → z ≠ U → z ≠ X → τ < (p U X - p U z).natAbs → p X z = p X U
+  pw : ∀ U X z, L U → L X → U ≠ X → z ≠ U → z ≠ X → θ < (p U X - p U z).natAbs →
+    (p X U - p X z).natAbs ≤ err
+  pf : ∀ a b, {U | L U ∧ U ≠ a ∧ U ≠ b ∧ τ < (p U a - p U b).natAbs}.Finite
   ρ_fix : ∀ X, L X → ρ X • X = X
   ρ_sh : ∀ X z, L X → z ≠ X → p X (ρ X • z) = p X z + 2 * N
   ρ_conj : ∀ (g : G) (X : O), L X → g * ρ X * g⁻¹ = ρ (g • X) ∨ g * ρ X * g⁻¹ = (ρ (g • X))⁻¹
-  hN : 311 < N
+  hN : cut < N
 
 namespace Rot
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
+
+include R in
+theorem two_strong_lt : 2 * τ < N := lt_of_le_of_lt cfg.fork R.hN
+
+include R in
+theorem gain_lt : τ + 2 * (τ + θ) < 2 * N := by
+  have := cfg.gain
+  have := R.hN
+  omega
+
+include R in
+theorem energy_lt : τ + θ < N := by
+  have := R.gain_lt
+  omega
+
+include R in
+theorem lifts_lt : 2 * θ + 3 * err < N := lt_of_le_of_lt cfg.lifts R.hN
 
 def d (X a b : O) : ℕ := (R.p X a - R.p X b).natAbs
 def H (X : O) : Subgroup G := Subgroup.zpowers (R.ρ X)
@@ -91,18 +136,20 @@ theorem p_H {X : O} (hX : R.L X) {r : G} (hr : r ∈ R.H X) : ∃ k : ℤ, r = R
 
 /-! Gluing -/
 theorem glue_a {a b X Z : O} (hX : R.L X) (hZ : R.L Z) (hXZ : X ≠ Z) (haX : a ≠ X) (hbX : b ≠ X)
-    (haZ : a ≠ Z) (hbZ : b ≠ Z) (h : 154 < R.d X a b) (h1 : 154 < R.d Z a X) : R.p Z b = R.p Z X := by
+    (haZ : a ≠ Z) (hbZ : b ≠ Z) (h : τ < R.d X a b) (h1 : τ < R.d Z a X) : R.p Z b = R.p Z X := by
   have e1 := R.ps Z X a hZ hX hXZ.symm haZ haX (by unfold d at h1; omega)
   refine R.ps X Z b hX hZ hXZ hbX hbZ ?_
   unfold d at h; rw [e1] at h; exact h
 
 theorem glue_b {a b X Z : O} (hX : R.L X) (hZ : R.L Z) (hXZ : X ≠ Z) (haX : a ≠ X) (hbX : b ≠ X)
-    (haZ : a ≠ Z) (hbZ : b ≠ Z) (h : 154 < R.d X a b) (h1 : 154 < R.d Z X b) : R.p Z a = R.p Z X :=
+    (haZ : a ≠ Z) (hbZ : b ≠ Z) (h : τ < R.d X a b) (h1 : τ < R.d Z X b) : R.p Z a = R.p Z X :=
   R.glue_a hX hZ hXZ hbX haX hbZ haZ (by rwa [d_comm]) (by rwa [d_comm])
 
 theorem glue_c {a b X Z : O} (hX : R.L X) (hZ : R.L Z) (hXZ : X ≠ Z) (haX : a ≠ X) (hbX : b ≠ X)
-    (haZ : a ≠ Z) (hbZ : b ≠ Z) (h : 154 < R.d X a b) (h1 : R.d Z a X ≤ 154) (h2 : R.d Z X b ≤ 154) :
-    R.d Z a b ≤ 216 := by
+    (haZ : a ≠ Z) (hbZ : b ≠ Z) (h : τ < R.d X a b) (h1 : R.d Z a X ≤ τ) (h2 : R.d Z X b ≤ τ) :
+    R.d Z a b ≤ (τ + θ) := by
+  have := cfg.weak
+  have := cfg.separation
   by_contra hc
   have h3 := R.d_tri Z a X b
   have e1 := R.pw Z X a hZ hX hXZ.symm haZ haX (by unfold d at *; omega)
@@ -110,20 +157,20 @@ theorem glue_c {a b X Z : O} (hX : R.L X) (hZ : R.L Z) (hXZ : X ≠ Z) (haX : a 
   unfold d at *; omega
 
 theorem glue_end {a b X : O} (hX : R.L X) (ha : R.L a) (haX : a ≠ X) (hbX : b ≠ X) (hab : b ≠ a)
-    (h : 154 < R.d X a b) : R.p a b = R.p a X :=
+    (h : τ < R.d X a b) : R.p a b = R.p a X :=
   R.ps X a b hX ha haX.symm hbX hab (by unfold d at h; exact h)
 
 /-- `X` comes before `Z` on the way from `a` to `b`. -/
 def Bef (a b X Z : O) : Prop := R.p X Z = R.p X b ∧ R.p Z X = R.p Z a
 
 theorem order {a b X Z : O} (hX : R.L X) (hZ : R.L Z) (hXZ : X ≠ Z) (haX : a ≠ X) (hbX : b ≠ X)
-    (haZ : a ≠ Z) (hbZ : b ≠ Z) (h : 216 < R.d X a b) (h1 : 216 < R.d Z a b) :
+    (haZ : a ≠ Z) (hbZ : b ≠ Z) (h : (τ + θ) < R.d X a b) (h1 : (τ + θ) < R.d Z a b) :
     R.Bef a b X Z ∨ R.Bef a b Z X := by
-  by_cases h2 : 154 < R.d Z X b
+  by_cases h2 : τ < R.d Z X b
   · left
     have e := R.glue_b hX hZ hXZ haX hbX haZ hbZ (by omega) h2
     exact ⟨(R.ps Z X b hZ hX hXZ.symm hbZ hbX (by unfold d at h2; exact h2)).symm, e.symm⟩
-  · by_cases h3 : 154 < R.d Z a X
+  · by_cases h3 : τ < R.d Z a X
     · right
       have e := R.glue_a hX hZ hXZ haX hbX haZ hbZ (by omega) h3
       exact ⟨e.symm, (R.ps Z X a hZ hX hXZ.symm haZ haX (by unfold d at h3; omega)).symm⟩
@@ -132,13 +179,13 @@ theorem order {a b X Z : O} (hX : R.L X) (hZ : R.L Z) (hXZ : X ≠ Z) (haX : a �
 
 /-! Energy -/
 open Classical in
-noncomputable def e (a b Y : O) : ℕ := if R.L Y ∧ Y ≠ a ∧ Y ≠ b then R.d Y a b - 216 else 0
+noncomputable def e (a b Y : O) : ℕ := if R.L Y ∧ Y ≠ a ∧ Y ≠ b then R.d Y a b - (τ + θ) else 0
 noncomputable def E (a b : O) : ℕ := ∑ᶠ Y, R.e a b Y
 
-theorem e_pos {a b Y : O} (h1 : R.L Y) (h2 : Y ≠ a) (h3 : Y ≠ b) : R.e a b Y = R.d Y a b - 216 := by
+theorem e_pos {a b Y : O} (h1 : R.L Y) (h2 : Y ≠ a) (h3 : Y ≠ b) : R.e a b Y = R.d Y a b - (τ + θ) := by
   unfold e; rw [if_pos ⟨h1, h2, h3⟩]
 theorem e_neg {a b Y : O} (h : ¬ (R.L Y ∧ Y ≠ a ∧ Y ≠ b)) : R.e a b Y = 0 := by unfold e; rw [if_neg h]
-theorem e_ne {a b Y : O} (h : R.e a b Y ≠ 0) : R.L Y ∧ Y ≠ a ∧ Y ≠ b ∧ 216 < R.d Y a b := by
+theorem e_ne {a b Y : O} (h : R.e a b Y ≠ 0) : R.L Y ∧ Y ≠ a ∧ Y ≠ b ∧ (τ + θ) < R.d Y a b := by
   by_cases h1 : R.L Y ∧ Y ≠ a ∧ Y ≠ b
   · rw [R.e_pos h1.1 h1.2.1 h1.2.2] at h; exact ⟨h1.1, h1.2.1, h1.2.2, by omega⟩
   · exact absurd (R.e_neg h1) h
@@ -173,11 +220,11 @@ theorem E_smul (g : G) (a b : O) : R.E (g • a) (g • b) = R.E a b := by
   rw [← finsum_comp_equiv (MulAction.toPerm g)]
   apply finsum_congr; intro Y; exact R.e_smul g a b Y
 
-theorem E_split {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 154 < R.d X a b) :
-    R.E a b = R.E a X + R.E X b + (R.d X a b - 216) := by
+theorem E_split {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : τ < R.d X a b) :
+    R.E a b = R.E a X + R.E X b + (R.d X a b - (τ + θ)) := by
   classical
   have hab : b ≠ a := by rintro rfl; unfold d at h; omega
-  have key : ∀ Y, R.e a b Y = (R.e a X Y + R.e X b Y) + (if Y = X then R.d X a b - 216 else 0) := by
+  have key : ∀ Y, R.e a b Y = (R.e a X Y + R.e X b Y) + (if Y = X then R.d X a b - (τ + θ) else 0) := by
     intro Y
     by_cases hY : R.L Y
     swap
@@ -196,39 +243,39 @@ theorem E_split {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 15
       have := R.glue_end hX hY hbX haX hab.symm (by rwa [d_comm])
       unfold d; omega
     rw [R.e_pos hY h2 h3, R.e_pos hY h2 h1, R.e_pos hY h1 h3]
-    by_cases c1 : 154 < R.d Y a X
+    by_cases c1 : τ < R.d Y a X
     · have := R.glue_a hX hY (Ne.symm h1) haX hbX (Ne.symm h2) (Ne.symm h3) h c1
       unfold d at *; omega
-    by_cases c2 : 154 < R.d Y X b
+    by_cases c2 : τ < R.d Y X b
     · have := R.glue_b hX hY (Ne.symm h1) haX hbX (Ne.symm h2) (Ne.symm h3) h c2
       unfold d at *; omega
     have := R.glue_c hX hY (Ne.symm h1) haX hbX (Ne.symm h2) (Ne.symm h3) h (by omega) (by omega)
     omega
   have f1 := R.e_fin a X
   have f2 := R.e_fin X b
-  have f3 : (Function.support (fun Y => if Y = X then R.d X a b - 216 else 0)).Finite :=
+  have f3 : (Function.support (fun Y => if Y = X then R.d X a b - (τ + θ) else 0)).Finite :=
     (Set.finite_singleton X).subset (fun Y hY => by
       by_contra h'; apply hY; simp only [Set.mem_singleton_iff] at h'; simp [h'])
-  have h5 : ∑ᶠ Y, (if Y = X then R.d X a b - 216 else 0) = R.d X a b - 216 := by
+  have h5 : ∑ᶠ Y, (if Y = X then R.d X a b - (τ + θ) else 0) = R.d X a b - (τ + θ) := by
     rw [finsum_eq_single _ X (fun Y hY => if_neg hY), if_pos rfl]
   unfold E
   rw [finsum_congr key, finsum_add_distrib ((f1.union f2).subset (Function.support_add _ _)) f3,
     finsum_add_distrib f1 f2, h5]
 
 /-- The excess of `Y` when `(a,b)` is split at `X`, and the interval that contains it. -/
-theorem excess {D A B lo hi : ℕ} (h : D ≤ A + B) (h1 : lo = 216 - B) (h2 : hi = min 216 A) :
-    D - 216 ≤ (A - 216) + (B - 216) + (hi - lo) := by omega
+theorem excess {D A B lo hi : ℕ} (h : D ≤ A + B) (h1 : lo = (τ + θ) - B) (h2 : hi = min (τ + θ) A) :
+    D - (τ + θ) ≤ (A - (τ + θ)) + (B - (τ + θ)) + (hi - lo) := by omega
 
-theorem E_near {a b X : O} (haX : a ≠ X) (hbX : b ≠ X) (h : R.L X → R.d X a b ≤ 154) :
-    R.E a b + R.e X b a + R.e a X b ≤ R.E a X + R.E X b + 216 := by
+theorem E_near {a b X : O} (haX : a ≠ X) (hbX : b ≠ X) (h : R.L X → R.d X a b ≤ τ) :
+    R.E a b + R.e X b a + R.e a X b ≤ R.E a X + R.E X b + (τ + θ) := by
   classical
   by_cases hab : a = b
   · subst hab
     have e1 : R.e X a a = 0 := R.e_neg (by tauto)
     have e2 : R.e a X a = 0 := R.e_neg (by tauto)
     rw [E_self, e1, e2]; omega
-  set lo : O → ℕ := fun Y => 216 - R.d Y X b with hlo
-  set hi : O → ℕ := fun Y => min 216 (R.d Y a X) with hhi
+  set lo : O → ℕ := fun Y => (τ + θ) - R.d Y X b with hlo
+  set hi : O → ℕ := fun Y => min (τ + θ) (R.d Y a X) with hhi
   -- the finite set of all lines that matter
   set s : Finset O := ((R.e_fin a b).toFinset ∪ (R.e_fin a X).toFinset ∪ (R.e_fin X b).toFinset ∪ {a, b}) with hs
   have sum_eq : ∀ u v, (Function.support (R.e u v)) ⊆ s → R.E u v = ∑ Y ∈ s, R.e u v Y := fun u v h =>
@@ -239,7 +286,7 @@ theorem E_near {a b X : O} (haX : a ≠ X) (hbX : b ≠ X) (h : R.L X → R.d X 
     simp only [hs, Finset.coe_union, Set.Finite.coe_toFinset]; exact Or.inl (Or.inl (Or.inr hY)))
   have s3 := sum_eq X b (fun Y hY => by
     simp only [hs, Finset.coe_union, Set.Finite.coe_toFinset]; exact Or.inl (Or.inr hY))
-  set P : Finset O := s.filter (fun Y => R.L Y ∧ Y ≠ a ∧ Y ≠ b ∧ Y ≠ X ∧ 216 < R.d Y a b ∧ lo Y < hi Y) with hP
+  set P : Finset O := s.filter (fun Y => R.L Y ∧ Y ≠ a ∧ Y ≠ b ∧ Y ≠ X ∧ (τ + θ) < R.d Y a b ∧ lo Y < hi Y) with hP
   have disj : ∀ Y ∈ P, ∀ Z ∈ P, Y ≠ Z → Disjoint (Finset.Ico (lo Y) (hi Y)) (Finset.Ico (lo Z) (hi Z)) := by
     have one : ∀ Y ∈ P, ∀ Z ∈ P, Y ≠ Z → R.Bef a b Y Z → hi Z ≤ lo Y := by
       intro Y hY Z hZ hYZ hb
@@ -250,18 +297,20 @@ theorem E_near {a b X : O} (haX : a ≠ X) (hbX : b ≠ X) (h : R.L X → R.d X 
       have eb : R.d Y X b = R.d Y Z X := by unfold d; rw [hb.1]; omega
       have ea : R.d Z a X = R.d Z Y X := by unfold d; rw [hb.2]
       rw [ea] at z6 ⊢; rw [eb] at y6 ⊢
-      have c1 : R.d Y Z X ≤ 154 := by
+      have c1 : R.d Y Z X ≤ τ := by
         by_contra hc
         have := R.ps Y Z X y1 z1 hYZ y4.symm z4.symm (by unfold d at hc; omega)
         unfold d at z6; omega
-      have c2 : R.d Z Y X ≤ 154 := by
+      have c2 : R.d Z Y X ≤ τ := by
         by_contra hc
         have := R.ps Z Y X z1 y1 hYZ.symm z4.symm y4.symm (by unfold d at hc; omega)
         unfold d at y6; omega
-      by_cases c3 : 62 < R.d Y Z X
+      have := cfg.weak
+      have := cfg.separation
+      by_cases c3 : θ < R.d Y Z X
       · have := R.pw Y Z X y1 z1 hYZ y4.symm z4.symm (by unfold d at c3; exact c3)
         unfold d at *; omega
-      by_cases c4 : 62 < R.d Z Y X
+      by_cases c4 : θ < R.d Z Y X
       · have := R.pw Z Y X z1 y1 hYZ.symm z4.symm y4.symm (by unfold d at c4; exact c4)
         unfold d at *; omega
       omega
@@ -274,11 +323,11 @@ theorem E_near {a b X : O} (haX : a ≠ X) (hbX : b ≠ X) (h : R.L X → R.d X 
       hY'.2.2.2.2.2.1 hZ'.2.2.2.2.2.1 with hb | hb
     · have := one Y hY Z hZ hYZ hb; omega
     · have := one Z hZ Y hY hYZ.symm hb; omega
-  have total : ∑ Y ∈ P, (hi Y - lo Y) ≤ 216 := by
+  have total : ∑ Y ∈ P, (hi Y - lo Y) ≤ (τ + θ) := by
     have h1 : ∑ Y ∈ P, (hi Y - lo Y) = (P.biUnion (fun Y => Finset.Ico (lo Y) (hi Y))).card := by
       rw [Finset.card_biUnion disj]; simp
     rw [h1]
-    have h2 : (P.biUnion (fun Y => Finset.Ico (lo Y) (hi Y))) ⊆ Finset.range 216 := by
+    have h2 : (P.biUnion (fun Y => Finset.Ico (lo Y) (hi Y))) ⊆ Finset.range (τ + θ) := by
       intro x hx
       simp only [Finset.mem_biUnion, Finset.mem_Ico] at hx
       obtain ⟨Y, _, _, h3⟩ := hx
@@ -311,12 +360,12 @@ theorem E_near {a b X : O} (haX : a ≠ X) (hbX : b ≠ X) (h : R.L X → R.d X 
       rw [if_pos rfl, if_neg h2, R.e_neg (a := a) (b := Y) (by tauto)]; omega
     rw [if_neg h2, if_neg h3, R.e_pos hY h2 h3, R.e_pos hY h2 h1, R.e_pos hY h1 h3]
     have ht := R.d_tri Y a X b
-    have := excess ht (lo := lo Y) (hi := hi Y) rfl rfl
+    have := excess (τ := τ) (θ := θ) ht (lo := lo Y) (hi := hi Y) rfl rfl
     by_cases h4 : Y ∈ P
     · rw [if_pos h4]; omega
     · rw [if_neg h4]
       simp only [hP, Finset.mem_filter, not_and] at h4
-      by_cases h5 : 216 < R.d Y a b
+      by_cases h5 : (τ + θ) < R.d Y a b
       · have := h4 hYs hY h2 h3 h1 h5; omega
       · omega
   have sum := Finset.sum_le_sum key

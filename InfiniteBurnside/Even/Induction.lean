@@ -52,7 +52,7 @@ def initial (n : ℕ) : Stage n :=
   ⟨Base.space, Base.rules n, Base.axes n, Base.inputs n⟩
 
 namespace Stage
-variable (A : Stage n) (hn : 311 < n)
+variable (A : Stage n) (hn : 239 < n)
 
 def rank : Rank n := A.space.rank A.rules A.axes
 
@@ -76,17 +76,17 @@ end Stage
 
 /-- The stages that the induction reaches. Each next group is fixed by the one before,
 so no choices of the next group or path system are parameters. -/
-inductive Reach (hn : 311 < n) : Stage n → Prop where
+inductive Reach (hn : 239 < n) : Stage n → Prop where
   | start : Reach hn (initial n)
   | add {A : Stage n} (h : Reach hn A) (F : FiniteInput (QQ A.rules hn) n)
         (X : Axes (newS A.rules hn) n) : Reach hn (A.after hn F X)
 
-structure Propagation (hn : 311 < n) : Prop where
+structure Propagation (hn : 239 < n) : Prop where
   finite : ∀ A : Stage n, Reach hn A → FiniteInput (QQ A.rules hn) n
   axes : ∀ A : Stage n, Reach hn A → Axes (newS A.rules hn) n
 
 namespace Propagation
-variable {hn : 311 < n} (p : Propagation hn)
+variable {hn : 239 < n} (p : Propagation hn)
 
 noncomputable def next (A : {s // Reach hn s}) : {s // Reach hn s} :=
   ⟨_,.add A.property (p.finite _ A.property) (p.axes _ A.property)⟩

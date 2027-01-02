@@ -3,10 +3,11 @@ import InfiniteBurnside.Even.Chain
 /-! A finite group of symmetries has an orbit in which all pairs are tight. The kernel has no torsion. -/
 namespace EB
 namespace Rot
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
 
 /-- Lines with a long distance. -/
-def Lg (x y : O) : Set O := {Z | R.L Z ∧ Z ≠ x ∧ Z ≠ y ∧ 154 < R.d Z x y}
+def Lg (x y : O) : Set O := {Z | R.L Z ∧ Z ≠ x ∧ Z ≠ y ∧ τ < R.d Z x y}
 theorem Lg_fin (x y : O) : (R.Lg x y).Finite := R.pf x y
 
 theorem Lg_self (x : O) : R.Lg x x = ∅ := by
@@ -15,7 +16,7 @@ theorem Lg_self (x : O) : R.Lg x x = ∅ := by
   · exact fun h => h.elim
 
 /-- If `u` and `v` lie far out behind `Y` and `Y'`, all long distances of `(Y, Y')` are long for `(u, v)`. -/
-theorem Lg_sub {u v Y Y' : O} (hY : R.L Y) (hY' : R.L Y') (h1 : 154 < R.d Y u Y') (h2 : 154 < R.d Y' Y v)
+theorem Lg_sub {u v Y Y' : O} (hY : R.L Y) (hY' : R.L Y') (h1 : τ < R.d Y u Y') (h2 : τ < R.d Y' Y v)
     (hu : u ≠ Y) (hv : v ≠ Y') (hne : Y ≠ Y') : R.Lg Y Y' ⊆ R.Lg u v ∧ Y ∈ R.Lg u v ∧ Y ∉ R.Lg Y Y' := by
   have hu' : u ≠ Y' := by rintro rfl; unfold d at h1; omega
   have hv' : v ≠ Y := by rintro rfl; unfold d at h2; omega
@@ -36,7 +37,7 @@ theorem Lg_sub {u v Y Y' : O} (hY : R.L Y) (hY' : R.L Y') (h1 : 154 < R.d Y u Y'
     exact ⟨hY, hu.symm, hv'.symm, by unfold d at *; rw [e]; exact h1⟩
 
 theorem tight_orbit (F : Subgroup G) [Finite F] (x₀ : O) : ∃ y : O, ∀ g ∈ F, R.Tight y (g • y) := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   suffices H : ∀ (m : ℕ) (x₀ : O), (∀ g ∈ F, ∀ g' ∈ F, (R.Lg (g • x₀) (g' • x₀)).ncard ≤ m) → ∃ y : O, ∀ g ∈ F, R.Tight y (g • y) by
     have : ∃ m, ∀ g ∈ F, ∀ g' ∈ F, (R.Lg (g • x₀) (g' • x₀)).ncard ≤ m := by
       have h1 : ∀ g : F, ∃ m, ∀ g' : F, (R.Lg (g.1 • x₀) (g'.1 • x₀)).ncard ≤ m := fun g => by
@@ -69,14 +70,14 @@ theorem tight_orbit (F : Subgroup G) [Finite F] (x₀ : O) : ∃ y : O, ∀ g �
     by_cases hne : g • X = g' • X
     · rw [hne, Lg_self, Set.ncard_empty]; omega
     -- elements of the orbit far out behind g X and g' X
-    have far : ∀ g ∈ F, ∀ Y, Y ≠ g • X → ∃ k ∈ F, k • x₀ ≠ g • X ∧ 154 < R.d (g • X) (k • x₀) Y := by
+    have far : ∀ g ∈ F, ∀ Y, Y ≠ g • X → ∃ k ∈ F, k • x₀ ≠ g • X ∧ τ < R.d (g • X) (k • x₀) Y := by
       intro g hg Y hY
       have n1 : g • x₀ ≠ g • X := fun h => h1 (smul_left_cancel g h).symm
       have n2 : (g * g₀) • x₀ ≠ g • X := fun h => h2 (by rw [mul_smul] at h; exact (smul_left_cancel g h).symm)
       have := R.d_smul g hX h1.symm h2.symm
       rw [← mul_smul] at this
       have t := R.d_tri (g • X) (g • x₀) Y ((g * g₀) • x₀)
-      by_cases c : 154 < R.d (g • X) (g • x₀) Y
+      by_cases c : τ < R.d (g • X) (g • x₀) Y
       · exact ⟨g, hg, n1, c⟩
       · exact ⟨g * g₀, F.mul_mem hg hg₀, n2, by rw [d_comm]; omega⟩
     obtain ⟨k, hk, k1, k2⟩ := far g hg (g' • X) (Ne.symm hne)

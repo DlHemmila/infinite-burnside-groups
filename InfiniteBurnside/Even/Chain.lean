@@ -6,7 +6,8 @@ import Mathlib.Data.Set.Card
 namespace EB
 namespace Rot
 open Relation
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
 
 /-- A tie of the pair `(a, b)`. -/
 def Tie (a b X : O) : Prop := R.L X ∧ X ≠ a ∧ X ≠ b ∧ R.d X a b = N
@@ -14,7 +15,7 @@ def Tie (a b X : O) : Prop := R.L X ∧ X ≠ a ∧ X ≠ b ∧ R.d X a b = N
 theorem Tie.symm {a b X : O} (h : R.Tie a b X) : R.Tie b a X := ⟨h.1, h.2.2.1, h.2.1, by rw [d_comm]; exact h.2.2.2⟩
 
 theorem tie_fin (a b : O) : {X | R.Tie a b X}.Finite :=
-  (R.pf a b).subset (fun X h => ⟨h.1, h.2.1, h.2.2.1, by have := h.2.2.2; have := R.hN; unfold d at *; omega⟩)
+  (R.pf a b).subset (fun X h => ⟨h.1, h.2.1, h.2.2.1, by have := h.2.2.2; have := R.two_strong_lt; unfold d at *; omega⟩)
 
 noncomputable def tc (a b : O) : ℕ := {X | R.Tie a b X}.ncard
 
@@ -22,14 +23,14 @@ theorem tc_comm (a b : O) : R.tc a b = R.tc b a := by
   unfold tc; congr 1; ext X; exact ⟨Tie.symm R, Tie.symm R⟩
 
 /-- Gluing two tight pairs at a line with a distance in the right range. -/
-theorem glue_tight {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 154 < R.d X a b) (h' : R.d X a b ≤ N) :
+theorem glue_tight {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : τ < R.d X a b) (h' : R.d X a b ≤ N) :
     R.Tight a b ↔ R.Tight a X ∧ R.Tight X b := by
-  have hN := R.hN
+  have hN := R.energy_lt
   constructor
   · intro ht
-    have one : ∀ {a b : O}, a ≠ X → b ≠ X → 154 < R.d X a b → R.Tight a b → R.Tight a X := by
+    have one : ∀ {a b : O}, a ≠ X → b ≠ X → τ < R.d X a b → R.Tight a b → R.Tight a X := by
       intro a b haX hbX h ht Z hZ h1 h2
-      by_cases c : 154 < R.d Z a X
+      by_cases c : τ < R.d Z a X
       · by_cases hb : Z = b
         · subst hb
           have := R.glue_end hX hZ hbX haX h1.symm (by rwa [d_comm])
@@ -42,11 +43,11 @@ theorem glue_tight {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h :
   · rintro ⟨h1, h2⟩ Z hZ h3 h4
     by_cases hZX : Z = X
     · subst hZX; exact h'
-    by_cases c1 : 154 < R.d Z a X
+    by_cases c1 : τ < R.d Z a X
     · have := R.glue_a hX hZ (Ne.symm hZX) haX hbX h3.symm h4.symm h c1
       have h5 := h1 Z hZ h3 hZX
       unfold d at *; rw [this]; exact h5
-    by_cases c2 : 154 < R.d Z X b
+    by_cases c2 : τ < R.d Z X b
     · have := R.glue_b hX hZ (Ne.symm hZX) haX hbX h3.symm h4.symm h c2
       have h5 := h2 Z hZ hZX h4
       unfold d at *; rw [this]; exact h5
@@ -54,9 +55,9 @@ theorem glue_tight {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h :
     omega
 
 /-- The ties of the first half. -/
-theorem tie_left {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 154 < R.d X a b) {Z : O} (hZ : R.Tie a X Z) :
+theorem tie_left {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : τ < R.d X a b) {Z : O} (hZ : R.Tie a X Z) :
     R.Tie a b Z ∧ R.p Z b = R.p Z X := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   obtain ⟨h1, h2, h3, h4⟩ := hZ
   have hb : Z ≠ b := by
     rintro rfl
@@ -66,7 +67,7 @@ theorem tie_left {a b X : O} (hX : R.L X) (haX : a ≠ X) (hbX : b ≠ X) (h : 1
   exact ⟨⟨h1, h2, hb, by unfold d at *; rw [this]; exact h4⟩, this⟩
 
 theorem tc_lt {a b X : O} (h : R.Tie a b X) : R.tc a X < R.tc a b ∧ R.tc X b < R.tc a b := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   have one : ∀ {a b X : O}, R.Tie a b X → R.tc a X < R.tc a b := by
     intro a b X h
     refine Set.ncard_lt_ncard ⟨fun Z hZ => (R.tie_left h.1 h.2.1.symm h.2.2.1.symm (by rw [h.2.2.2]; omega) hZ).1, fun hc => ?_⟩ (R.tie_fin a b)
@@ -90,7 +91,7 @@ theorem cp_smul (g : G) {X v : O} (hv : v ≠ X) : (fun z => g • z) '' R.cp X 
     refine ⟨R.L_smul g X h1, fun h => h2 (smul_left_cancel g h), ?_⟩
     obtain ⟨ε, k, hε, h⟩ := R.eqv g X h1
     rw [h z h2, h v hv]
-    have : ε * R.p X z + 2 * k - (ε * R.p X v + 2 * k) = ε * (R.p X z - R.p X v) := by ring
+    have : ε * R.p X z + lap * k - (ε * R.p X v + lap * k) = ε * (R.p X z - R.p X v) := by ring
     rw [this]; exact Dvd.dvd.mul_left h3 ε
   ext z; constructor
   · rintro ⟨y, hy, rfl⟩; exact key g hv hy
@@ -100,7 +101,7 @@ theorem cp_smul (g : G) {X v : O} (hv : v ≠ X) : (fun z => g • z) '' R.cp X 
     exact ⟨_, this, smul_inv_smul g z⟩
 
 /-! The recursion -/
-variable {E : Type} [MulAction G E] (jt : O → O → List E) (crs : O → Set O → Set O → E)
+variable {E : Type} (jt : O → O → List E) (crs : O → Set O → Set O → E)
 
 open Classical in
 /-- The path along the chain of ties. -/
@@ -119,7 +120,7 @@ theorem rr_none {u v : O} (h : ∀ X, ¬ R.Tie u v X) : R.rr jt crs u v = jt u v
 /-- The chain can be cut at any tie. -/
 theorem rr_split {u v X : O} (ht : R.Tight u v) (hX : R.Tie u v X) :
     R.rr jt crs u v = R.rr jt crs u X ++ crs X (R.cp X u) (R.cp X v) :: R.rr jt crs X v := by
-  have hN := R.hN
+  have hN := R.energy_lt
   induction hm : R.tc u v using Nat.strong_induction_on generalizing u v X with
   | _ m ih =>
   have ex : ∃ X, R.Tie u v X ∧ R.tc u X < R.tc u v ∧ R.tc X v < R.tc u v := ⟨X, hX, R.tc_lt hX⟩
@@ -145,7 +146,7 @@ theorem rr_split {u v X : O} (ht : R.Tight u v) (hX : R.Tie u v X) :
   · exact one hX h1 hXY hb
   · exact (one h1 hX (Ne.symm hXY) hb).symm
 
-variable (hjt : ∀ (g : G) u v, jt (g • u) (g • v) = (jt u v).map (fun e => g • e))
+variable [MulAction G E] (hjt : ∀ (g : G) u v, jt (g • u) (g • v) = (jt u v).map (fun e => g • e))
   (hcrs : ∀ (g : G) X u v, u ≠ X → v ≠ X → g • crs X (R.cp X u) (R.cp X v) = crs (g • X) (R.cp (g • X) (g • u)) (R.cp (g • X) (g • v)))
 
 theorem Tie.smul {u v X : O} (h : R.Tie u v X) (g : G) : R.Tie (g • u) (g • v) (g • X) :=
@@ -155,7 +156,7 @@ theorem Tie.smul {u v X : O} (h : R.Tie u v X) (g : G) : R.Tie (g • u) (g • 
 include hjt hcrs in
 theorem rr_smul {u v : O} (ht : R.Tight u v) (g : G) :
     R.rr jt crs (g • u) (g • v) = (R.rr jt crs u v).map (fun e => g • e) := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   induction hm : R.tc u v using Nat.strong_induction_on generalizing u v with
   | _ m ih =>
   by_cases h : ∃ X, R.Tie u v X
@@ -183,7 +184,7 @@ include hjt hcrs in
 /-- The images in the quotient do not depend on the choice of the tight pair. -/
 theorem rr_indep {o b : O} {δ : G} (hδ : δ ∈ R.D) (h1 : R.Tight o b) (h2 : R.Tight o (δ • b)) :
     (R.rr jt crs o (δ • b)).map (Orb.mk R.D) = (R.rr jt crs o b).map (Orb.mk R.D) := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   have H := R.flips hδ h1 h2
   have hs : ∀ (g : G) {u v : O}, R.Tight u v → R.rr jt crs (g • u) (g • v) = (R.rr jt crs u v).map (fun e => g • e) :=
     fun g _ _ ht => R.rr_smul jt crs hjt hcrs ht g
@@ -207,10 +208,11 @@ theorem rr_indep {o b : O} {δ : G} (hδ : δ ∈ R.D) (h1 : R.Tight o b) (h2 : 
       obtain ⟨k, _, hk⟩ := R.p_H hX hr
       rw [R.cp_congr (X := X) (v := r • c) (v' := c) ⟨k, by rw [hk c h4.symm]; ring⟩]
 
+omit [MulAction G E] in
 /-- Reversal -/
 theorem rr_rev (inv : E → E) (h1 : ∀ u v, jt v u = ((jt u v).map inv).reverse) (h2 : ∀ X A B, inv (crs X A B) = crs X B A)
     {u v : O} (ht : R.Tight u v) : R.rr jt crs v u = ((R.rr jt crs u v).map inv).reverse := by
-  have hN := R.hN
+  have hN := R.two_strong_lt
   induction hm : R.tc u v using Nat.strong_induction_on generalizing u v with
   | _ m ih =>
   by_cases h : ∃ X, R.Tie u v X

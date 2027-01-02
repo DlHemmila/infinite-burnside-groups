@@ -2,7 +2,7 @@ import InfiniteBurnside.Even.Graph
 
 /-! The path system on the quotient by the full turns about all current lines. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 /-- The kernel of one step. -/
 noncomputable def KD : Subgroup G := (rot R hn).D
@@ -31,7 +31,7 @@ theorem RR_self (u : OO S) : RR R hn u u = [] := by
   have := h.2.2.2; have := (rot R hn).hN
   unfold Rot.d at *; omega
 
-theorem jt_ne {u v : OO S} (huv : u ≠ v) (Rt : Rot G (OO S) n) : jt Rt u v ≠ [] := by
+theorem jt_ne {u v : OO S} (huv : u ≠ v) (Rt : Rot G (OO S) (2 * n)) : jt Rt u v ≠ [] := by
   unfold jt; rw [if_neg huv]
   split
   · rename_i h
@@ -62,7 +62,7 @@ theorem RR_walk {u v : OO S} (ht : (rot R hn).Tight u v) (huv : u ≠ v) :
     rw [RR_split R hn ht hX]
     have w1 := ih _ (by rw [← hm]; exact tl.1) t1.1 hX.2.1.symm rfl
     have w2 := ih _ (by rw [← hm]; exact tl.2) t1.2 hX.2.2.1 rfl
-    have big : 154 < (rot R hn).d X u v := by rw [hX.2.2.2]; omega
+    have big : 239 < (rot R hn).d X u v := by rw [hX.2.2.2]; omega
     have c1 : vt u ((rot R hn).cp u X) = vt u ((rot R hn).cp u v) := by
       cases u with
       | inl a => rfl

@@ -1,13 +1,14 @@
 import InfiniteBurnside.Even.Flank
 namespace EB.Rot
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} {R : Rot G O N}
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] {R : Rot G O N τ θ err cut lap}
 variable {a b z X Z : O} {A : R.Flank a b} {B : R.Flank b a}
 
 theorem clear_right {y : O} (ha : ¬R.L a) (hy : ¬R.L y) (hX : R.L X)
-    (far : 154 < R.d X a y) (clean : R.Clear a y) (hZ : R.L Z) (ne : Z ≠ X) :
-    R.d Z X y + 154 < 2*N := by
-  have := R.hN
-  by_cases h : 154 < R.d Z X y
+    (far : τ < R.d X a y) (clean : R.Clear a y) (hZ : R.L Z) (ne : Z ≠ X) :
+    R.d Z X y + τ < 2*N := by
+  have := R.two_strong_lt
+  by_cases h : τ < R.d Z X y
   · have eq := R.glue_b hX hZ ne.symm (R.off_pt ha hX) (R.off_pt hy hX)
       (R.off_pt ha hZ) (R.off_pt hy hZ) far h
     have c := clean Z hZ
@@ -15,17 +16,17 @@ theorem clear_right {y : O} (ha : ¬R.L a) (hy : ¬R.L y) (hX : R.L X)
   · omega
 
 theorem Flank.missed {y : O} (ha : ¬R.L a) (hy : ¬R.L y) (hX : R.L X)
-    (see : A.seen X) (far : 154 < R.d X a y) (hZ : R.L Z)
-    (miss : ¬A.seen Z) (big : 216 < R.d Z a y) :
-    X ≠ Z ∧ 154 < R.d Z a X ∧ R.p Z y = R.p Z X := by
+    (see : A.seen X) (far : τ < R.d X a y) (hZ : R.L Z)
+    (miss : ¬A.seen Z) (big : (τ + θ) < R.d Z a y) :
+    X ≠ Z ∧ τ < R.d Z a X ∧ R.p Z y = R.p Z X := by
   have ne : X ≠ Z := fun e => miss (e ▸ see)
   have aX := R.off_pt ha hX
   have aZ := R.off_pt ha hZ
   have yX := R.off_pt hy hX
   have yZ := R.off_pt hy hZ
-  by_cases h : 154 < R.d Z a X
+  by_cases h : τ < R.d Z a X
   · exact ⟨ne, h, R.glue_a hX hZ ne aX yX aZ yZ far h⟩
-  by_cases h' : 154 < R.d Z X y
+  by_cases h' : τ < R.d Z X y
   · have eq := R.ps Z X y hZ hX ne.symm yZ yX h'
     exact False.elim (miss (A.transfer hX ne see (by unfold d at far ⊢; rw [←eq]; exact far)))
   · have := R.glue_c hX hZ ne aX yX aZ yZ far (by omega) (by omega)
@@ -35,19 +36,19 @@ theorem Flank.rotate (ha : ¬R.L a) (hz : ¬R.L z) (hX : R.L X)
     (keep : A.Keeps z) (clean : R.Clear a z)
     (big : N < R.d X a z) {r : G} (hr : r ∈ R.H X) (sm : R.d X a (r • z) ≤ N) :
     A.Keeps (r • z) ∧ R.Clear a (r • z) := by
-  have hn := R.hN
+  have hN := R.energy_lt
   have aX := R.off_pt ha hX
   have zX := R.off_pt hz hX
   have hw := R.pt_shift hz r
   have wX := R.off_pt hw hX
-  have far : 154 < R.d X a z := by omega
+  have far : τ < R.d X a z := by omega
   have see : A.seen X := by
     rcases keep.2.2 X hX (by omega) with ho | hs
     · have t := (A.old_tie X ho).2.2.2
       have e := keep.2.1 X ho
       unfold d at big t; rw [e] at big; omega
     · exact hs
-  have far' : 154 < R.d X a (r • z) := by
+  have far' : τ < R.d X a (r • z) := by
     rcases R.orb_dich hX hr with rfl | d
     · simpa using far
     have := d a z zX
@@ -72,12 +73,12 @@ theorem Flank.rotate (ha : ¬R.L a) (hz : ¬R.L z) (hX : R.L X)
     · subst V; omega
     have av := R.off_pt ha hV
     have wv := R.off_pt hw hV
-    by_cases h : 154 < R.d V a X
+    by_cases h : τ < R.d V a X
     · have e := R.glue_a hX hV (Ne.symm ne) aX zX av (R.off_pt hz hV) far h
       have f := R.glue_a hX hV (Ne.symm ne) aX wX av wv far' h
       have c := clean V hV
       unfold d at c ⊢; rw [f]; rwa [e] at c
-    by_cases j : 154 < R.d V X (r • z)
+    by_cases j : τ < R.d V X (r • z)
     · have f := R.glue_b hX hV (Ne.symm ne) aX wX av wv far' j
       have w := R.H_fix hX hr
       have v' := R.L_smul r⁻¹ V hV
@@ -86,7 +87,7 @@ theorem Flank.rotate (ha : ¬R.L a) (hz : ¬R.L z) (hX : R.L X)
       have c := clear_right ha hz hX far clean v' nv
       have e := R.d_smul r v' nv.symm (R.off_pt hz v')
       rw [smul_inv_smul,w] at e
-      unfold d; rw [f]; change R.d V X (r • z) + 154 < 2*N
+      unfold d; rw [f]; change R.d V X (r • z) + τ < 2*N
       rwa [e]
     have := R.glue_c hX hV (Ne.symm ne) aX wX av wv far' (by omega) (by omega)
     omega

@@ -1,12 +1,13 @@
 import InfiniteBurnside.Even.Chain
 
 /-! A representative with no nearly full turn to either endpoint.
-All distances are half-laps, so N = n for the intended application. -/
+All distances are quarter-laps, so N = 2 * n for the intended application. -/
 namespace EB.Rot
 
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
 
-def Clear (a z : O) : Prop := ∀ X, R.L X → R.d X a z + 154 < 2 * N
+def Clear (a z : O) : Prop := ∀ X, R.L X → R.d X a z + τ < 2 * N
 
 theorem pt_shift {z : O} (hz : ¬R.L z) (g : G) : ¬R.L (g • z) :=
   fun h => hz ((R.L_smul_iff g z).mp h)
@@ -16,9 +17,9 @@ theorem off_pt {a X : O} (ha : ¬R.L a) (hx : R.L X) : a ≠ X :=
 
 theorem clear_of_cut {X u w : O} (hx : R.L X) (hu : ¬ R.L u) (hw : ¬ R.L w)
     (tu : R.Tight u X) (tw : R.Tight X w) (pos : 0 < R.d X u w)
-    (sm : R.d X u w ≤ N + 154) : R.Clear u w := by
+    (sm : R.d X u w ≤ N + τ) : R.Clear u w := by
   intro Z hZ
-  have hN := R.hN
+  have hN := R.two_strong_lt
   by_cases h : Z = X
   · subst Z; omega
   have huX := R.off_pt hu hx
@@ -30,18 +31,18 @@ theorem clear_of_cut {X u w : O} (hx : R.L X) (hu : ¬ R.L u) (hw : ¬ R.L w)
   have tri := R.d_tri Z u X w
   by_contra hf
   have pu := R.ps Z X u hZ hx h huZ huX (by
-    change 154 < R.d Z X u; rw [d_comm]; omega)
-  have pw := R.ps Z X w hZ hx h hwZ hwX (by change 154 < R.d Z X w; omega)
+    change τ < R.d Z X u; rw [d_comm]; omega)
+  have pw := R.ps Z X w hZ hx h hwZ hwX (by change τ < R.d Z X w; omega)
   unfold d at pos; rw [pu,pw] at pos; omega
 
 /-- One shift handles a threatening coordinate. If the old distance was
 exactly a full turn, the shift is a flip on the b side. -/
 theorem shift_near {X a b z : O} (hx : R.L X) (hz : z ≠ X)
     (ab : R.d X a b ≤ N) (bz : R.d X b z ≤ N)
-    (bad : 2 * N ≤ R.d X a z + 154) :
+    (bad : 2 * N ≤ R.d X a z + τ) :
     ∃ r ∈ R.H X, R.d X a (r • z) + R.d X a z = 2 * N ∧
         R.d X b (r • z) + R.d X b z = 2 * N := by
-  have hn := R.hN
+  have hN := R.two_strong_lt
   unfold d at *
   by_cases h : R.p X z ≤ R.p X a
   · refine ⟨R.ρ X ^ (1 : ℤ), Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _, ?_⟩
@@ -57,14 +58,14 @@ theorem balanced_lift {a b z : O} (ha : ¬ R.L a) (hb : ¬ R.L b) (hz : ¬ R.L z
     obtain ⟨δ, hd, ht', _⟩ := R.exists_tight b z
     exact ⟨_, δ, hd, ht', rfl⟩
   obtain ⟨δ, hd, ht', he⟩ := Nat.find_spec hx
-  have hN := R.hN
+  have hN := R.two_strong_lt
   set y := δ • z
   have hy : ¬R.L y := R.pt_shift hz δ
   by_cases good : R.Clear a y
   · refine ⟨δ, hd, good, ?_⟩
     intro X hX
     have h := ht' X hX (R.off_pt hb hX).symm (R.off_pt hy hX).symm
-    change R.d X b y + 154 < 2 * N
+    change R.d X b y + τ < 2 * N
     omega
   unfold Clear at good
   push_neg at good

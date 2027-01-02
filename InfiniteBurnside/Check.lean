@@ -18,11 +18,11 @@ theorem even_from_366 : EvenFrom366 := fun m n hm hn _ => EB.all365 m n hm (by o
 
 theorem all_from_365 : AllFrom365 := fun m n hm hn => EB.all365 m n hm hn
 
-theorem eight_from_312 : EightFrom312 := fun m n hm hn h => by
+theorem eight_from_240 : EightFrom240 := fun m n hm hn h => by
   have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
   exact EB.inf_of (α := Fin m) (dvd_refl n) (EB.infinite_free_burnside hn h)
 
-theorem from_305 : From305 := fun m n hm hn h => by
+theorem from_233 : From233 := fun m n hm hn h => by
   have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
   exact EB.all_mod (α := Fin m) hn (by by_cases e : n % 8 = 4 <;> [exact .inr (h e); exact .inl e])
 
@@ -50,19 +50,19 @@ theorem novikov_adian_burnside_odd {m n : ℕ} (hm : 2 ≤ m) (hodd : Odd n) (hn
   bounded (odd_from_93 m n hm (by omega) hodd)
 
 /-- The bounded Burnside problem for even exponents (Ivanov, for `n ≥ 2 ^ 48` divisible by `2 ^ 9`), in the form in which
-it is posed at <https://lean-lang.org/eval/problems/ivanov_burnside_even/>. The statement is taken from there (Apache 2.0). It follows from `eight_from_312`,
+it is posed at <https://lean-lang.org/eval/problems/ivanov_burnside_even/>. The statement is taken from there (Apache 2.0). It follows from `eight_from_240`,
 so the odd half of this project is not used. -/
 theorem ivanov_burnside_even {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ^ 48 ≤ n) (hdvd : 2 ^ 9 ∣ n) :
     ∃ (G : Type) (_ : Group G), Infinite G ∧ (∃ g : Fin m → G, Subgroup.closure (Set.range g) = ⊤) ∧ ∀ x : G, x ^ n = 1 :=
-  bounded (eight_from_312 m n hm (by omega) (by omega))
+  bounded (eight_from_240 m n hm (by omega) (by omega))
 
 end InfiniteBurnside
 
 #print axioms InfiniteBurnside.odd_from_93
 #print axioms InfiniteBurnside.even_from_366
 #print axioms InfiniteBurnside.all_from_365
-#print axioms InfiniteBurnside.eight_from_312
-#print axioms InfiniteBurnside.from_305
+#print axioms InfiniteBurnside.eight_from_240
+#print axioms InfiniteBurnside.from_233
 #print axioms InfiniteBurnside.power_trivial
 #print axioms InfiniteBurnside.novikov_adian_burnside_odd
 #print axioms InfiniteBurnside.ivanov_burnside_even

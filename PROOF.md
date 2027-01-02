@@ -45,7 +45,11 @@ The three-lap rule is proved in the same way ([`Odd/ThreeLaps`](InfiniteBurnside
 
 ## Multiples of 8
 
-For even exponents a new difficulty appears. An element can turn a line around, so the symmetry group of a circle can be a dihedral group, and finite subgroups can become more complicated. The proof controls them with a recurrence for six consecutive conjugates of one element that lie in a common finite subgroup. Lysenok proved it for exponents divisible by 16. Following his argument, the version proved here needs the exponent to be divisible by 8. The comparison of paths uses seven laps for an exchange and fifteen laps for the rule about forks. Readings are controlled by two gates, 34 and 46, which are chosen with the Thue–Morse sequence. This gives all multiples of 8 from 312 on ([`Even/Result.lean`](InfiniteBurnside/Even/Result.lean)).
+For even exponents a new difficulty appears. An element can turn a line around, so the symmetry group of a circle can be a dihedral group, and finite subgroups can become more complicated. The proof controls them with a recurrence for six consecutive conjugates of one element that lie in a common finite subgroup. Lysenok proved it for exponents divisible by 16. Following his argument, the version proved here needs the exponent to be divisible by 8. The comparison of paths uses seven laps for an exchange and fifteen laps for the rule about forks. Readings are controlled by three gates. A run of at least 27 laps of a current line on the common final part of the two paths is called a signal, starting where it cannot be extended backwards. If an earlier signal with a longer lap still covers the first eight laps of this signal, its gate is 46. Otherwise the gate is 27 or 39, chosen with the Thue–Morse sequence.
+
+A run of 46 laps of another current line on this common final part always fixes the reading. But the distance estimate guarantees only 36 laps. Why is this enough? If the run has fewer than 46 laps, the errors in the two readings must both be large. Each error gives a witness, another line whose two ends explain the error. At the entrance the witness makes sure that the gate is passed. At the exit it shields the reading from intervening signals ([`Even/Witness.lean`](InfiniteBurnside/Even/Witness.lean), [`Even/Proj.lean`](InfiniteBurnside/Even/Proj.lean)). This gives all multiples of 8 from 240 on ([`Even/Result.lean`](InfiniteBurnside/Even/Result.lean)).
+
+**Where 240 comes from.** The proof measures distances in quarter laps. Above a distance of $59\frac34$ laps, one line hides what lies behind it. Before rounding, the readings are then more than $59\frac12$ laps apart. Half a turn must be longer than twice the hiding distance, so $n/2>119\frac12$. A second estimate, for the energy of a pair of points, needs $n>59\frac34+2\cdot90=239\frac34$. At $n=240$ both inequalities hold. At the preceding multiple of 8, $n=232$, both fail.
 
 ## All exponents
 
@@ -53,7 +57,7 @@ If $d$ divides $n$, then $B(m,n)$ maps onto $B(m,d)$. So it is enough that $n$ h
 
 * If $n$ is odd, $n\ge 93$ is enough.
 * If $n$ is twice an odd number, $n\ge 186$ is enough.
-* If 8 divides $n$, $n\ge 312$ is enough.
+* If 8 divides $n$, $n\ge 240$ is enough.
 * If $n=4d$ with $d$ odd, we need $d\ge 93$, so $n\ge 372$.
 
-The largest number that none of these cases reaches is $4\cdot 91=364$. So every odd $n\ge 93$ and every even $n\ge 366$ is covered. From 306 on, only the eight even numbers $308, 316,\dots,364$ are not covered by these theorems.
+The largest number that none of these cases reaches is $4\cdot 91=364$. So every odd $n\ge 93$ and every even $n\ge 366$ is covered. From 234 on, only the seventeen even numbers $236, 244,\dots,364$ are not covered by these theorems.

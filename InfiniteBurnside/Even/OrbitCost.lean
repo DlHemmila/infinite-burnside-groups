@@ -2,21 +2,21 @@ import InfiniteBurnside.Even.Kernel
 /-! Integer energy comparisons for a marked orbit.
 They hold in the abstract rotation system, without any path or axis hypotheses. -/
 namespace EB.Rot
-variable {G O : Type} [Group G] [MulAction G O] {n : ℕ}
-  (R : Rot G O n) {g : G} {X Z : O}
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap) {g : G} {X Z : O}
 
 def turn (g : G) (X : O) := R.d X (g⁻¹ • X) (g • X)
 noncomputable def rate (g : G) (X : O) :=
-  R.E X (g • X) + (R.turn g X - 216)
+  R.E X (g • X) + (R.turn g X - (τ + θ))
 noncomputable def ceiling (g : G) (X : O) :=
-  if 154 < R.turn g X then R.rate g X else R.E X (g • X) + 216
+  if τ < R.turn g X then R.rate g X else R.E X (g • X) + (τ + θ)
 
 def Ahead (g : G) (X Z : O) := Z ≠ X ∧ R.p X Z = R.p X (g • X)
 
 theorem turn_inv (g : G) (X : O) : R.turn g⁻¹ X = R.turn g X := by
   unfold turn; rw [inv_inv,d_comm]
 
-theorem forward_ne (p : 154 < R.turn g X) : g • X ≠ X := by
+theorem forward_ne (p : τ < R.turn g X) : g • X ≠ X := by
   intro e
   have j := congrArg (fun t => g⁻¹ • t) e
   dsimp at j
@@ -27,7 +27,7 @@ theorem forward_ne (p : 154 < R.turn g X) : g • X ≠ X := by
 
 /-- An object entering with a large reading exits exactly in the forward shadow. -/
 theorem ahead_of_far (hX : R.L X) (ne : g • X ≠ X) (hz : Z ≠ X)
-    (far : 154 < R.d X (g⁻¹ • X) Z) : R.Ahead g X (g • Z) := by
+    (far : τ < R.d X (g⁻¹ • X) Z) : R.Ahead g X (g • Z) := by
   have plain : g⁻¹ • X ≠ X := by
     intro e
     have j := congrArg (fun t => g • t) e
@@ -42,7 +42,7 @@ theorem ahead_of_far (hX : R.L X) (ne : g • X ≠ X) (hz : Z ≠ X)
   exact ⟨e,R.ps _ _ _ (R.L_smul g X hX) hX ne (fun f => hz (smul_left_cancel g f)) e (by
     rw [← t] at far; exact far)⟩
 
-theorem grow (hX : R.L X) (p : 154 < R.turn g X) (a : R.Ahead g X Z) :
+theorem grow (hX : R.L X) (p : τ < R.turn g X) (a : R.Ahead g X Z) :
     R.Ahead g X (g • Z) ∧ R.E X (g • Z) = R.E X Z + R.rate g X := by
   have ne := R.forward_ne p
   have t : R.d X (g⁻¹ • X) Z = R.turn g X := by unfold turn d; rw [a.2]
@@ -57,9 +57,9 @@ theorem grow (hX : R.L X) (p : 154 < R.turn g X) (a : R.Ahead g X Z) :
 
 /-- For a small angle keep one endpoint credit, which pays for a
 large angle that could appear when appending the next translate. -/
-theorem small_add (hX : R.L X) (ne : g • X ≠ X) (p : R.turn g X ≤ 154) (Z : O) :
+theorem small_add (hX : R.L X) (ne : g • X ≠ X) (p : R.turn g X ≤ τ) (Z : O) :
     R.E X (g • Z) + R.e (g • X) (g • Z) X ≤
-    R.E X Z + R.e (g • X) Z X + (R.E X (g • X) + 216) := by
+    R.E X Z + R.e (g • X) Z X + (R.E X (g • X) + (τ + θ)) := by
   by_cases ez : Z = X
   · subst Z
     have z : R.e (g • X) (g • X) X = 0 := by
@@ -67,10 +67,10 @@ theorem small_add (hX : R.L X) (ne : g • X ≠ X) (p : R.turn g X ≤ 154) (Z 
     omega
   have gn : g • Z ≠ g • X := fun e => ez (smul_left_cancel g e)
   have sub := R.E_smul g X Z
-  by_cases q : R.d (g • X) X (g • Z) ≤ 154
+  by_cases q : R.d (g • X) X (g • Z) ≤ τ
   · have u := R.E_near ne.symm gn (fun _ => q)
     omega
-  have q' : 154 < R.d (g • X) X (g • Z) := by omega
+  have q' : τ < R.d (g • X) X (g • Z) := by omega
   have nez : g • Z ≠ X := by intro e; rw [e] at q'; unfold d at q'; omega
   have ep := R.glue_end (R.L_smul g X hX) hX ne.symm gn nez q'
   have no : R.e (g • X) (g • Z) X = 0 := by
@@ -105,7 +105,7 @@ theorem upper (hX : R.L X) (ne : g • X ≠ X) (i : ℕ) :
         rw [t,Nat.succ_mul (i+1)]
         exact ⟨l,Nat.add_le_add_right ih.2 _⟩
   next p =>
-    suffices R.E X (g^i • X) + R.e (g • X) (g^i • X) X ≤ i*(R.E X (g • X)+216) by omega
+    suffices R.E X (g^i • X) + R.e (g • X) (g^i • X) X ≤ i*(R.E X (g • X)+(τ + θ)) by omega
     induction i with
     | zero => rw [pow_zero,one_smul,R.E_self,R.e_neg (by tauto),zero_mul]; omega
     | succ i ih =>

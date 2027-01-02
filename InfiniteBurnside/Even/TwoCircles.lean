@@ -52,7 +52,7 @@ theorem pin (hX : R.L X) (ne : Y ≠ X) (tight : R.Tight X Y)
 end EB.Rot
 
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 /-- Two circles suffice even when they have a common finite stabilizer. -/
 theorem two_circle_lift {K : Subgroup (QQ R hn)} (fin : Finite K) {X Y : Ln S}

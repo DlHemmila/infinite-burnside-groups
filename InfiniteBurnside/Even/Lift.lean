@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.Free
 
 /-! Old pieces of the new paths, and their lifts. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem point_L (a : G) : ¬ (rot R hn).L (.inl a) := by rintro ⟨X, h⟩; cases h
 
@@ -146,7 +146,7 @@ theorem rgt_kd (u : OO S) (A : Set (OO S)) (l : List S.E) : (rgt u A l).length �
   | inl a => exact ⟨by simp [rgt], by simp [rgt]⟩
   | inr X => unfold rgt; cases l.getLast? <;> simp [kd]
 
-theorem jt_sep (Rt : Rot G (OO S) n) (u v : OO S) : Sep (jt Rt u v) := by
+theorem jt_sep (Rt : Rot G (OO S) (2 * n)) (u v : OO S) : Sep (jt Rt u v) := by
   unfold jt
   split
   · intro i j x y _ hi; simp at hi
@@ -182,7 +182,7 @@ theorem jt_sep (Rt : Rot G (OO S) n) (u v : OO S) : Sep (jt Rt u v) := by
       by_contra hc; rw [List.getElem?_eq_none (by simp; omega)] at hj; cases hj
     omega
 
-theorem jt_nocrs (Rt : Rot G (OO S) n) (u v : OO S) : ∀ x ∈ jt Rt u v, kd x ≠ 4 := by
+theorem jt_nocrs (Rt : Rot G (OO S) (2 * n)) (u v : OO S) : ∀ x ∈ jt Rt u v, kd x ≠ 4 := by
   unfold jt
   split
   · simp
@@ -289,15 +289,15 @@ theorem en_ck (u : OO S) (ε : Bool) : (en u ε).ck := by
   | inr X => cases ε; exact (rp_cur X).rvl; exact rp_cur X
 
 /-- A line with far readings has a run on all paths between the ends. The direction is the same for all of them. -/
-theorem runs (R : Rules S n) (hn : 311 < n) {u v : OO S} {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v)
-    (h : 154 < (rot R hn).d (.inr X) u v) : ∃ f, Cur S f ∧ (f = rp X ∨ f = rvl (rp X)) ∧ ∀ ε η, 53 * (per f : ℤ) ≤ Lv f (en v η) - Rv f (en u ε) ∧
+theorem runs (R : Rules S n) (hn : 239 < n) {u v : OO S} {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v)
+    (h : 239 < (rot R hn).d (.inr X) u v) : ∃ f, Cur S f ∧ (f = rp X ∨ f = rvl (rp X)) ∧ ∀ ε η, 36 * (per f : ℤ) ≤ Lv f (en v η) - Rv f (en u ε) ∧
       ∃ c, (∀ q, Rv f (en u ε) ≤ q + c → q + c < Lv f (en v η) → TT u v ε η q = some (f (q + c))) ∧
       (∀ q, q + c < Lv f (en v η) → TT u v ε η q = T (en u ε) (.nd f) q) ∧
       (∀ q, Rv f (en u ε) ≤ q + c → TT u v ε η q = pth f (en v η) (q + c)) := by
   have hX := rp_cur X
   have hp := hX.1.pos
   have main : ∀ f, Cur S f → (∀ w : OO S, w ≠ .inr X → ∀ ε, Off f (en w ε)) →
-      (∀ ε η, 306 * (per f : ℤ) ≤ vv f (en v η) - vv f (en u ε)) → ∀ ε η, 53 * (per f : ℤ) ≤ Lv f (en v η) - Rv f (en u ε) ∧
+      (∀ ε η, 238 * (per f : ℤ) < vv f (en v η) - vv f (en u ε)) → ∀ ε η, 36 * (per f : ℤ) ≤ Lv f (en v η) - Rv f (en u ε) ∧
       ∃ c, (∀ q, Rv f (en u ε) ≤ q + c → q + c < Lv f (en v η) → TT u v ε η q = some (f (q + c))) ∧
       (∀ q, q + c < Lv f (en v η) → TT u v ε η q = T (en u ε) (.nd f) q) ∧
       (∀ q, Rv f (en u ε) ≤ q + c → TT u v ε η q = pth f (en v η) (q + c)) := by
@@ -305,19 +305,19 @@ theorem runs (R : Rules S n) (hn : 311 < n) {u v : OO S} {X : Ln S} (hu : u ≠ 
     have hp := hf.1.pos
     have h2 := far_run R hf (en_ck u ε) (en_ck v η) (ho u hu ε) (ho v hv η) (h1 ε η)
     exact ⟨by omega, run_of R hf.1 (en_ok u ε) (en_ok v η) (adm_en huv ε η) (ho u hu ε) (ho v hv η) (by omega)⟩
-  have e : (rot R hn).d (.inr X) u v = (rd (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rd (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))).natAbs := rfl
+  have e : (rot R hn).d (.inr X) u v = (rq (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rq (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))).natAbs := rfl
   rw [e] at h
-  rcases (by omega : 155 ≤ rd (vv (rp X) (toO v) - (origins S).choose X) (per (rp X)) - rd (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) ∨
-    155 ≤ rd (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rd (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))) with h1 | h1
-  · have h2 := rd_far hp h1
+  rcases (by omega : 240 ≤ rq (vv (rp X) (toO v) - (origins S).choose X) (per (rp X)) - rq (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) ∨
+    240 ≤ rq (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rq (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))) with h1 | h1
+  · have h2 := rq_far hp h1
     exact ⟨rp X, hX, Or.inl rfl, main _ hX (fun w hw ε => off_en hw ε) (fun ε η => by rw [vv_en R hu, vv_en R hv]; omega)⟩
-  · have h2 := rd_far hp h1
+  · have h2 := rq_far hp h1
     exact ⟨rvl (rp X), hX.rvl, Or.inr rfl, main _ hX.rvl (fun w hw ε => (off_en hw ε).rvl)
       (fun ε η => by rw [vv_rvl R hX (en_ck v η) (off_en hv η), vv_rvl R hX (en_ck u ε) (off_en hu ε), per_rvl, vv_en R hu, vv_en R hv]; omega)⟩
 
 /-- Common parts before a line with far readings are common parts for the whole pair. -/
-theorem Gd.ext (R : Rules S n) (hn : 311 < n) {u v : OO S} {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v)
-    (h : 154 < (rot R hn).d (.inr X) u v) {M : List S.E} (hM : Gd u (.inr X) M) : Gd u v M := by
+theorem Gd.ext (R : Rules S n) (hn : 239 < n) {u v : OO S} {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v)
+    (h : 239 < (rot R hn).d (.inr X) u v) {M : List S.E} (hM : Gd u (.inr X) M) : Gd u v M := by
   obtain ⟨f, hf, hfX, hr⟩ := runs R hn hu hv huv h
   refine ⟨fun ε η => ?_, hM.2⟩
   obtain ⟨r1, c, r2, r3, _⟩ := hr ε η
@@ -356,8 +356,8 @@ theorem Gd.ext (R : Rules S n) (hn : 311 < n) {u v : OO S} {X : Ln S} (hu : u �
   have := h1.congr (k := 0) (t' := TT u v ε η) (fun q h3 h4 => by rw [add_zero]; exact r3 q (by omega))
   rwa [add_zero] at this
 
-theorem Gd.ext' (R : Rules S n) (hn : 311 < n) {u v : OO S} {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v)
-    (h : 154 < (rot R hn).d (.inr X) u v) {M : List S.E} (hM : Gd (.inr X) v M) : Gd u v M := by
+theorem Gd.ext' (R : Rules S n) (hn : 239 < n) {u v : OO S} {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v)
+    (h : 239 < (rot R hn).d (.inr X) u v) {M : List S.E} (hM : Gd (.inr X) v M) : Gd u v M := by
   have h1 := hM.rl R (Ne.symm hv)
   have h2 := Gd.ext R hn hv hu (Ne.symm huv) (by rwa [Rot.d_comm]) h1
   have h3 := h2.rl R (Ne.symm huv)
@@ -375,7 +375,7 @@ theorem old_part {u v : OO S} (ht : (rot R hn).Tight u v) (huv : u ≠ v) {A B :
   · obtain ⟨X, hX⟩ := h1
     have t1 := tie_halves R hn ht hX
     have tl := (rot R hn).tc_lt hX
-    have big : 154 < (rot R hn).d X u v := by rw [hX.2.2.2]; omega
+    have big : 239 < (rot R hn).d X u v := by rw [hX.2.2.2]; omega
     rw [RR_split R hn ht hX] at h
     obtain ⟨Y, rfl⟩ := hX.1
     rcases split_mid (P := fun y => kd y = 0) h.symm ho (by show kd (crO _ _ _) ≠ 0; rw [crO_kd R hn hX.1]; omega) with ⟨B₁, h2, _⟩ | ⟨A₁, h2, _⟩
@@ -422,10 +422,10 @@ theorem off_f {X : Ln S} {f : ℤ → S.E} {z : OO S} (h : f = rp X ∨ f = rvl 
   · exact off_en hz ε
   · exact (off_en hz ε).rvl
 
-/-- Half a turn gives a run of 131 laps. -/
-theorem runs_half (R : Rules S n) (hn : 311 < n) {u v : OO S} {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v)
-    (h : n ≤ (rot R hn).d (.inr X) u v) (ε η : Bool) : ∃ f, Cur S f ∧ (f = rp X ∨ f = rvl (rp X)) ∧
-      131 * (per f : ℤ) ≤ Lv f (en v η) - Rv f (en u ε) ∧
+/-- Half a turn gives a run of 96 laps. -/
+theorem runs_half (R : Rules S n) (hn : 239 < n) {u v : OO S} {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X) (huv : u ≠ v)
+    (h : 2 * n ≤ (rot R hn).d (.inr X) u v) (ε η : Bool) : ∃ f, Cur S f ∧ (f = rp X ∨ f = rvl (rp X)) ∧
+      96 * (per f : ℤ) ≤ Lv f (en v η) - Rv f (en u ε) ∧
       ∃ c, ∀ q, Rv f (en u ε) ≤ q + c → q + c < Lv f (en v η) → TT u v ε η q = some (f (q + c)) := by
   obtain ⟨f, hf, hfX, hr⟩ := runs R hn hu hv huv (by omega)
   obtain ⟨r1, c, r2, _⟩ := hr ε η
@@ -436,16 +436,16 @@ theorem runs_half (R : Rules S n) (hn : 311 < n) {u v : OO S} {X : Ln S} (hu : u
   have ov := off_f hfX hv η
   have v1 := vv_near R hf (en_ck u ε) ou
   have v2 := vv_near R hf (en_ck v η) ov
-  have e : (rot R hn).d (.inr X) u v = (rd (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rd (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))).natAbs := rfl
+  have e : (rot R hn).d (.inr X) u v = (rq (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rq (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))).natAbs := rfl
   rw [e] at h
-  have far : 620 * (per f : ℤ) ≤ vv f (en v η) - vv f (en u ε) ∨ 620 * (per f : ℤ) ≤ vv f (en u ε) - vv f (en v η) := by
+  have far : 478 * (per f : ℤ) < vv f (en v η) - vv f (en u ε) ∨ 478 * (per f : ℤ) < vv f (en u ε) - vv f (en v η) := by
     have pf : per f = per (rp X) := by rcases hfX with rfl | rfl; rfl; exact per_rvl _
-    have key : 620 * (per (rp X) : ℤ) ≤ vv (rp X) (en v η) - vv (rp X) (en u ε) ∨ 620 * (per (rp X) : ℤ) ≤ vv (rp X) (en u ε) - vv (rp X) (en v η) := by
+    have key : 478 * (per (rp X) : ℤ) < vv (rp X) (en v η) - vv (rp X) (en u ε) ∨ 478 * (per (rp X) : ℤ) < vv (rp X) (en u ε) - vv (rp X) (en v η) := by
       rw [vv_en R hu, vv_en R hv]
-      rcases (by omega : 312 ≤ rd (vv (rp X) (toO v) - (origins S).choose X) (per (rp X)) - rd (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) ∨
-        312 ≤ rd (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rd (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))) with h1 | h1
-      · have := rd_far pX h1; omega
-      · have := rd_far pX h1; omega
+      rcases (by omega : 480 ≤ rq (vv (rp X) (toO v) - (origins S).choose X) (per (rp X)) - rq (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) ∨
+        480 ≤ rq (vv (rp X) (toO u) - (origins S).choose X) (per (rp X)) - rq (vv (rp X) (toO v) - (origins S).choose X) (per (rp X))) with h1 | h1
+      · have := rq_far pX h1; omega
+      · have := rq_far pX h1; omega
     rw [pf]
     rcases hfX with rfl | rfl
     · exact key

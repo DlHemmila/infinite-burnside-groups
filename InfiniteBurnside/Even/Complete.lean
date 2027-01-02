@@ -10,11 +10,11 @@ theorem six_closure {n : ℕ} (d : 8 ∣ n) (p : 0 < n) : SixForStructures n := 
     simpa only [Window.Third, Window.entry, zpow_ofNat, zpow_one, pow_one] using h
   exact e.closes m
 
-theorem infinite_even {n : ℕ} (hn : 311 < n) (d : 8 ∣ n) :
+theorem infinite_even {n : ℕ} (hn : 239 < n) (d : 8 ∣ n) :
     Infinite (EOdd.Burnside n) :=
   by_six hn (by omega) (six_closure d (by omega))
 
-theorem words312 : Infinite (EOdd.Burnside 312) :=
+theorem words240 : Infinite (EOdd.Burnside 240) :=
   infinite_even (by decide) (by decide)
 
 end EB

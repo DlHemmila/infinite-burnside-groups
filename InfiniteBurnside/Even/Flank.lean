@@ -7,7 +7,8 @@ auxiliary cut. Projection values on both ends are equal. -/
 
 namespace EB.Rot
 
-variable {G O : Type} [Group G] [MulAction G O] {N : ℕ} (R : Rot G O N)
+variable {G O : Type} [Group G] [MulAction G O] {N τ θ err cut lap : ℕ}
+  [cfg : RotParams τ θ err cut lap] (R : Rot G O N τ θ err cut lap)
 
 structure Flank (a b : O) where
   seen : O → Prop
@@ -15,11 +16,11 @@ structure Flank (a b : O) where
   old : O → Prop
   old_tie : ∀ X, old X → R.Tie a b X
   old_misses : ∀ X, old X → ¬seen X
-  transfer : ∀ {X q}, R.L X → X ≠ q → seen X → 154 < R.d X a q → seen q
+  transfer : ∀ {X q}, R.L X → X ≠ q → seen X → τ < R.d X a q → seen q
   pt : ∀ {z}, ¬R.L z → deep z → seen z
   read : ∀ {X q}, old X → X ≠ q → deep q → R.p X q = R.p X b
   rigid : ∀ {X q}, R.L X → X ≠ q → deep q → N ≤ R.d X a q →
-    ¬old X → ¬seen X → R.d X a b ≤ 154
+    ¬old X → ¬seen X → R.d X a b ≤ τ
 
 variable {R}
 structure Gates {a b : O} (A : R.Flank a b) (B : R.Flank b a) : Prop where
@@ -42,7 +43,8 @@ blocker is either after the first or forces the first to be seen. -/
 theorem Gates.choose_left (g : Gates A B) (ha : ¬R.L a) (hb : ¬R.L b)
     (hz : ¬R.L z) (hit : A.deep z) : A.Keeps z ∨ B.Keeps z := by
   classical
-  have hn := R.hN
+  have hN := R.two_strong_lt
+  have := cfg.separation
   by_cases ready : ∀ X, R.L X → N ≤ R.d X a z → A.old X ∨ A.seen X
   · exact Or.inl ⟨A.pt hz hit, fun _ t => A.read t (R.off_pt hz (A.old_tie _ t).1).symm hit, ready⟩
   push_neg at ready
@@ -51,7 +53,7 @@ theorem Gates.choose_left (g : Gates A B) (ha : ¬R.L a) (hb : ¬R.L b)
   have xb := R.off_pt hb hX
   have xz := R.off_pt hz hX
   have sm := A.rigid hX xz.symm hit big notold miss
-  have far : 154 < R.d X b z := by have := R.d_tri X a b z; omega
+  have far : τ < R.d X b z := by have := R.d_tri X a b z; omega
   have right := (g.cover X hX).resolve_left miss
   have witness := g.toRight X hX miss
   right
@@ -72,10 +74,10 @@ theorem Gates.choose_left (g : Gates A B) (ha : ¬R.L a) (hb : ¬R.L b)
     have ne : X ≠ V := fun e => mv (e ▸ right)
     have vb := R.off_pt hb hV
     have vz := R.off_pt hz hV
-    by_cases tail : 154 < R.d V X z
+    by_cases tail : τ < R.d V X z
     · have ex := R.ps V X z hV hX ne.symm vz xz tail
       exact mv (B.transfer hX ne right (by unfold d at *; rw [← ex]; exact far))
-    have head : 154 < R.d V b X := by
+    have head : τ < R.d V b X := by
       by_contra small
       have := R.glue_c hX hV ne xb xz vb vz far (by omega) (by omega)
       omega

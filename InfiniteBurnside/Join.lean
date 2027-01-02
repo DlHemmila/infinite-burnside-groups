@@ -9,7 +9,7 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # All exponents from 365, if all odd exponents from 93 are infinite
 
-The even half is `EB.infinite_free_burnside` of `InfiniteBurnside/Even` (multiples of 8 from 312). The odd half is the hypothesis `OddFrom q`, in exactly the form of the odd proofs
+The even half is `EB.infinite_free_burnside` of `InfiniteBurnside/Even` (multiples of 8 from 240). The odd half is the hypothesis `OddFrom q`, in exactly the form of the odd proofs
 (`Odd.burnside93`): the words `Odd.binary i` are different in the two-generator quotient. Only its definition is imported here
 (`Odd/Frame/Burnside/Basis/Quotient.lean`), no part of its proof.
 -/
@@ -127,8 +127,8 @@ theorem odd_inf {n : ℕ} (inj : Function.Injective (fun i => Odd.classOf n (Odd
 theorem odd_inf_rank {q : ℕ} (hodd : OddFrom q) {α : Type} [Nontrivial α] {n d : ℕ} (h : d ∣ n) (h1 : q ≤ d) (h2 : d % 2 = 1) : Infinite (Bur α n) :=
   inf_of h (odd_inf (hodd d h1 h2))
 
-/-- **What an odd theorem gives:** all odd exponents from the odd number `q` on give all exponents from `4 q - 7` on, as long as this is at least 305. -/
-theorem burnside_of_odd {q : ℕ} (hq : q % 2 = 1) (hodd : OddFrom q) {α : Type} [Nontrivial α] {n : ℕ} (h0 : 305 ≤ n) (hn : 4 * q ≤ n + 7) : Infinite (Bur α n) := by
+/-- **What an odd theorem gives:** all odd exponents from the odd number `q` on give all exponents from `4 q - 7` on, as long as this is at least 233. -/
+theorem burnside_of_odd {q : ℕ} (hq : q % 2 = 1) (hodd : OddFrom q) {α : Type} [Nontrivial α] {n : ℕ} (h0 : 233 ≤ n) (hn : 4 * q ≤ n + 7) : Infinite (Bur α n) := by
   have od : ∀ k, q ≤ k → k % 2 = 1 → Infinite (Bur Bool k) := fun k h1 h2 => odd_inf (hodd k h1 h2)
   rcases (by omega : n % 2 = 1 ∨ n % 4 = 2 ∨ 8 ∣ n ∨ n % 8 = 4) with h | h | h | h
   · exact inf_of (dvd_refl n) (od n (by omega) h)
@@ -142,8 +142,8 @@ theorem burnside365 (odd93 : OddFrom 93) (m n : ℕ) (hm : 2 ≤ m) (hn : 365 �
   have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
   exact burnside_of_odd (q := 93) (by decide) odd93 (α := Fin m) (by omega) (by omega)
 
-/-- With the odd theorem from 93 all exponents from 305 on are infinite, except possibly 308, 316, ..., 364. -/
-theorem burnside_mod93 (odd93 : OddFrom 93) {α : Type} [Nontrivial α] {n : ℕ} (hn : 305 ≤ n) (h : n % 8 ≠ 4 ∨ 365 ≤ n) : Infinite (Bur α n) := by
+/-- With the odd theorem from 93 all exponents from 233 on are infinite, except possibly 236, 244, ..., 364. -/
+theorem burnside_mod93 (odd93 : OddFrom 93) {α : Type} [Nontrivial α] {n : ℕ} (hn : 233 ≤ n) (h : n % 8 ≠ 4 ∨ 365 ≤ n) : Infinite (Bur α n) := by
   rcases (by omega : 365 ≤ n ∨ n % 2 = 1 ∨ n % 4 = 2 ∨ 8 ∣ n) with h | h | h | h
   · exact burnside_of_odd (q := 93) (by decide) odd93 hn (by omega)
   · exact odd_inf_rank odd93 (dvd_refl n) (by omega) h

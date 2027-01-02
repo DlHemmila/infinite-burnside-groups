@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.Section
 /-! The small-point condition persists on the actual sequence of groups,
 independently of the induction on finite subgroups. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 def SmallOrbits (S : PathSys G) : Prop :=
   ∀ F : Subgroup G, Finite F → ∃ y : G, ∀ u ∈ F, NB S y (u*y)

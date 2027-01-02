@@ -4,7 +4,7 @@ import InfiniteBurnside.Even.Normalizer
 lift back to the old group. Link the abstract conjugacy theorem
 to the half-turn condition and the small-point induction. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem partial_fusion (hh : (rot R hn).Half) (sm : SmallOrbits S)
     {F : Subgroup G} (fin : Finite F) {ι : Type} (a b : ι → G)

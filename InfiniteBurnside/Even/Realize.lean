@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.Fusion
 the geometric half-turn law. No six-conjugate condition on the new
 group is used here. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 theorem finite_normal {F : Subgroup G} (fin : Finite F) (g : G)
     (h : ∀ w ∈ F, g*w*g⁻¹ ∈ F) : ∀ w, w ∈ F ↔ g*w*g⁻¹ ∈ F := by

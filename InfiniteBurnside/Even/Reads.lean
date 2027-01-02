@@ -92,7 +92,7 @@ theorem Lv_shf (R : Rules S n) {g : ℤ → S.E} {z : Obj S} (hg : Cur S g) (hz 
   rwa [mv_one', sm_one] at this
 
 /-- Equal readings on any parametrization give equal readings. -/
-theorem pp_same (R : Rules S n) (hn : 311 < n) {X : Ln S} {z z' : OO S} (hz : z ≠ .inr X) (hz' : z' ≠ .inr X) {f : ℤ → S.E} (hf : SL (rp X) f)
+theorem pp_same (R : Rules S n) (hn : 239 < n) {X : Ln S} {z z' : OO S} (hz : z ≠ .inr X) (hz' : z' ≠ .inr X) {f : ℤ → S.E} (hf : SL (rp X) f)
     (h1 : vv f (toO z') = vv f (toO z)) : (rot R hn).p (.inr X) z' = (rot R hn).p (.inr X) z := by
   have hX := rp_cur X
   have e := h1
@@ -108,7 +108,7 @@ theorem seg_blk {Y : ℤ → S.E} (hY : Lin S Y) (c : ℤ) {m : ℕ} (hm : 7 * p
 theorem en_tt (u : OO S) : en u true = toO u := by cases u <;> rfl
 
 /-- The reading on a line at the start of a long piece of a later line. -/
-theorem rs1 (R : Rules S n) (hn : 311 < n) {X : Ln S} {v v' : OO S} (hv : (.inr X : OO S) ≠ v) (hv' : (.inr X : OO S) ≠ v')
+theorem rs1 (R : Rules S n) (hn : 239 < n) {X : Ln S} {v v' : OO S} (hv : (.inr X : OO S) ≠ v) (hv' : (.inr X : OO S) ≠ v')
     {Y : ℤ → S.E} (hY : Ltr Y) {c : ℤ} {m : ℕ} (hm : 7 * per Y ≤ m) (h : Gd (.inr X) v (seg Y c m)) (h' : Gd (.inr X) v' (seg Y c m)) :
     (rot R hn).p (.inr X) v' = (rot R hn).p (.inr X) v := by
   have hX := rp_cur X
@@ -127,7 +127,7 @@ theorem rs1 (R : Rules S n) (hn : 311 < n) {X : Ln S} {v v' : OO S} (hv : (.inr 
 
 /-- Half a turn on `X` between `u` and `v'`. The run of `X` ends at least two laps before the end of the piece `W`. -/
 def Early (u v' : OO S) (X : Ln S) (W : List S.E) (s : ℤ) : Prop :=
-  ∃ (f : ℤ → S.E) (c w : ℤ), Cur S f ∧ (f = rp X ∨ f = rvl (rp X)) ∧ 131 * (per f : ℤ) ≤ Lv f (toO v') - Rv f (toO u) ∧
+  ∃ (f : ℤ → S.E) (c w : ℤ), Cur S f ∧ (f = rp X ∨ f = rvl (rp X)) ∧ 96 * (per f : ℤ) ≤ Lv f (toO v') - Rv f (toO u) ∧
     (∀ q, Rv f (toO u) ≤ q + c → q + c < Lv f (toO v') → T (toO u) (toO v') q = some (f (q + c))) ∧
     Pl (T (toO u) (toO v')) W w ∧ Lv f (toO v') - c + 2 * s ≤ w + W.length
 
@@ -142,7 +142,7 @@ theorem off_of {X : Ln S} {f : ℤ → S.E} {z : OO S} (h : f = rp X ∨ f = rvl
   · exact (off_ne hz).rvl
 
 /-- If the run ends early, the reading at the end is the same for all targets behind `W`. -/
-theorem early_same (R : Rules S n) (hn : 311 < n) {u v v' : OO S} (huv : u ≠ v) (huv' : u ≠ v') {X : Ln S} (hu : u ≠ .inr X) (hv' : v' ≠ .inr X)
+theorem early_same (R : Rules S n) (hn : 239 < n) {u v v' : OO S} (huv : u ≠ v) (huv' : u ≠ v') {X : Ln S} (hu : u ≠ .inr X) (hv' : v' ≠ .inr X)
     {Y : ℤ → S.E} (hY : Ltr Y) {c₀ : ℤ} {m : ℕ} (hm : 7 * per Y ≤ m) (h : Gd u v (seg Y c₀ m))
     (he : Early u v' X (seg Y c₀ m) (per Y)) : v ≠ .inr X ∧ (rot R hn).p (.inr X) v' = (rot R hn).p (.inr X) v := by
   obtain ⟨f, c, w, hf, hfX, h1, h2, h3, h4⟩ := he
@@ -247,8 +247,8 @@ theorem early_same (R : Rules S n) (hn : 311 < n) {u v v' : OO S} (huv : u ≠ v
   exact (pp_same R hn hv' hv ((SL_of hfX).trans (SL.shf f c)) k).symm
 
 /-- A run ends early for one of the two directions. -/
-theorem early_or (R : Rules S n) (hn : 311 < n) {u v : OO S} (huv : u ≠ v) {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X)
-    (hd : n ≤ (rot R hn).d (.inr X) u v) {Y : ℤ → S.E} (hY : Ltr Y) {c₀ : ℤ} {m : ℕ} (hm : 7 * per Y ≤ m) (h : Gd u v (seg Y c₀ m)) :
+theorem early_or (R : Rules S n) (hn : 239 < n) {u v : OO S} (huv : u ≠ v) {X : Ln S} (hu : u ≠ .inr X) (hv : v ≠ .inr X)
+    (hd : 2 * n ≤ (rot R hn).d (.inr X) u v) {Y : ℤ → S.E} (hY : Ltr Y) {c₀ : ℤ} {m : ℕ} (hm : 7 * per Y ≤ m) (h : Gd u v (seg Y c₀ m)) :
     Early u v X (seg Y c₀ m) (per Y) ∨ Early v u X (rl (seg Y c₀ m)) (per Y) := by
   have a := adm_toO huv
   have pY := hY.1.pos

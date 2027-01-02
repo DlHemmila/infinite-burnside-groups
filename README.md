@@ -7,9 +7,9 @@ Take the free group on $m$ generators and set the $n$-th power of **every** elem
 > * for all **odd** $n \ge 93$,
 > * for all **even** $n \ge 366$.
 
-So it is infinite for every $n \ge 365$. The theorems also cover some smaller even exponents, among them all multiples of 8 from 312 on. From 306 on, the only even numbers they do not cover are $308, 316, 324, 332, 340, 348, 356$ and $364$.
+So it is infinite for every $n \ge 365$. The theorems also cover some smaller even exponents, among them all multiples of 8 from 240 on. From 234 on, the only even numbers they do not cover are $236, 244, 252, \dots, 356$ and $364$, the seventeen numbers from 234 through 364 that leave the remainder 4 when divided by 8.
 
-As of 1 January 2027 we do not know of an earlier proof for these ranges. Adian announced the odd exponents from 101 in 2015, with an outline of the argument. The even part does not rest on odd divisors alone: it includes powers of two, beginning with $512$.
+As of 1 January 2027 we do not know of an earlier proof for these ranges. Adian announced the odd exponents from 101 in 2015, with an outline of the argument. The even part does not rest on odd divisors alone: it includes powers of two, beginning with $256$.
 
 Each statement has no hypotheses besides the ones written here. All proofs are checked by Lean's kernel. They use Lean's three standard axioms and Mathlib.
 
@@ -40,7 +40,7 @@ bash check.sh
 
 Start from a fresh clone. The script downloads the compiled Mathlib, builds the project, compares the axioms of the main theorems with the expected list, searches the source for gaps, and sends every module under `InfiniteBurnside/` through Lean's kernel a second time. GitHub is set up to run the same script for every push to `main` and every pull request.
 
-The same theorems can be checked with [Comparator](https://github.com/leanprover/comparator). [`Challenge.lean`](Challenge.lean) contains only the statements, written with nothing but Mathlib. [`Solution.lean`](Solution.lean) has the same statements with proofs. With `comparator`, `lean4export`, `landrun` and `nanoda_bin` in the `PATH`, on Linux:
+Five theorems can also be checked with [Comparator](https://github.com/leanprover/comparator): the three results for odd exponents, for even exponents and for multiples of 8, and the two Lean Eval statements. [`Challenge.lean`](Challenge.lean) contains only the statements, written with nothing but Mathlib. [`Solution.lean`](Solution.lean) has the same statements with proofs. With `comparator`, `lean4export`, `landrun` and `nanoda_bin` in the `PATH`, on Linux:
 
 ```sh
 lake exe cache get
@@ -57,14 +57,14 @@ The [proof guide](PROOF.md) explains the ideas on a few pages. The details are i
 
 * [docs/odd.md](docs/odd.md): odd exponents from 93, the main step in words,
 * [docs/long-runs.md](docs/long-runs.md): one long case of that proof,
-* [docs/even.md](docs/even.md): a guide to the Lean proof for multiples of 8 from 312, and the step to all even exponents from 366.
+* [docs/even.md](docs/even.md): a guide to the Lean proof for multiples of 8 from 240, and the step to all even exponents from 366.
 
-All of these texts are also in one file, [docs/infinite-burnside-groups.pdf](docs/infinite-burnside-groups.pdf) (78 pages).
+All of these texts are also in one file, [docs/infinite-burnside-groups.pdf](docs/infinite-burnside-groups.pdf) (83 pages).
 
 | Folder | Content |
 | --- | --- |
 | `InfiniteBurnside/Odd` | odd exponents from 93, 332 files, no Mathlib |
-| `InfiniteBurnside/Even` | multiples of 8 from 312, 116 files |
+| `InfiniteBurnside/Even` | multiples of 8 from 240, 119 files |
 | `InfiniteBurnside/Join.lean`, `Main.lean` | both parts together: odd from 93, even from 366 |
 | `Challenge.lean`, `Solution.lean`, `comparator.json` | the statements alone and with proofs, for Comparator |
 | [`formalization.yaml`](formalization.yaml) | what was proved, how it was made, and how it was checked, in the [common format](https://github.com/mathlib-initiative/formalization.yaml) |

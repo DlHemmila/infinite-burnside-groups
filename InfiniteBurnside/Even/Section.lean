@@ -3,7 +3,7 @@ import InfiniteBurnside.Even.FiniteStep
 alternative about a finite transversal gives either an injective lift
 or one circle for all its elements. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 
 def AtCircle (X : Ln S) (z : QQ R hn) : Prop :=
   ∃ g : G, (g : QQ R hn) = z ∧ g • X = X

@@ -2,13 +2,13 @@ import InfiniteBurnside.Even.Recur
 /-! One common ordinary interval in all the paths through a pivot.
 The origin of the interval depends on the lower rounded reading only. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {a b g : G} {X : Ln S}
 
 noncomputable def peg (X : Ln S) (z : ℤ) : ℤ :=
-  ((origins S).choose X + 2 * (per (rp X) * z) + 120 * per (rp X)) / 4
+  ((origins S).choose X + per (rp X) * z + 80 * per (rp X)) / 4
 
-theorem aligned (X : Ln S) {z t : ℤ} (gap : 154 < t-z)
+theorem aligned (X : Ln S) {z t : ℤ} (gap : 239 < t-z)
     (ea : (rot R hn).p (.inr X) (.inl a) = z)
     (eb : (rot R hn).p (.inr X) (.inl b) = t) :
     seg (rp X) (peg X z) (15*per (rp X)) <:+: S.path a b := by
@@ -20,14 +20,15 @@ theorem aligned (X : Ln S) {z t : ℤ} (gap : 154 < t-z)
   have v2 := vv_near R hf (z := .pt b) trivial ob
   have l1 := LR R hf.1 (z := .pt a) trivial oa
   have l2 := LR R hf.1 (z := .pt b) trivial ob
-  have r1 := rn_near (vv (rp X) (.pt a) - (origins S).choose X) hp
-  have r2 := rn_near (vv (rp X) (.pt b) - (origins S).choose X) hp
-  change rd (vv (rp X) (.pt a) - (origins S).choose X) (per (rp X)) = z at ea
-  change rd (vv (rp X) (.pt b) - (origins S).choose X) (per (rp X)) = t at eb
+  have r1 := rn_near (2 * (vv (rp X) (.pt a) - (origins S).choose X)) hp
+  have r2 := rn_near (2 * (vv (rp X) (.pt b) - (origins S).choose X)) hp
+  change rq (vv (rp X) (.pt a) - (origins S).choose X) (per (rp X)) = z at ea
+  change rq (vv (rp X) (.pt b) - (origins S).choose X) (per (rp X)) = t at eb
+  change (2 * (_ * rq _ _) - _).natAbs ≤ _ at r1 r2
   rw [ea] at r1
   rw [eb] at r2
-  have sep := mul_le_mul_of_nonneg_left (by omega : (155 : ℤ) ≤ t-z) (by omega : (0 : ℤ) ≤ per (rp X))
-  rw [mul_sub,mul_comm _ (155 : ℤ)] at sep
+  have sep := mul_le_mul_of_nonneg_left (by omega : (240 : ℤ) ≤ t-z) (by omega : (0 : ℤ) ≤ per (rp X))
+  rw [mul_sub,mul_comm _ (240 : ℤ)] at sep
   have left : Rv (rp X) (.pt a) ≤ peg X z := by unfold peg; omega
   have right : peg X z + 15*per (rp X) ≤ Lv (rp X) (.pt b) := by unfold peg; omega
   obtain ⟨c,onF,_⟩ := run_of R (u := .pt a) (v := .pt b) hf.1 trivial trivial trivial oa ob (by omega)
@@ -77,12 +78,12 @@ theorem direct_cycle {D B : List S.E} (len : 0 < D.length) (hB : Blk S B)
   exact (cy i).map mapE
 
 theorem forward_axis (red : (rot R hn).Strict g) (X : Ln S)
-    (gap : 154 < (rot R hn).p (.inr X) (g • Sum.inr X) - (rot R hn).p (.inr X) (g⁻¹ • Sum.inr X)) :
+    (gap : 239 < (rot R hn).p (.inr X) (g • Sum.inr X) - (rot R hn).p (.inr X) (g⁻¹ • Sum.inr X)) :
     Translates (newS R hn) (g : QQ R hn) := by
   have hx : (rot R hn).L (.inr X) := ⟨X,rfl⟩
-  have big : 154 < (rot R hn).turn g (.inr X) := by unfold Rot.turn Rot.d; omega
+  have big : 239 < (rot R hn).turn g (.inr X) := by unfold Rot.turn Rot.d; omega
   have ne := (rot R hn).forward_ne big
-  have back : 154 < (rot R hn).turn g⁻¹ (.inr X) := by rw [Rot.turn_inv]; exact big
+  have back : 239 < (rot R hn).turn g⁻¹ (.inr X) := by rw [Rot.turn_inv]; exact big
   obtain ⟨a,ta,pa⟩ := clear_front R hn (red.inv _) hx back
   obtain ⟨b,tb,pb⟩ := clear_front R hn red hx big
   have pb' (i : ℕ) : (rot R hn).Ahead g (.inr X) (.inl (g^i*b)) ∧

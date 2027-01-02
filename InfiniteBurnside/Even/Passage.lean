@@ -4,17 +4,17 @@ import InfiniteBurnside.Even.Ranks
 /-! What a quotient does to a path too short to contain a triple block.
 This argument uses only the OLD rules, even for the assertion about new lines. -/
 namespace EB
-variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 311 < n)
+variable {G : Type} [Group G] {S : PathSys G} {n : ℕ} (R : Rules S n) (hn : 239 < n)
 variable {a b : G}
 
 def Quiet (S : PathSys G) (a b : G) := ∀ r, ¬ContainsLaps S (S.path a b) 45 r
 
+/-- A quiet path stays below half a turn: half a turn gives a run of 96 laps. -/
 theorem quiet_dist (hab : a ≠ b) (h : Quiet S a b) (X : Ln S) :
-    (rot R hn).d (.inr X) (.inl a) (.inl b) ≤ 154 := by
+    (rot R hn).d (.inr X) (.inl a) (.inl b) < 2 * n := by
   by_contra! bad
-  obtain ⟨f,hf,_,run⟩ := runs R hn (by simp) (by simp) (by simpa) bad
-  obtain ⟨span,c,onF,_⟩ := run true true
-  change 53 * (per f : ℤ) ≤ Lv f (.pt b) - Rv f (.pt a) at span
+  obtain ⟨f,hf,_,span,c,onF⟩ := runs_half R hn (u := .inl a) (v := .inl b) (X := X) (by simp) (by simp) (by simpa) bad true true
+  change 96 * (per f : ℤ) ≤ Lv f (.pt b) - Rv f (.pt a) at span
   change ∀ q, Rv f (.pt a) ≤ q+c → q+c < Lv f (.pt b) →
     T (S := S) (.pt a) (.pt b) q = some (f (q+c)) at onF
   have hp := hf.1.pos
@@ -35,7 +35,7 @@ theorem quiet_tight (hab : a ≠ b) (h : Quiet S a b) :
   constructor
   · intro X l _ _
     obtain ⟨Y,rfl⟩ := rot_L R hn l
-    exact (quiet_dist R hn hab h Y).trans (by omega)
+    exact (quiet_dist R hn hab h Y).le
   apply RR_none
   rintro X ⟨l,_,_,eq⟩
   obtain ⟨Y,rfl⟩ := rot_L R hn l

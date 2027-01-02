@@ -27,8 +27,8 @@ theorem freeBurnside_infinite_of_even (m n : ℕ) (hm : 2 ≤ m) (hn : 366 ≤ n
     Infinite (FreeGroup (Fin m) ⧸ Subgroup.normalClosure {x : FreeGroup (Fin m) | ∃ w, x = w ^ n}) := by
   sorry
 
-/-- **Multiples of 8** from 312 on. -/
-theorem freeBurnside_infinite_of_eight_dvd (m n : ℕ) (hm : 2 ≤ m) (hn : 312 ≤ n) (h : 8 ∣ n) :
+/-- **Multiples of 8** from 240 on. -/
+theorem freeBurnside_infinite_of_eight_dvd (m n : ℕ) (hm : 2 ≤ m) (hn : 240 ≤ n) (h : 8 ∣ n) :
     Infinite (FreeGroup (Fin m) ⧸ Subgroup.normalClosure {x : FreeGroup (Fin m) | ∃ w, x = w ^ n}) := by
   sorry
 
