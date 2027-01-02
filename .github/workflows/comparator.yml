@@ -1,0 +1,50 @@
+name: comparator
+# Comparator checks that the theorems in Solution.lean have exactly the statements of Challenge.lean, which imports nothing
+# but Mathlib, that they use only the three standard axioms, and that two kernels accept the proofs: Lean's own and nanoda.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: comparator-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      LANDRUN: 5e9a0d15d6009cdaf27133bf2d59d29e7018cc47 # last version whose command line fits this Comparator
+      LEAN4EXPORT: d065b0009aed0520e9e99752847a33b337661690 # v4.28.0
+      COMPARATOR: 7a0cae3df7a0200ff330c82420b8d88a51c9cac7 # v4.28.0
+      NANODA: 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Lean
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Build Comparator and its tools from fixed versions
+        run: |
+          set -euo pipefail
+          mkdir -p ~/tools/bin && cd ~/tools
+          get() { git clone -q "https://github.com/$1" "$2" && git -C "$2" checkout -q "$3"; }
+          get Zouuup/landrun landrun "$LANDRUN"
+          (cd landrun && go build -o ~/tools/bin/landrun ./cmd/landrun)
+          get leanprover/lean4export lean4export "$LEAN4EXPORT"
+          (cd lean4export && lake build && cp .lake/build/bin/lean4export ~/tools/bin/)
+          get leanprover/comparator comparator "$COMPARATOR"
+          (cd comparator && lake build comparator && cp .lake/build/bin/comparator ~/tools/bin/)
+          get ammkrn/nanoda_lib nanoda "$NANODA"
+          (cd nanoda && cargo build --release && cp target/release/nanoda_bin ~/tools/bin/)
+          echo "$HOME/tools/bin" >> "$GITHUB_PATH"
+      - name: Download the compiled Mathlib
+        run: lake exe cache get
+      - name: Run Comparator
+        run: lake env comparator comparator.json

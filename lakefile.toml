@@ -15,3 +15,8 @@ name = "InfiniteBurnside"
 globs = ["InfiniteBurnside", "InfiniteBurnside.+"]
 leanOptions = { maxHeartbeats = 600000 }
 moreLeanArgs = ["-s32768"]
+
+# The statements alone and with proofs, for Comparator. Not built by default.
+[[lean_lib]]
+name = "ComparatorFiles"
+roots = ["Challenge", "Solution"]

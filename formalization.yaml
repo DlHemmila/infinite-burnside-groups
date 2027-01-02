@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Self-reported metadata, see https://github.com/mathlib-initiative/formalization.yaml
+version: "v0.4"
+
+project:
+  name: "infinite-burnside-groups"
+  description: >-
+    The free Burnside group B(m, n), the free group on m generators modulo all n-th powers, is infinite for every m >= 2
+    and all odd n >= 93, all even n >= 366, and all multiples of 8 from 312 on. The proof is complete in Lean 4 and has
+    no hypotheses besides the numbers.
+  authors: ["DlHemmila"]   # directed the work; the mathematics and the Lean code were written by AI systems, see automation
+  responsible_maintainers: ["DlHemmila"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "Infinite free Burnside groups: odd exponents from 93, even exponents from 366"
+    id: "https://github.com/DlHemmila/infinite-burnside-groups"
+    type: "original-proof"
+    location: "PROOF.md, docs/odd.md, docs/long-runs.md, docs/even.md"
+    relationship: "formalizes"
+    note: >-
+      We do not know of an earlier proof for these ranges (as of 1 January 2027). The Lean files are the proof.
+      The texts explain it, and docs/odd.md lists five facts that are proved only in Lean.
+    author_endorsement: "participated"
+  - title: "Burnside structures of finite subgroups"
+    authors: ["I. G. Lysenok"]
+    id: "https://www.mathnet.ru/eng/im747"
+    type: "article"
+    location: "Definitions 2.2 and 3.3, Propositions 2.5 and 3.4, Theorem 1"
+    relationship: "adapts"
+    note: "Finite subgroups at even exponents. The source assumes that 16 divides n, here 8 is enough."
+    author_endorsement: "not-contacted"
+  - title: "Infinite periodic groups, I"
+    authors: ["P. S. Novikov", "S. I. Adian"]
+    id: "https://www.mathnet.ru/eng/im2699"
+    type: "article"
+    relationship: "background"
+    note: "Adding the power relations in stages. REFERENCES.md lists all sources and what was taken from each."
+    author_endorsement: "n/a"
+  - title: "Infinite Burnside groups of even exponent"
+    authors: ["I. G. Lysenok"]
+    id: "https://www.mathnet.ru/eng/im77"
+    type: "article"
+    relationship: "background"
+    note: "Earlier bound for even exponents: all even n >= 8000."
+    author_endorsement: "not-contacted"
+
+# Consulted for ideas and for comparison. Nothing is imported from them, see the section "Formalization" in REFERENCES.md.
+related_formalizations:
+  - id: "https://github.com/qft98romanov-hash/burnside-191"
+    relationship: "independent"
+    note: "A. Y. Kanel-Belov, A. Beletskiy, V. Kirova and I. Dorofeev: all odd n >= 191"
+  - id: "https://github.com/ai-math-edu-lab/BurnsideOdd"
+    relationship: "independent"
+    note: "M. Matveeva, after the proofs of Matveeva and Miasnikov"
+  - id: "https://github.com/eliasjudin/BurnsideX"
+    relationship: "independent"
+    note: "E. Judin and S. Rocca: odd exponents from 491"
+  - id: "https://github.com/ster-oc/BurnsideART"
+    relationship: "independent"
+    note: "E. Judin and S. Rocca, after Atkarskaya, Rips and Tent: odd exponents from 557"
+
+classification:
+  arxiv: ["math.GR"]
+  msc2020: ["20F50", "20F05", "20F06"]
+
+status:
+  scope: "Complete. All statements below are proved, nothing is taken from the literature without proof."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "freeBurnside_infinite_of_odd"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "freeBurnside_infinite_of_even"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "freeBurnside_infinite_of_eight_dvd"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "novikov_adian_burnside_odd"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ivanov_burnside_even"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code"
+      tool_setup: "Several long sessions in parallel, for ideas, proofs on paper, Lean code and for checking each other's work"
+    - method: "agent"
+      models: ["gpt-6.3-astra"]
+      framework: "Codex"
+      tool_setup: "Several threads in parallel, for ideas, proofs on paper, Lean code, and as separate referees of the texts"
+  notes: >-
+    The mathematics, the Lean code and the texts were written by AI systems under human direction. The human set the goals
+    and decided what to pursue and what to publish. The agents exchanged drafts and looked for errors in each other's proofs.
+    Mistakes found on the way, by reading or by Lean, were repaired before the release.
+
+fidelity:
+  divergences: >-
+    The statements are the usual ones, written with Mathlib's free group and normal closure. Lysenok's theorem on six
+    conjugates is proved in the form that is needed here, and for multiples of 8.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["Claude sessions and Codex threads that had not written the text in question"]
+  notes: >-
+    No human expert outside the project has read the proof so far. The Lean proofs are checked by Lean's kernel,
+    by a second run over every module, and by Comparator. The reviews by agents concern the texts and the statements.
+
+acknowledgements: "Lean, Mathlib, Comparator, lean4export, nanoda and landrun. Two statements are taken from Lean Eval (Apache 2.0)."

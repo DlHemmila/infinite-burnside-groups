@@ -40,6 +40,15 @@ bash check.sh
 
 Start from a fresh clone. The script downloads the compiled Mathlib, builds the project, compares the axioms of the main theorems with the expected list, searches the source for gaps, and sends every module under `InfiniteBurnside/` through Lean's kernel a second time. GitHub is set up to run the same script for every push to `main` and every pull request.
 
+The same theorems can be checked with [Comparator](https://github.com/leanprover/comparator). [`Challenge.lean`](Challenge.lean) contains only the statements, written with nothing but Mathlib. [`Solution.lean`](Solution.lean) has the same statements with proofs. With `comparator`, `lean4export`, `landrun` and `nanoda_bin` in the `PATH`, on Linux:
+
+```sh
+lake exe cache get
+lake env comparator comparator.json
+```
+
+Comparator confirms that the statements agree, that only the three standard axioms are used, and that two kernels accept the proofs, Lean's own and the independent [nanoda](https://github.com/ammkrn/nanoda_lib). The versions that fit Lean 4.28 are in [`.github/workflows/comparator.yml`](.github/workflows/comparator.yml), which runs the same check on GitHub.
+
 You do not have to trust the authors or the comments in the files. You do rely on the page with the statement, on the definitions of free groups and quotients in Mathlib, and on the Lean toolchain: its kernel, and the compiled Mathlib that the script downloads.
 
 ## How the proof works
@@ -57,6 +66,8 @@ All of these texts are also in one file, [docs/infinite-burnside-groups.pdf](doc
 | `InfiniteBurnside/Odd` | odd exponents from 93, 332 files, no Mathlib |
 | `InfiniteBurnside/Even` | multiples of 8 from 312, 116 files |
 | `InfiniteBurnside/Join.lean`, `Main.lean` | both parts together: odd from 93, even from 366 |
+| `Challenge.lean`, `Solution.lean`, `comparator.json` | the statements alone and with proofs, for Comparator |
+| [`formalization.yaml`](formalization.yaml) | what was proved, how it was made, and how it was checked, in the [common format](https://github.com/mathlib-initiative/formalization.yaml) |
 
 ## Status
 
